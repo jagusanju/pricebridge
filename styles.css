@@ -267,6 +267,8 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
 .verdict--us { background: var(--good-soft); color: var(--good); }
 .verdict--in { background: var(--bad-soft); color: var(--bad); }
 .verdict--even { background: var(--bg-soft); color: var(--text-2); }
+.verdict--ban { background: color-mix(in srgb, #e5484d 14%, transparent); color: #e5484d; font-weight: 600; }
+.note--ban { border-color: color-mix(in srgb, #e5484d 45%, transparent); background: color-mix(in srgb, #e5484d 9%, transparent); }
 .verdict__pct { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--bg-elev); }
 
 .card__foot { display: flex; gap: 8px; margin-top: auto; }

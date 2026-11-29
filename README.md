@@ -18,6 +18,9 @@ Compares iPhone, iPad, Mac, Apple Watch, AirPods, Galaxy, camera (Sony, GoPro, D
 - **SEO** — one static page per product (`/p/<id>/`) with prices in the title/description and Product structured data, `sitemap.xml`, `robots.txt`, social preview image (`og-image.png`)
 - Compare up to 4 products side by side, search (`/`), filters, sorting, light/dark mode, phone → desktop layouts
 
+## 🚁 Drones
+India has banned importing drones since February 2022 (DGFT), whatever their weight, so drone cards show a red **"Can't bring into India – import banned"** warning instead of a saving, are left out of the savings stats and sorting, and can't be added to the trip basket. Abroad prices are shown for reference only. Set `"importBan": true` on a catalog entry to get this behaviour. Drones are taxed at 5% GST in India since 22 Sept 2025.
+
 ## 🪙 Gold page (`gold.html`)
 - Today's 24K and 22K gold rates per gram in India, Dubai, Thailand, Singapore, the US and the UK, with the rupee equivalent and % difference
 - **Calculator:** jewellery (22K, with making charges) or coins/bars (24K), weight, who's carrying it, and time spent abroad → cost in each country with local VAT/sales tax, tourist VAT refunds, and **Indian customs duty**
@@ -52,6 +55,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | GoPro HERO13 Black | videolinks.com (Indian retailer — GoPro doesn't sell direct) | gopro.com | UK: gopro.com/en/gb |
 | DJI Osmo Pocket 3, Action 6, Nano | videolinks.com (Indian retailer — DJI doesn't sell direct) | us.store.dji.com | — |
 | Insta360 X5 | insta360india.com | store.insta360.com | Singapore: store.insta360.com/sg |
+| DJI Mini 5 Pro, Neo 2 (drones) | hobitech.in (+5% GST added), jetayugadgets.com — Indian DJI dealers | — (DJI US no longer sells drones) | Thailand: djistore-thailand.com |
 | AirTag | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en |
 
 TVs are compared with the US only — carrying a TV home from Dubai or Bangkok is rarely practical.

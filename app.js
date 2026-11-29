@@ -68,6 +68,7 @@
     tv: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
     wearable: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l1-4h4l1 4M9 18l1 4h4l1-4"/></svg>',
     camera: '<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    drone: '<svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg>',
     travel: '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/></svg>',
     audio: '<svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>'
   };
@@ -167,7 +168,9 @@
   }
 
   // ---------- Verdict ----------
+  const BAN_TEXT = "India bans importing drones (DGFT, Feb 2022) — customs usually detains or seizes a drone bought abroad. Prices abroad are shown for reference only.";
   function verdictHTML(r) {
+    if (r.p.importBan) return `<div class="verdict verdict--ban"><span>⛔ Can't bring into India — import banned</span></div>`;
     if (!r.t) return `<div class="verdict verdict--even"><span>No ${esc(state.country === "best" ? "foreign" : CMAP[state.country].short)} price to compare</span></div>`;
     const where = r.t.c.short;
     if (Math.abs(r.diffPct) < 1) return `<div class="verdict verdict--even"><span>About the same as in ${esc(where)}</span></div>`;
@@ -183,7 +186,7 @@
       else if (state.category !== "all" && p.category !== state.category) return false;
       return !q || `${p.brand} ${p.name} ${p.category} ${p.variants.map((v) => v.label).join(" ")}`.toLowerCase().includes(q);
     }).map((p) => calc(p));
-    const sav = (r) => (r.t ? r.diff : -Infinity);
+    const sav = (r) => (r.t && !r.p.importBan ? r.diff : -Infinity);
     const sorters = {
       savings: (a, b) => sav(b) - sav(a),
       savingsPct: (a, b) => (b.t ? b.diffPct : -1e9) - (a.t ? a.diffPct : -1e9),
@@ -200,7 +203,7 @@
     const inCompare = state.compare.includes(p.id);
     const watched = !!state.watch[wkey(p, v)];
     const drop = watchDrop(r);
-    const abroadWins = t && r.diff > 0 && Math.abs(r.diffPct) >= 1;
+    const abroadWins = t && !p.importBan && r.diff > 0 && Math.abs(r.diffPct) >= 1;
     const indiaWins = t && r.diff < 0 && Math.abs(r.diffPct) >= 1;
     const warns = t ? compatFor(p, t.cc).filter((x) => x.level !== "ok").length : 0;
     return `
@@ -242,7 +245,7 @@
       ${warns ? `<div class="hint hint--warn">⚠️ ${warns} thing${warns > 1 ? "s" : ""} to know before buying in ${esc(t.c.short)}</div>` : ""}
       <div class="card__foot">
         <button class="btn btn--block" data-action="detail">${I.chart} Full breakdown</button>
-        <button class="btn btn--icon" data-action="basket" title="Add to trip basket" aria-label="Add to trip basket" ${t ? "" : "disabled"}>${I.bag}</button>
+        <button class="btn btn--icon" data-action="basket" title="Add to trip basket" aria-label="Add to trip basket" ${t && !p.importBan ? "" : "disabled"}>${I.bag}</button>
       </div>
     </article>`;
   }
@@ -262,7 +265,7 @@
   }
 
   function renderStats() {
-    const rs = PRODUCTS.map((p) => calc(p, 0)).filter((r) => r.t);
+    const rs = PRODUCTS.filter((p) => !p.importBan).map((p) => calc(p, 0)).filter((r) => r.t);
     const cheaper = rs.filter((r) => r.diff > 0).length;
     const avg = rs.length ? rs.reduce((s, r) => s + r.diffPct, 0) / rs.length : 0;
     const where = state.country === "best" ? "abroad" : `in ${CMAP[state.country].short}`;
@@ -398,6 +401,7 @@
         }).join("")}
       </div>
 
+      ${p.importBan ? `<div class="note note--ban"><span>⛔</span><span><b>Can't bring it home:</b> ${esc(BAN_TEXT)}</span></div>` : ""}
       ${t ? `
       <div class="big-verdict ${tone}">
         <strong>${Math.abs(r.diffPct) < 1 ? "≈ Same" : inr(Math.abs(r.diff))}</strong>
@@ -456,9 +460,9 @@
 
       ${t ? `<div class="note note--refund"><span>🧾</span><span>${esc(t.c.refundNote)}</span></div>` : ""}
       ${p.note ? `<div class="note"><span>💡</span><span><b>Good to know:</b> ${esc(p.note)}</span></div>` : ""}
-      ${t && !state.customs && t.netInr > D.customs.allowanceInr ? `<div class="note"><span>🧳</span><span><b>Carrying it home?</b> This is above the ${inr(D.customs.allowanceInr)} duty-free allowance — with customs duty it would cost about ${inr(t.netInr + ((t.netInr - D.customs.allowanceInr) * D.customs.dutyRate) / 100)}.</span></div>` : ""}
+      ${t && !p.importBan && !state.customs && t.netInr > D.customs.allowanceInr ? `<div class="note"><span>🧳</span><span><b>Carrying it home?</b> This is above the ${inr(D.customs.allowanceInr)} duty-free allowance — with customs duty it would cost about ${inr(t.netInr + ((t.netInr - D.customs.allowanceInr) * D.customs.dutyRate) / 100)}.</span></div>` : ""}
 
-      ${t ? `<div class="sheet__cta"><button class="btn btn--primary btn--block" data-act="basket">${I.bag} Add to trip basket (${t.c.flag} ${esc(t.c.short)})</button></div>` : ""}
+      ${t && !p.importBan ? `<div class="sheet__cta"><button class="btn btn--primary btn--block" data-act="basket">${I.bag} Add to trip basket (${t.c.flag} ${esc(t.c.short)})</button></div>` : ""}
     `;
   }
 
@@ -562,6 +566,7 @@
   function addToBasket(p, vi, cc) {
     const r = calc(p, vi, cc);
     if (!r.t) return toast("No foreign price to add");
+    if (p.importBan) return toast("Drones can't be brought into India — not added");
     state.basket.push({ id: p.id, label: r.v.label, cc: r.t.cc });
     store.set("basket", state.basket);
     renderBasketCount();

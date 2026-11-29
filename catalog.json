@@ -1325,6 +1325,83 @@
           "text": "Works the same in India with the Find My app."
         }
       ]
+    },
+    {
+      "id": "dji-mini-5-pro",
+      "name": "DJI Mini 5 Pro Fly More Combo (RC 2)",
+      "brand": "DJI",
+      "category": "drone",
+      "gst": 5,
+      "basis": "store",
+      "importBan": true,
+      "note": "DJI doesn't sell directly in India — the India price is from an Indian DJI dealer. Drones are taxed at 5% GST in India (since Sept 2025). HobiTech lists prices before GST, so 5% is added.",
+      "variants": [
+        {
+          "label": "Fly More (RC 2)",
+          "in": {
+            "type": "jsonld",
+            "url": "https://hobitech.in/products/dji-mini-5-pro-fly-more-combo",
+            "addGst": 5,
+            "manual": 152240,
+            "page": "https://hobitech.in/products/dji-mini-5-pro-fly-more-combo"
+          },
+          "th": {
+            "type": "shopify",
+            "url": "https://djistore-thailand.com/products/dji-mini-5-pro",
+            "variant": "Fly More Combo (DJI RC2)"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "no",
+          "text": "India bans importing drones (DGFT notification, Feb 2022) — customs usually detains or seizes a drone bought abroad, whatever its weight. Buy it in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "In India, drones over 250 g need registration on the Digital Sky platform, and most cities have no-fly zones — check the airspace map before flying."
+        }
+      ]
+    },
+    {
+      "id": "dji-neo-2",
+      "name": "DJI Neo 2",
+      "brand": "DJI",
+      "category": "drone",
+      "gst": 5,
+      "basis": "store",
+      "importBan": true,
+      "note": "DJI doesn't sell directly in India — the India price is from an Indian DJI dealer. Drones are taxed at 5% GST in India (since Sept 2025).",
+      "variants": [
+        {
+          "label": "Drone only",
+          "in": {
+            "type": "jsonld",
+            "url": "https://jetayugadgets.com/products/dji-neo-2-drone-only",
+            "manual": 42499,
+            "page": "https://jetayugadgets.com/products/dji-neo-2-drone-only"
+          },
+          "th": {
+            "type": "shopify",
+            "url": "https://djistore-thailand.com/products/dji-neo-2",
+            "variant": "Neo 2 (Drone Only)"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "no",
+          "text": "India bans importing drones (DGFT notification, Feb 2022) — customs usually detains or seizes a drone bought abroad, whatever its weight. Buy it in India."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Under 250 g — no Digital Sky registration needed in India, but no-fly zones still apply."
+        }
+      ]
     }
   ]
 }

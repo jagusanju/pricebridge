@@ -452,9 +452,10 @@ def build_store(p, old_vars, stamp, problems):
             if spec.get("url"):
                 try:
                     r = STORE_PARSERS[spec.get("type", "jsonld")](spec)
-                    e = {"a": r["price"], "c": stamp, "s": spec["url"]}
+                    k = 1 + spec.get("addGst", 0) / 100  # store shows prices before GST (e.g. HobiTech)
+                    e = {"a": round(r["price"] * k, 2), "c": stamp, "s": spec["url"]}
                     if r.get("list"):
-                        e["l"] = r["list"]
+                        e["l"] = round(r["list"] * k, 2)
                     if not r.get("inStock", True):
                         e["oos"] = True
                     prices[cc] = e
@@ -543,6 +544,10 @@ def write_pages(products, fx, stamp):
                     f"Compare with GST, sales tax, tourist refunds and customs duty.")
         else:
             desc = f"{p['name']} price in India and abroad, with all taxes and customs duty."
+        if p.get("importBan"):
+            desc = (f"{p['name']} {v['label']} costs {money('in', in_price)} in India. "
+                    "Can you bring one from abroad? No - India bans importing drones, so customs usually detains or seizes them. "
+                    "Prices abroad for reference.")
         table = "".join(
             f"<tr><td>{e(COUNTRY_NAME[cc])}</td><td>{e(money(cc, a))}</td><td>{e(money('in', x)) if x and cc != 'in' else '—'}</td></tr>"
             for cc, a, x in rows)
@@ -605,7 +610,7 @@ def main():
         if not variants:
             problems.append(f"{p['id']}: no comparable variants - product skipped")
             continue
-        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers") if k in p}
+        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan") if k in p}
         base.update(basis=p.get("basis", "list"), image=image or prev.get(p["id"], {}).get("image") or p.get("image"),
                     variants=variants)
         products.append(base)
