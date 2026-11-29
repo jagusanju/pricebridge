@@ -1402,6 +1402,95 @@
           "text": "Under 250 g — no Digital Sky registration needed in India, but no-fly zones still apply."
         }
       ]
+    },
+    {
+      "id": "dji-mic-mini",
+      "name": "DJI Mic Mini (2 TX + 1 RX + case)",
+      "brand": "DJI",
+      "category": "mic",
+      "gst": 18,
+      "basis": "store",
+      "note": "Wireless clip-on mics for vlogging. DJI doesn't sell directly in India — the India price is from Jetayu Gadgets, an Indian DJI dealer.",
+      "variants": [
+        {
+          "label": "2 TX + 1 RX + case",
+          "us": {
+            "type": "shopify",
+            "url": "https://us.store.dji.com/products/dji-mic-mini",
+            "variant": "2 TX"
+          },
+          "th": {
+            "type": "shopify",
+            "url": "https://djistore-thailand.com/products/dji-mic-mini",
+            "variant": "2 TX"
+          },
+          "in": {
+            "type": "jsonld",
+            "url": "https://jetayugadgets.com/products/dji-mic-mini-2tx-1rx-charging-case",
+            "manual": 7499,
+            "page": "https://jetayugadgets.com/products/dji-mic-mini-2tx-1rx-charging-case"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C — works the same in India. Keep the charging case in cabin baggage (lithium battery)."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Uses 2.4 GHz wireless, which is licence-free in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "DJI warranty is usually serviced in the country of purchase — keep the invoice."
+        }
+      ]
+    },
+    {
+      "id": "hollyland-lark-m2s",
+      "name": "Hollyland Lark M2S Ultimate Combo",
+      "brand": "Hollyland",
+      "category": "mic",
+      "gst": 18,
+      "basis": "store",
+      "note": "Wireless mic kit with camera, USB-C and Lightning receivers. India price from VideoLinks, an Indian camera retailer.",
+      "variants": [
+        {
+          "label": "Ultimate Combo",
+          "us": {
+            "type": "shopify",
+            "url": "https://store.hollyland.com/products/lark-m2s",
+            "variant": "Ultimate Combo"
+          },
+          "in": {
+            "type": "shopify",
+            "url": "https://videolinks.com/products/hollyland-lark-m2s-ultimate-combo",
+            "manual": 13490,
+            "page": "https://videolinks.com/products/hollyland-lark-m2s-ultimate-combo"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C — works the same in India. Keep the charging case in cabin baggage (lithium battery)."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Uses 2.4 GHz wireless, which is licence-free in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Hollyland warranty is usually serviced in the country of purchase — keep the invoice."
+        }
+      ]
     }
   ]
 }

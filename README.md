@@ -56,6 +56,8 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | DJI Osmo Pocket 3, Action 6, Nano | videolinks.com (Indian retailer — DJI doesn't sell direct) | us.store.dji.com | — |
 | Insta360 X5 | insta360india.com | store.insta360.com | Singapore: store.insta360.com/sg |
 | DJI Mini 5 Pro, Neo 2 (drones) | hobitech.in (+5% GST added), jetayugadgets.com — Indian DJI dealers | — (DJI US no longer sells drones) | Thailand: djistore-thailand.com |
+| DJI Mic Mini | jetayugadgets.com (Indian DJI dealer) | us.store.dji.com | Thailand: djistore-thailand.com |
+| Hollyland Lark M2S | videolinks.com | store.hollyland.com | — |
 | AirTag | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en |
 
 TVs are compared with the US only — carrying a TV home from Dubai or Bangkok is rarely practical.

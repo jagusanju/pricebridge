@@ -96,6 +96,7 @@ window.PRICE_DATA = {
     { id: "tablet", label: "Tablets" },
     { id: "laptop", label: "Laptops" },
     { id: "camera", label: "Cameras" },
+    { id: "mic", label: "Microphones" },
     { id: "drone", label: "Drones" },
     { id: "travel", label: "Travel gear" },
     { id: "tv", label: "Smart TVs" },
