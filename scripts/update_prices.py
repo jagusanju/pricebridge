@@ -138,8 +138,14 @@ def apple_pricekey(src, p, cc):
 def apple_product(src, p, cc):
     url = apple_url(src["path"], cc)
     page = fetch(url)
-    m = re.search(r'"currentPrice":\{"amount":"([^"]+)"', page)
     out = {}
+    if src.get("byPrice"):  # several sizes on one page (e.g. AirTag 1/4-pack): cheapest = first variant
+        amounts = sorted({first_number(a) for a in re.findall(r'"currentPrice":\{"amount":"([^"]+)"', page)} - {None})
+        labels = labels_of(p)
+        if len(amounts) == len(labels):
+            out = {lab: {"a": a} for lab, a in zip(labels, amounts)}
+        return out, url, og_image(page)
+    m = re.search(r'"currentPrice":\{"amount":"([^"]+)"', page)
     if m and first_number(m.group(1)):
         out[labels_of(p)[0]] = {"a": first_number(m.group(1))}
     return out, url, og_image(page)
@@ -212,12 +218,14 @@ def jsonld_offer(spec):
         for node in _walk(data):
             if "Product" not in str(node.get("@type")):
                 continue
-            ids = {str(node.get(k) or "").upper() for k in ("sku", "mpn")}
-            if want and not any(i.startswith(want) for i in ids if i):
-                continue
             offer = node.get("offers")
             if isinstance(offer, list):
                 offer = offer[0] if offer else None
+            ids = {str(node.get(k) or "").upper() for k in ("sku", "mpn")}
+            if isinstance(offer, dict):
+                ids.add(str(offer.get("sku") or "").upper())  # e.g. Insta360 puts the SKU on the offer
+            if want and not any(i.startswith(want) for i in ids if i):
+                continue
             if not isinstance(offer, dict) or not offer.get("price") or float(offer["price"]) <= 0:
                 continue
             price = float(offer["price"])
@@ -237,7 +245,11 @@ def jsonld_offer(spec):
 
 def shopify(spec):
     data = json.loads(fetch(spec["url"].rstrip("/") + ".json"))["product"]
-    v = data["variants"][0]
+    want = (spec.get("variant") or "").lower()  # optional: pick a variant by its title, e.g. "Standard Combo"
+    matches = [v for v in data["variants"] if want in (v.get("title") or "").lower()]
+    if not matches:
+        raise RuntimeError(f"no variant matching {want!r}")
+    v = matches[0]
     price = float(v["price"])
     cap = float(v["compare_at_price"]) if v.get("compare_at_price") else 0
     return {"price": price, "list": cap if cap > price else None,

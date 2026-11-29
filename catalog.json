@@ -977,6 +977,354 @@
           "text": "Sony warranty is country-specific."
         }
       ]
+    },
+    {
+      "id": "sony-zv-e10-ii",
+      "name": "Sony ZV-E10 II (16-50mm kit)",
+      "brand": "Sony",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "Popular vlogging camera. Sony's US store blocks automated price checks, so the US price is entered by hand.",
+      "variants": [
+        {
+          "label": "Kit",
+          "in": {
+            "type": "shopify",
+            "url": "https://shopatsc.com/products/zv-e10m2k-bq-in5"
+          },
+          "th": {
+            "type": "shopify",
+            "url": "https://store.sony.co.th/products/%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%AD%E0%B8%87-zv-e10m2-with-kit-lens-%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99-my-sony-care"
+          },
+          "us": {
+            "manual": 1299.99,
+            "page": "https://electronics.sony.com/imaging/interchangeable-lens-cameras/aps-c/p/zve10m2k-b"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Switches between NTSC and PAL frame rates in the menu."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Sony warranty is usually serviced in the country of purchase — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries and power banks must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
+      "id": "sony-a6700",
+      "name": "Sony Alpha a6700 (body)",
+      "brand": "Sony",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "APS-C mirrorless for travel photo and video. Sony's US store blocks automated price checks, so the US price is entered by hand.",
+      "variants": [
+        {
+          "label": "Body",
+          "in": {
+            "type": "shopify",
+            "url": "https://shopatsc.com/products/ilce-6700"
+          },
+          "us": {
+            "manual": 1499.99,
+            "page": "https://electronics.sony.com/imaging/interchangeable-lens-cameras/aps-c/p/ilce6700-b"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Switches between NTSC and PAL frame rates in the menu."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Sony warranty is usually serviced in the country of purchase — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries and power banks must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
+      "id": "gopro-hero13-black",
+      "name": "GoPro HERO13 Black",
+      "brand": "GoPro",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "GoPro doesn't sell directly in India — the India price is from VideoLinks, an Indian camera retailer.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "jsonld",
+            "url": "https://gopro.com/en/us/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://gopro.com/en/gb/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "in": {
+            "type": "shopify",
+            "url": "https://videolinks.com/products/gopro-hero13-black",
+            "manual": 38490,
+            "page": "https://videolinks.com/products/gopro-hero13-black"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "GoPro warranty is usually serviced in the country of purchase — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries and power banks must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
+      "id": "dji-osmo-pocket-3",
+      "name": "DJI Osmo Pocket 3",
+      "brand": "DJI",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "Pocket gimbal camera, a vlogger favourite. DJI doesn't sell directly in India — the India price is from VideoLinks, an Indian camera retailer.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "shopify",
+            "url": "https://us.store.dji.com/products/osmo-pocket-3",
+            "variant": "Standard"
+          },
+          "in": {
+            "type": "shopify",
+            "url": "https://videolinks.com/products/dji-osmo-pocket-3",
+            "manual": 34990,
+            "page": "https://videolinks.com/products/dji-osmo-pocket-3"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "DJI warranty is usually serviced in the country of purchase (DJI Care Refresh is region-locked) — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries and power banks must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
+      "id": "dji-osmo-action-6",
+      "name": "DJI Osmo Action 6",
+      "brand": "DJI",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "Action camera. DJI doesn't sell directly in India — the India price is from VideoLinks, an Indian camera retailer.",
+      "variants": [
+        {
+          "label": "Adventure Combo",
+          "us": {
+            "type": "shopify",
+            "url": "https://us.store.dji.com/products/osmo-action-6",
+            "variant": "Adventure"
+          },
+          "in": {
+            "type": "shopify",
+            "url": "https://videolinks.com/products/dji-osmo-action-6-adventure-combo",
+            "manual": 53490,
+            "page": "https://videolinks.com/products/dji-osmo-action-6-adventure-combo"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "DJI warranty is usually serviced in the country of purchase (DJI Care Refresh is region-locked) — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries and power banks must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
+      "id": "dji-osmo-nano",
+      "name": "DJI Osmo Nano",
+      "brand": "DJI",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "Tiny wearable camera. DJI doesn't sell directly in India — the India price is from VideoLinks, an Indian camera retailer.",
+      "variants": [
+        {
+          "label": "64GB",
+          "us": {
+            "type": "shopify",
+            "url": "https://us.store.dji.com/products/osmo-nano",
+            "variant": "64GB"
+          },
+          "in": {
+            "type": "shopify",
+            "url": "https://videolinks.com/products/dji-osmo-nano",
+            "variant": "64GB",
+            "manual": 29490,
+            "page": "https://videolinks.com/products/dji-osmo-nano"
+          }
+        },
+        {
+          "label": "128GB",
+          "us": {
+            "type": "shopify",
+            "url": "https://us.store.dji.com/products/osmo-nano",
+            "variant": "128GB"
+          },
+          "in": {
+            "type": "shopify",
+            "url": "https://videolinks.com/products/dji-osmo-nano",
+            "variant": "128GB",
+            "manual": 33990,
+            "page": "https://videolinks.com/products/dji-osmo-nano"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "DJI warranty is usually serviced in the country of purchase (DJI Care Refresh is region-locked) — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries and power banks must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
+      "id": "insta360-x5",
+      "name": "Insta360 X5",
+      "brand": "Insta360",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "8K 360° camera. Compared on the camera-only (standard) package.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/product/x5",
+            "sku": "3885"
+          },
+          "sg": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/sg/product/x5",
+            "sku": "3885"
+          },
+          "in": {
+            "type": "shopify",
+            "url": "https://www.insta360india.com/products/x5-standalone"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Insta360 warranty is usually serviced in the country of purchase — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries and power banks must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
+      "id": "airtag",
+      "name": "AirTag",
+      "brand": "Apple",
+      "category": "travel",
+      "gst": 18,
+      "note": "Luggage tracker — popular with travellers.",
+      "source": {
+        "type": "apple_product",
+        "path": "/shop/buy-airtag/airtag/4-pack",
+        "byPrice": true
+      },
+      "variants": [
+        "1 pack",
+        "4 pack"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works the same in India with the Find My app."
+        }
+      ]
     }
   ]
 }
