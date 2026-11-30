@@ -1491,6 +1491,398 @@
           "text": "Hollyland warranty is usually serviced in the country of purchase — keep the invoice."
         }
       ]
+    },
+    {
+      "id": "mac-mini",
+      "name": "Mac mini",
+      "brand": "Apple",
+      "category": "desktop",
+      "gst": 18,
+      "note": "Mac warranty service is limited to the country of purchase.",
+      "source": {
+        "type": "apple_pricekey",
+        "path": "/shop/buy-mac/mac-mini"
+      },
+      "variants": [
+        {
+          "label": "M6",
+          "key": "^m6-12-12$"
+        },
+        {
+          "label": "M5 Pro",
+          "key": "^m5pro-15-16$"
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "No keyboard in the box, so keyboard layout doesn't matter."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The power plug won't fit Indian sockets — use an Indian power cable or adapter (voltage is fine)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Mac warranty repairs may be limited to the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "imac",
+      "name": "iMac 24\"",
+      "brand": "Apple",
+      "category": "desktop",
+      "gst": 18,
+      "note": "Bulky to carry, but fits in a large suitcase or as cabin baggage in its box on most airlines — check first.",
+      "source": {
+        "type": "apple_pricekey",
+        "path": "/shop/buy-mac/imac"
+      },
+      "variants": [
+        {
+          "label": "10-core GPU",
+          "key": "^[a-z]+-10-10$"
+        },
+        {
+          "label": "12-core GPU",
+          "key": "^[a-z]+-12-12$"
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "sg",
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "uk",
+          "level": "warn",
+          "text": "British keyboard layout (different @, \" and £ keys)."
+        },
+        {
+          "cc": "ae",
+          "level": "warn",
+          "text": "Keyboard usually has Arabic + English keys."
+        },
+        {
+          "cc": "th",
+          "level": "warn",
+          "text": "Keyboard usually has Thai + English keys."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Mac warranty repairs may be limited to the country of purchase."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The power plug won't fit Indian sockets — use an Indian power cable or adapter (voltage is fine)."
+        }
+      ]
+    },
+    {
+      "id": "mac-studio",
+      "name": "Mac Studio",
+      "brand": "Apple",
+      "category": "desktop",
+      "gst": 18,
+      "note": "Mac warranty service is limited to the country of purchase.",
+      "source": {
+        "type": "apple_pricekey",
+        "path": "/shop/buy-mac/mac-studio"
+      },
+      "variants": [
+        {
+          "label": "M5 Max",
+          "key": "^m5max-18-32$"
+        },
+        {
+          "label": "M5 Ultra",
+          "key": "^m5ultra-30-64$"
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "No keyboard in the box, so keyboard layout doesn't matter."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The power plug won't fit Indian sockets — use an Indian power cable or adapter (voltage is fine)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Mac warranty repairs may be limited to the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "apple-watch-se",
+      "name": "Apple Watch SE",
+      "brand": "Apple",
+      "category": "wearable",
+      "gst": 18,
+      "note": "Some health features may be region-locked.",
+      "source": {
+        "type": "apple_pricekey",
+        "path": "/shop/buy-watch/apple-watch-se"
+      },
+      "variants": [
+        {
+          "label": "40mm GPS",
+          "key": "^watch_cases-aluminum-40mm-gps$"
+        },
+        {
+          "label": "44mm GPS",
+          "key": "^watch_cases-aluminum-44mm-gps$"
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "GPS models work normally in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Some health features depend on regional approval."
+        }
+      ]
+    },
+    {
+      "id": "apple-pencil-pro",
+      "name": "Apple Pencil Pro",
+      "brand": "Apple",
+      "category": "accessory",
+      "gst": 18,
+      "note": "Works with recent iPad Pro, iPad Air and iPad mini models.",
+      "source": {
+        "type": "apple_product",
+        "path": "/shop/product/MX2D3/apple-pencil-pro"
+      },
+      "variants": [
+        "Standard"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works the same in every country."
+        }
+      ]
+    },
+    {
+      "id": "apple-tv-4k",
+      "name": "Apple TV 4K",
+      "brand": "Apple",
+      "category": "accessory",
+      "gst": 18,
+      "note": "Streaming box. Compared on the base model.",
+      "source": {
+        "type": "apple_product",
+        "path": "/shop/buy-tv/apple-tv-4k"
+      },
+      "variants": [
+        "Base"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works with Indian streaming apps once you sign in with an Indian Apple Account."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The power plug won't fit Indian sockets — use an Indian power cable or adapter (voltage is fine)."
+        }
+      ]
+    },
+    {
+      "id": "homepod-mini",
+      "name": "HomePod mini",
+      "brand": "Apple",
+      "category": "accessory",
+      "gst": 18,
+      "note": "Smart speaker.",
+      "source": {
+        "type": "apple_product",
+        "path": "/shop/buy-homepod/homepod-mini"
+      },
+      "variants": [
+        "Standard"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works in India; Siri understands Indian English and Hindi."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The power plug won't fit Indian sockets — use an Indian power cable or adapter (voltage is fine)."
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s26",
+      "name": "Galaxy S26",
+      "brand": "Samsung",
+      "category": "phone",
+      "gst": 18,
+      "note": "Samsung warranty is country-specific - US units may not be serviced under warranty in India.",
+      "source": {
+        "type": "samsung",
+        "slug": "galaxy-s26",
+        "model": "SM-S942",
+        "usModel": "SM-S942U"
+      },
+      "variants": [
+        "256GB",
+        "512GB"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Samsung warranty is country-specific — repairs in India may be charged."
+        },
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US models may not support every Indian 5G band — check before buying."
+        },
+        {
+          "cc": [
+            "ae",
+            "sg",
+            "uk",
+            "th"
+          ],
+          "level": "ok",
+          "text": "International (dual-SIM) model — works on Indian networks."
+        }
+      ]
+    },
+    {
+      "id": "galaxy-s26-plus",
+      "name": "Galaxy S26+",
+      "brand": "Samsung",
+      "category": "phone",
+      "gst": 18,
+      "note": "Samsung warranty is country-specific - US units may not be serviced under warranty in India.",
+      "source": {
+        "type": "samsung",
+        "slug": "galaxy-s26",
+        "model": "SM-S947",
+        "usModel": "SM-S947U"
+      },
+      "variants": [
+        "256GB",
+        "512GB"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Samsung warranty is country-specific — repairs in India may be charged."
+        },
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US models may not support every Indian 5G band — check before buying."
+        },
+        {
+          "cc": [
+            "ae",
+            "sg",
+            "uk",
+            "th"
+          ],
+          "level": "ok",
+          "text": "International (dual-SIM) model — works on Indian networks."
+        }
+      ]
+    },
+    {
+      "id": "galaxy-buds4-pro",
+      "name": "Galaxy Buds4 Pro",
+      "brand": "Samsung",
+      "category": "audio",
+      "gst": 18,
+      "note": "Some features need a Samsung Galaxy phone.",
+      "source": {
+        "type": "samsung",
+        "section": "audio-sound",
+        "slug": "galaxy-buds4-pro",
+        "model": "SM-R640",
+        "usModel": "SM-R640N",
+        "single": true
+      },
+      "variants": [
+        "Standard"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Work the same in every country."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Samsung warranty is country-specific."
+        }
+      ]
+    },
+    {
+      "id": "sony-wf1000xm6",
+      "name": "Sony WF-1000XM6",
+      "brand": "Sony",
+      "category": "audio",
+      "gst": 18,
+      "basis": "store",
+      "note": "Noise-cancelling earbuds. Compared with Sony's Singapore store (Sony's US store blocks automated price checks).",
+      "variants": [
+        {
+          "label": "Black",
+          "in": {
+            "type": "shopify",
+            "url": "https://shopatsc.com/products/wf1000xm6-bzin"
+          },
+          "sg": {
+            "type": "shopify",
+            "url": "https://store.sony.com.sg/products/wf-1000xm6"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Work the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Sony warranty is country-specific."
+        }
+      ]
     }
   ]
 }

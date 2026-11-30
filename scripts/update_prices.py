@@ -155,12 +155,48 @@ def apple_product(src, p, cc):
 SAMSUNG_IMG = re.compile(r'"image"\s*:\s*\[?\s*"((?:https:)?//images\.samsung\.com/[^"]+)"')
 
 
+def _samsung_us_by_sku(page, us_model):
+    """{storage label: (msrp, current)} for US SKUs starting with us_model, read from each item's consumerUrl."""
+    out = {}
+    for m in re.finditer(r'"msrpPrice":([\d.]+),"currentPrice":([\d.]+)', page):
+        urls = re.findall(r'"consumerUrl":"([^"]+)"', page[max(0, m.start() - 5000):m.start()])
+        if not urls or f"sku-{us_model.lower()}" not in urls[-1]:
+            continue
+        sm = re.search(r'-(\d+)(gb|tb)-', urls[-1])
+        lab = f"{sm.group(1)}{sm.group(2).upper()}" if sm else "_"
+        pr = (float(m.group(1)), float(m.group(2)))
+        if lab not in out or pr[0] < out[lab][0]:
+            out[lab] = pr
+    return out
+
+
 def samsung(src, p, cc):
-    url = f"https://www.samsung.com/{cc}/smartphones/{src['slug']}/buy/"
+    url = f"https://www.samsung.com/{cc}/{src.get('section', 'smartphones')}/{src['slug']}/buy/"
     page = fetch(url)
     labels = labels_of(p)
     out = {}
-    if cc == "us":
+    if src.get("single"):  # one-size products (earbuds): first price for the model code
+        if cc == "us":
+            hits = _samsung_us_by_sku(page, src["usModel"])
+            hit = min(hits.values(), default=None, key=lambda x: x[0])
+        else:
+            m = re.search(r'"modelCode":"' + re.escape(src["model"]) + r'[A-Z0-9]*"[^{}]{0,400}?"price":"([\d.]+)"'
+                          r'(?:[^{}]{0,80}?"promotionPrice":"([\d.]*)")?', page)
+            hit = (float(m.group(1)), float(m.group(2) or 0) or float(m.group(1))) if m else None
+        if not hit:
+            raise RuntimeError("no prices found")
+        out[labels[0]] = {"a": hit[0]}
+        if hit[1] < hit[0]:
+            out[labels[0]]["sale"] = hit[1]
+    elif cc == "us" and src.get("usModel"):  # US page lists several models: match by SKU in the product URL
+        for lab, (msrp, cur) in _samsung_us_by_sku(page, src["usModel"]).items():
+            if lab in labels:
+                out[lab] = {"a": msrp}
+                if cur < msrp:
+                    out[lab]["sale"] = cur
+        if not out:
+            raise RuntimeError("no prices found")
+    elif cc == "us":
         pairs = []
         for m in re.finditer(r'"msrpPrice":([\d.]+),"currentPrice":([\d.]+)', page):
             pr = (float(m.group(1)), float(m.group(2)))

@@ -2,7 +2,7 @@
 
 **Live site: https://pricebridge.co.in**
 
-Compares iPhone, iPad, Mac, Apple Watch, AirPods, Galaxy, camera (Sony, GoPro, DJI, Insta360), travel gear, smart TV and headphone prices in **India** against the **US, Dubai (UAE), Singapore, the UK and Thailand** — with GST, VAT, US sales tax, tourist tax refunds, live exchange rates and Indian customs duty.
+Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple accessories, Galaxy phones and earbuds, camera (Sony, GoPro, DJI, Insta360), travel gear, smart TV and headphone prices in **India** against the **US, Dubai (UAE), Singapore, the UK and Thailand** — with GST, VAT, US sales tax, tourist tax refunds, live exchange rates and Indian customs duty.
 
 ## Features
 - **6 countries, live prices** read from the official Apple, Samsung, LG and Sony stores every 6 hours, with "Live · checked X ago" badges and links to the source pages
@@ -46,11 +46,12 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 ### Where each price comes from
 | Products | India | US | UAE / Singapore / UK / Thailand |
 |---|---|---|---|
-| iPhone, iPad, Mac, Watch, AirPods | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en |
-| Galaxy S26 Ultra, Z Fold8, Z Flip8 | samsung.com/in | samsung.com/us | samsung.com/ae, /sg, /uk, /th |
+| iPhone, iPad, Mac, Watch, AirPods, Pencil Pro, Apple TV, HomePod mini | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en |
+| Galaxy S26, S26+, S26 Ultra, Z Fold8, Z Flip8, Buds4 Pro | samsung.com/in | samsung.com/us | samsung.com/ae, /sg, /uk, /th |
 | LG OLED C6 | lg.com/in | lg.com/us | — |
 | Samsung QN90F TV | entered by hand | samsung.com/us | — |
 | Sony BRAVIA 8 II, WH-1000XM6 | shopatsc.com (Sony India) | entered by hand (Sony US blocks automated access) | — |
+| Sony WF-1000XM6 | shopatsc.com (Sony India) | — | Singapore: store.sony.com.sg |
 | Sony ZV-E10 II, a6700 | shopatsc.com (Sony India) | entered by hand | Thailand: store.sony.co.th (ZV-E10 II) |
 | GoPro HERO13 Black | videolinks.com (Indian retailer — GoPro doesn't sell direct) | gopro.com | UK: gopro.com/en/gb |
 | DJI Osmo Pocket 3, Action 6, Nano | videolinks.com (Indian retailer — DJI doesn't sell direct) | us.store.dji.com | — |
@@ -75,7 +76,7 @@ Add an entry to `catalog.json`:
   "offers": [{ "text": "₹4,000 instant discount with HDFC cards", "url": "https://www.apple.com/in/shop/..." }]
 }
 ```
-Source types: `apple_metrics` (iPhone, iPad), `apple_pricekey` (Mac, Watch — regex on price keys), `apple_product` (single-price items), `samsung` (`slug` + `model` prefix). For `"basis": "store"` products, each variant lists a page per country (`us`, `in`, `ae`, `sg`, `uk`, `th`): `jsonld` (schema.org product data; `sku` picks the size/bundle), `shopify` (`variant` picks a variant by its title), or `{"manual": price}`. A page with both `url` and `manual` uses the manual price only when the page can't be read and there's no earlier price.
+Source types: `apple_metrics` (iPhone, iPad), `apple_pricekey` (Mac, Watch — regex on price keys), `apple_product` (single-price items), `samsung` (`slug` + `model` prefix; optional `section` such as `tablets` or `audio-sound`, `usModel` to pick one model from a shared US page, `single` for one-size products). For `"basis": "store"` products, each variant lists a page per country (`us`, `in`, `ae`, `sg`, `uk`, `th`): `jsonld` (schema.org product data; `sku` picks the size/bundle), `shopify` (`variant` picks a variant by its title), or `{"manual": price}`. A page with both `url` and `manual` uses the manual price only when the page can't be read and there's no earlier price.
 `compat.cc` is a country code (`us`, `ae`, `sg`, `uk`, `th`), a list, or `"*"`; `level` is `ok`, `warn` or `no`.
 
 Country tax/refund rules, customs rules and categories are in `data.js`.

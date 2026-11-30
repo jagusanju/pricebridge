@@ -95,12 +95,14 @@ window.PRICE_DATA = {
     { id: "phone", label: "Phones" },
     { id: "tablet", label: "Tablets" },
     { id: "laptop", label: "Laptops" },
+    { id: "desktop", label: "Desktops" },
     { id: "camera", label: "Cameras" },
     { id: "mic", label: "Microphones" },
     { id: "drone", label: "Drones" },
     { id: "travel", label: "Travel gear" },
     { id: "tv", label: "Smart TVs" },
     { id: "wearable", label: "Watches" },
-    { id: "audio", label: "Audio" }
+    { id: "audio", label: "Audio" },
+    { id: "accessory", label: "Accessories & home" }
   ]
 };
