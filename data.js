@@ -103,6 +103,7 @@ window.PRICE_DATA = {
     { id: "tv", label: "Smart TVs" },
     { id: "wearable", label: "Watches" },
     { id: "audio", label: "Audio" },
+    { id: "gaming", label: "Gaming" },
     { id: "accessory", label: "Accessories & home" }
   ]
 };

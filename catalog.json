@@ -1883,6 +1883,82 @@
           "text": "Sony warranty is country-specific."
         }
       ]
+    },
+    {
+      "id": "playstation-portal",
+      "name": "PlayStation Portal",
+      "brand": "Sony",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "note": "Handheld remote player for PS5. Sony's US store hides prices from automated checks, so it's compared with Singapore and Thailand.",
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "type": "shopify",
+            "url": "https://shopatsc.com/products/playstation-portal"
+          },
+          "sg": {
+            "type": "shopify",
+            "url": "https://store.sony.com.sg/products/cfi-y1018"
+          },
+          "th": {
+            "type": "shopify",
+            "url": "https://store.sony.co.th/products/cfi-y1018"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Works with an Indian PlayStation account; Sony warranty is country-specific — keep the invoice."
+        }
+      ]
+    },
+    {
+      "id": "ps-vr2",
+      "name": "PlayStation VR2",
+      "brand": "Sony",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "note": "VR headset for PS5 (and PC with the adapter). Compared with Singapore and Thailand.",
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "type": "shopify",
+            "url": "https://shopatsc.com/products/playstation-vr2"
+          },
+          "sg": {
+            "type": "shopify",
+            "url": "https://store.sony.com.sg/products/cfi-zvr1-g"
+          },
+          "th": {
+            "type": "shopify",
+            "url": "https://store.sony.co.th/products/playstation-vr2-cfi-zvr1-g"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Powered by the PS5 over USB-C — no voltage issues."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Works with an Indian PlayStation account; Sony warranty is country-specific — keep the invoice."
+        }
+      ]
     }
   ]
 }
