@@ -2096,6 +2096,298 @@
           "text": "Power adapter works on 100–240 V — use a travel plug adapter."
         }
       ]
+    },
+    {
+      "id": "pixel-10",
+      "name": "Pixel 10",
+      "brand": "Google",
+      "category": "phone",
+      "gst": 18,
+      "basis": "store",
+      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "variants": [
+        {
+          "label": "128GB",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/pixel_10"
+          },
+          "in": {
+            "type": "google",
+            "url": "https://store.google.com/in/product/pixel_10"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/pixel_10"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US Pixel 10 phones are eSIM-only (no SIM tray) — Jio and Airtel support eSIM."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google warranty is usually serviced in the country of purchase."
+        },
+        {
+          "cc": "uk",
+          "level": "ok",
+          "text": "UK model has a physical SIM tray and the same 5G bands used in India."
+        }
+      ]
+    },
+    {
+      "id": "pixel-10-pro",
+      "name": "Pixel 10 Pro",
+      "brand": "Google",
+      "category": "phone",
+      "gst": 18,
+      "basis": "store",
+      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "variants": [
+        {
+          "label": "128GB",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/pixel_10_pro"
+          },
+          "in": {
+            "type": "google",
+            "url": "https://store.google.com/in/product/pixel_10_pro"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/pixel_10_pro"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US Pixel 10 phones are eSIM-only (no SIM tray) — Jio and Airtel support eSIM."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google warranty is usually serviced in the country of purchase."
+        },
+        {
+          "cc": "uk",
+          "level": "ok",
+          "text": "UK model has a physical SIM tray and the same 5G bands used in India."
+        }
+      ]
+    },
+    {
+      "id": "pixel-10-pro-fold",
+      "name": "Pixel 10 Pro Fold",
+      "brand": "Google",
+      "category": "phone",
+      "gst": 18,
+      "basis": "store",
+      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "variants": [
+        {
+          "label": "256GB",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/pixel_10_pro_fold"
+          },
+          "in": {
+            "type": "google",
+            "url": "https://store.google.com/in/product/pixel_10_pro_fold"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/pixel_10_pro_fold"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US Pixel 10 phones are eSIM-only (no SIM tray) — Jio and Airtel support eSIM."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google warranty is usually serviced in the country of purchase."
+        },
+        {
+          "cc": "uk",
+          "level": "ok",
+          "text": "UK model has a physical SIM tray and the same 5G bands used in India."
+        }
+      ]
+    },
+    {
+      "id": "pixel-watch-4",
+      "name": "Pixel Watch 4",
+      "brand": "Google",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "variants": [
+        {
+          "label": "41mm Wi-Fi",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/pixel_watch_4"
+          },
+          "in": {
+            "type": "google",
+            "url": "https://store.google.com/in/product/pixel_watch_4"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/pixel_watch_4"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Wi-Fi/Bluetooth model works the same in India with any Android phone."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google warranty is usually serviced in the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "pixel-buds-pro-2",
+      "name": "Pixel Buds Pro 2",
+      "brand": "Google",
+      "category": "audio",
+      "gst": 18,
+      "basis": "store",
+      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/pixel_buds_pro_2"
+          },
+          "in": {
+            "type": "google",
+            "url": "https://store.google.com/in/product/pixel_buds_pro_2"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/pixel_buds_pro_2"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Work the same in every country."
+        }
+      ]
+    },
+    {
+      "id": "bose-qc-ultra-2",
+      "name": "Bose QuietComfort Ultra Headphones (2nd gen)",
+      "brand": "Bose",
+      "category": "audio",
+      "gst": 18,
+      "basis": "store",
+      "note": "Noise-cancelling headphones — a classic airport buy. Prices read live from Bose's own stores, including sale prices.",
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "type": "jsonld",
+            "url": "https://www.boseindia.com/products/bose-quietcomfort-ultra-headphones-2nd-gen"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://www.bose.co.uk/en_gb/products/headphones/noise_cancelling_headphones/quietcomfort-ultra-headphones-2nd-gen.html",
+            "sku": "890101"
+          },
+          "us": {
+            "type": "regex",
+            "url": "https://www.bose.com/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
+            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
+            "first": 2
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Work the same in India; charge over USB-C."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Bose warranty is usually serviced in the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "rog-xbox-ally-x",
+      "name": "ROG Xbox Ally X",
+      "brand": "ASUS",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "note": "Windows gaming handheld. Prices read live from ASUS ROG's own stores.",
+      "variants": [
+        {
+          "label": "1TB",
+          "in": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/in/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/us/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/uk/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "ae": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/me-en/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "th": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/th/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charger works on 100–240 V; Windows and Xbox/Steam accounts work in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "ASUS warranty is usually serviced in the country of purchase."
+        },
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US charger has a US plug — use a travel adapter."
+        }
+      ]
     }
   ]
 }

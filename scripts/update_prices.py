@@ -292,7 +292,33 @@ def shopify(spec):
             "image": (data.get("image") or {}).get("src"), "inStock": v.get("available", True) is not False}
 
 
-STORE_PARSERS = {"jsonld": jsonld_offer, "shopify": shopify}
+def google_store(spec):
+    """Google Store: the price box at the top of the product page (sale price + list price, monthly EMI ignored)."""
+    page = fetch(spec["url"])
+    i = page.find('data-test="price-and-cta"')
+    if i < 0:
+        raise RuntimeError("no price box on page")
+    text = re.sub(r"<[^>]+>", " ", page[i:i + 1500])
+    nums = [first_number(m) for m in re.findall(r"(?:₹|\$|£)\s?([0-9][0-9,]*(?:\.[0-9]+)?)", text)]
+    nums = [n for n in nums if n]
+    if not nums:
+        raise RuntimeError("no price found")
+    top = max(nums)
+    nums = [n for n in nums if n >= top * 0.3]  # drop monthly instalments
+    img = re.search(r'<meta property="og:image" content="([^"]+)"', page)
+    return {"price": min(nums), "list": top if top > min(nums) else None, "image": img.group(1) if img else None, "inStock": True}
+
+
+def regex_price(spec):
+    """Generic: every number captured by spec["pattern"]; lowest = price, highest = list price."""
+    page = fetch(spec["url"])
+    nums = [float(x) for x in re.findall(spec["pattern"], page)][:spec.get("first", 999)]  # "first": only the first N matches
+    if not nums:
+        raise RuntimeError("pattern not found")
+    return {"price": min(nums), "list": max(nums) if max(nums) > min(nums) else None, "image": None, "inStock": True}
+
+
+STORE_PARSERS = {"jsonld": jsonld_offer, "shopify": shopify, "google": google_store, "regex": regex_price}
 
 
 # ================================================================ gold

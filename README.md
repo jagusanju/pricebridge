@@ -57,6 +57,9 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Nintendo Switch 2 (Not sold in India tab) | — (grey-import price shown for reference) | nintendo.com | UK, Singapore: official prices entered by hand |
 | Apple Vision Pro (Not sold in India tab) | — | apple.com | apple.com/ae, /sg, /uk |
 | Ray-Ban Meta Gen 2 | entered by hand (Meta/Ray-Ban block automated access) | entered by hand | — |
+| Pixel 10, 10 Pro, 10 Pro Fold, Watch 4, Buds Pro 2 | store.google.com/in | store.google.com/us | UK: store.google.com/gb |
+| Bose QC Ultra Headphones (2nd gen) | boseindia.com | bose.com | UK: bose.co.uk |
+| ROG Xbox Ally X | rog.asus.com/in | rog.asus.com/us | UK, UAE (me-en), Thailand: rog.asus.com |
 | PlayStation Portal, PS VR2 | shopatsc.com (Sony India) | — (PlayStation Direct hides prices) | Singapore: store.sony.com.sg, Thailand: store.sony.co.th |
 | Sony WF-1000XM6 | shopatsc.com (Sony India) | — | Singapore: store.sony.com.sg |
 | Sony ZV-E10 II, a6700 | shopatsc.com (Sony India) | entered by hand | Thailand: store.sony.co.th (ZV-E10 II) |
@@ -83,7 +86,7 @@ Add an entry to `catalog.json`:
   "offers": [{ "text": "₹4,000 instant discount with HDFC cards", "url": "https://www.apple.com/in/shop/..." }]
 }
 ```
-Source types: `apple_metrics` (iPhone, iPad), `apple_pricekey` (Mac, Watch — regex on price keys), `apple_product` (single-price items), `samsung` (`slug` + `model` prefix; optional `section` such as `tablets` or `audio-sound`, `usModel` to pick one model from a shared US page, `single` for one-size products). For `"basis": "store"` products, each variant lists a page per country (`us`, `in`, `ae`, `sg`, `uk`, `th`): `jsonld` (schema.org product data; `sku` picks the size/bundle), `shopify` (`variant` picks a variant by its title), or `{"manual": price}`. A page with both `url` and `manual` uses the manual price only when the page can't be read and there's no earlier price.
+Source types: `apple_metrics` (iPhone, iPad), `apple_pricekey` (Mac, Watch — regex on price keys), `apple_product` (single-price items), `samsung` (`slug` + `model` prefix; optional `section` such as `tablets` or `audio-sound`, `usModel` to pick one model from a shared US page, `single` for one-size products). For `"basis": "store"` products, each variant lists a page per country (`us`, `in`, `ae`, `sg`, `uk`, `th`): `jsonld` (schema.org product data; `sku` picks the size/bundle), `shopify` (`variant` picks a variant by its title), `google` (Google Store price box), `regex` (`pattern` + optional `first` N matches), or `{"manual": price}`. A page with both `url` and `manual` uses the manual price only when the page can't be read and there's no earlier price.
 `compat.cc` is a country code (`us`, `ae`, `sg`, `uk`, `th`), a list, or `"*"`; `level` is `ok`, `warn` or `no`.
 
 Country tax/refund rules, customs rules and categories are in `data.js`.
