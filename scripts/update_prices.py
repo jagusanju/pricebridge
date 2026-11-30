@@ -448,6 +448,98 @@ table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;ov
         f.write(page)
 
 
+# ================================================================ silver
+def silver_spot():
+    d = json.loads(fetch("https://api.gold-api.com/price/XAG"))
+    return float(d["price"]), d.get("updatedAt")
+
+
+def silver_india():
+    """IBJA 999 silver rate (INR per kg, excluding 3% GST) - latest point of the rate chart on ibjarates.com."""
+    url = "https://ibjarates.com/"
+    page = fetch(url)
+    m = re.search(r'id="HdnSilver"[^>]*value="([^"]*)"', page) or re.search(r'value="([^"]*)"[^>]*id="HdnSilver"', page)
+    if not m:
+        raise RuntimeError("IBJA silver data not found")
+    d = json.loads(htmlmod.unescape(m.group(1)))
+    per_kg = float(d["silverRate"][-1])
+    return {"g999": round(per_kg / 1000, 2), "perKg": per_kg, "date": d["labels"][-1], "cur": "INR", "src": url,
+            "basis": "IBJA 999 silver rate, excluding 3% GST"}
+
+
+def build_silver(fx, prev, stamp, problems):
+    old = (prev or {}).get("silver") or {}
+    sv = {"t": stamp, "local": {}}
+    try:
+        spot, spot_t = silver_spot()
+        sv.update(spotUsdOz=spot, spotT=spot_t or stamp, spotSrc="https://gold-api.com/")
+    except Exception as e:  # noqa: BLE001
+        problems.append(f"silver spot: {e}")
+        if old.get("spotUsdOz"):
+            sv.update(spotUsdOz=old["spotUsdOz"], spotT=old.get("spotT"), spotSrc=old.get("spotSrc"), spotStale=True)
+    try:
+        sv["local"]["in"] = dict(silver_india(), c=stamp)
+    except Exception as e:  # noqa: BLE001
+        problems.append(f"silver in: {e}")
+        if old.get("local", {}).get("in"):
+            sv["local"]["in"] = dict(old["local"]["in"], stale=True)
+    if sv.get("spotUsdOz") and fx:  # no official retail silver rate abroad: international price (dealers add a premium)
+        for cc in ("us", "ae", "sg", "uk", "th"):
+            cur = CURRENCY[cc]
+            sv["local"][cc] = {"g999": round(sv["spotUsdOz"] / OZ * fx[cur], 4), "cur": cur, "spot": True, "c": stamp,
+                               "basis": "International silver price (dealers add a premium)", "src": "https://gold-api.com/"}
+    print("  ✓ Silver: spot $%s/oz; " % sv.get("spotUsdOz") + "  ".join(
+        f"{cc.upper()} {v['g999']:g}/g" for cc, v in sv["local"].items()))
+    return sv
+
+
+def write_silver_page(sv, fx, stamp):
+    """Static, search-friendly summary page at /p/silver/ (the calculator is /silver.html)."""
+    if not (sv.get("local", {}).get("in") and fx):
+        return
+    e = htmlmod.escape
+    inr = lambda cur: fx["INR"] / fx[cur]  # noqa: E731
+    india = sv["local"]["in"]
+    india_kg = india["g999"] * 1000 * 1.03
+    rows = []
+    for cc in ["in", "ae", "sg", "us", "uk", "th"]:
+        g = sv["local"].get(cc)
+        if not g:
+            continue
+        kg_inr = g["g999"] * 1000 * inr(g["cur"])
+        diff = "" if cc == "in" else f"{(india_kg - kg_inr) / india_kg * 100:.1f}% cheaper" if kg_inr < india_kg else f"{(kg_inr - india_kg) / india_kg * 100:.1f}% dearer"
+        rows.append(f"<tr><td>{e(COUNTRY_NAME[cc])}</td><td>{e(money(cc, g['g999'] * 1000))}</td><td>{e(money('in', kg_inr))}</td><td>{e(diff)}</td></tr>")
+    title = f"Silver rate today: India vs Dubai, Singapore, US, UK & Thailand ({stamp[:10]}) | PriceBridge"
+    desc = (f"999 silver: {money('in', india['g999'] * 1000)}/kg in India (+3% GST)"
+            + (f" vs about ${sv['spotUsdOz'] / OZ * 1000:,.0f}/kg internationally" if sv.get("spotUsdOz") else "")
+            + ". Compare silver rates, VAT and Indian customs duty for bringing silver home.")
+    page = f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}/p/silver/">
+<meta property="og:title" content="Silver rate today — India vs abroad"><meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<style>body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}}
+main{{max-width:760px;margin:0 auto;padding:28px 16px}}a.btn{{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}}
+table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0}}td,th{{padding:12px 14px;border-bottom:1px solid #e3e6ef;text-align:left}}small{{color:#8a90a6}}
+@media (prefers-color-scheme:dark){{body{{background:#0b0d12;color:#f2f4fa}}table{{background:#14171f}}td,th{{border-color:#252a37}}}}</style>
+</head><body><main>
+<p><a href="/">← PriceBridge</a></p>
+<h1>Silver rate today: India vs abroad</h1>
+<p>{e(desc)}</p>
+<table><tr><th>Country</th><th>999 silver per kg</th><th>≈ in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table>
+<p><a class="btn" href="/silver.html">Calculate VAT &amp; customs duty →</a></p>
+<p><small>Updated {stamp[:16].replace('T', ' ')} UTC. India: IBJA 999 silver rate excl. 3% GST. Other countries: international silver price before VAT and dealer premium. Silver bars and coins get no duty-free allowance when brought into India; use the calculator for duty.</small></p>
+</main></body></html>
+"""
+    d = os.path.join(ROOT, "p", "silver")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+
+
 # ================================================================ build
 def load_previous():
     try:
@@ -543,7 +635,7 @@ def build_store(p, old_vars, stamp, problems):
     return variants, image
 
 
-def update_history(products, stamp, gold=None):
+def update_history(products, stamp, gold=None, silver=None):
     try:
         hist = json.load(open(HISTORY, encoding="utf-8"))
     except Exception:  # noqa: BLE001
@@ -570,6 +662,16 @@ def update_history(products, stamp, gold=None):
         else:
             series.append([day, g["k24"]])
         del series[:-400]
+    for cc, g in ((silver or {}).get("local") or {}).items():
+        if g.get("stale"):
+            continue
+        series = hist.setdefault(f"silver|kg|{cc}", [])
+        val = round(g["g999"] * 1000, 2)
+        if series and series[-1][0] == day:
+            series[-1][1] = val
+        else:
+            series.append([day, val])
+        del series[:-400]
     with open(HISTORY, "w", encoding="utf-8") as f:
         json.dump(hist, f, separators=(",", ":"))
 
@@ -592,7 +694,7 @@ def money(cc, a):
 
 def write_pages(products, fx, stamp):
     e = htmlmod.escape
-    urls = [SITE + "/", SITE + "/gold.html", SITE + "/p/gold/"]
+    urls = [SITE + "/", SITE + "/gold.html", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/"]
     for p in products:
         v = p["variants"][0]
         rows, best = [], None
@@ -693,14 +795,16 @@ def main():
 
     fx = fetch_fx()
     gold = build_gold(fx, load_previous(), stamp, problems)
-    out = {"generatedAt": stamp, "fx": fx, "gold": gold, "products": products, "problems": problems}
+    silver = build_silver(fx, load_previous(), stamp, problems)
+    out = {"generatedAt": stamp, "fx": fx, "gold": gold, "silver": silver, "products": products, "problems": problems}
     with open(OUTPUT, "w", encoding="utf-8") as f:
         f.write("/* Generated by scripts/update_prices.py - do not edit by hand. Edit catalog.json instead. */\n")
         f.write("window.PRICES = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
-    update_history(products, stamp, gold)
+    update_history(products, stamp, gold, silver)
     if fx:
         write_pages(products, fx, stamp)
         write_gold_page(gold, fx, stamp)
+        write_silver_page(silver, fx, stamp)
     print(f"\nWrote {len(products)} products (* = entered by hand, ~ = last known price)")
     if problems:
         print("Problems:\n  - " + "\n  - ".join(problems))

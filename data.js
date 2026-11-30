@@ -44,6 +44,34 @@ window.PRICE_DATA = {
   },
 
   /*
+   * Silver — India customs & tax rules (simplified; verify with CBIC before travelling)
+   *  - Silver bars, coins and other non-jewellery silver get NO duty-free allowance.
+   *  - Silver jewellery counts towards the general ₹75,000 duty-free allowance (shared with everything else you bring).
+   *  - "Eligible passenger" (abroad 6+ months): up to 10 kg of silver at the concessional rate, paid in foreign currency.
+   *    The rate follows gold's: raised from 6% to 15% on 13 May 2026 (Indian prices sit ~15% above the international price).
+   *  - Anyone else: baggage rate ~38.5%.
+   *  - India GST: 3% on silver, 5% on making charges.
+   */
+  silver: {
+    eligibleMinMonths: 6,
+    eligibleMaxGrams: 10000,
+    eligibleRate: 15,
+    otherRate: 38.5,
+    gst: 3,
+    gstMaking: 5,
+    defaultMaking: 10,       // % making charges on silver jewellery (sterling 925), editable on the page
+    jewelPurity: 0.925,      // silver jewellery is usually sterling silver
+    barPremium: 6,           // % dealer premium over the international price for bars/coins abroad
+    tax: {
+      us: { bar: 0, jewel: "state", note: "Most US states exempt silver bullion from sales tax (rules vary); jewellery pays state sales tax." },
+      ae: { bar: 0, jewel: 5, note: "Investment-grade silver (99%+) is zero-rated for VAT; jewellery pays 5% VAT, partly refundable to tourists." },
+      sg: { bar: 0, jewel: 9, note: "Investment-grade silver (99.9%+) is GST-exempt; jewellery pays 9% GST, refundable via eTRS." },
+      uk: { bar: 20, jewel: 20, note: "Unlike gold, silver bars pay 20% VAT in the UK — and there's no tourist refund." },
+      th: { bar: 7, jewel: 7, note: "Silver pays 7% VAT in Thailand; tourists can reclaim most of it at the airport." }
+    }
+  },
+
+  /*
    * Countries compared against India.
    *  taxIncluded: store prices already include VAT/GST (everywhere except the US)
    *  refund: tourist tax refund — share of the VAT you get back, fixed fee (local currency), minimum spend

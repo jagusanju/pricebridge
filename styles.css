@@ -573,3 +573,5 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
 .rank-list .rank__c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
 .rank-list .rank__d { min-width: 0; text-align: left; }
 .rank-list .rank__local { white-space: nowrap; }
+.grad--silver { background: linear-gradient(90deg, #8e9aaf, #cbd5e1 50%, #64748b); -webkit-background-clip: text; background-clip: text; }
+:root[data-theme="light"] .grad--silver { background: linear-gradient(90deg, #475569, #94a3b8 50%, #334155); -webkit-background-clip: text; background-clip: text; }

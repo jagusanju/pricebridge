@@ -24,6 +24,12 @@ A separate tab for products with no official Indian sale (Apple Vision Pro, Nint
 ## 🚁 Drones
 India has banned importing drones since February 2022 (DGFT), whatever their weight, so drone cards show a red **"Can't bring into India – import banned"** warning instead of a saving, are left out of the savings stats and sorting, and can't be added to the trip basket. Abroad prices are shown for reference only. Set `"importBan": true` on a catalog entry to get this behaviour. Drones are taxed at 5% GST in India since 22 Sept 2025.
 
+## 🥈 Silver page (`silver.html`)
+- Today's 999 silver rate per kg and per 10 g in India (IBJA, excl. GST) vs the international price in Dubai, Singapore, the US, the UK and Thailand
+- **Calculator:** bars/coins (999, ~6% dealer premium abroad) or jewellery/articles (925 sterling + making charges), weight up to 20 kg, time abroad → cost in each country with local VAT/sales tax, tourist refunds and Indian customs duty
+- **Rules modelled** (`data.js → silver`): bars/coins get no duty-free allowance; jewellery uses the ₹75,000 general allowance; abroad 6+ months: up to 10 kg at ~15% (assumed to follow gold's May 2026 rise — Indian prices sit ~15% above the international price); otherwise ~38.5%. VAT: UK 20% even on bars, Thailand 7%, Dubai/Singapore exempt for investment silver
+- Daily history (`silver|kg|in`, `silver|kg|us`) and a summary page at `/p/silver/`
+
 ## 🪙 Gold page (`gold.html`)
 - Today's 24K and 22K gold rates per gram in India, Dubai, Thailand, Singapore, the US and the UK, with the rupee equivalent and % difference
 - **Calculator:** jewellery (22K, with making charges) or coins/bars (24K), weight, who's carrying it, and time spent abroad → cost in each country with local VAT/sales tax, tourist VAT refunds, and **Indian customs duty**
