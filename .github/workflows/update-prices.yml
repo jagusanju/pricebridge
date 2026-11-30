@@ -23,13 +23,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch latest prices from official stores (6 countries)
-        run: python3 scripts/update_prices.py
-
-      - name: Commit updated prices, history, product pages and sitemap
+      - name: Fetch latest prices and publish them
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
-          git add prices.js history.json sitemap.xml p/
-          git commit -m "Update prices $(date -u +'%Y-%m-%d %H:%M UTC')" || echo "Nothing to commit"
-          git push
+          # If someone pushes while the update runs, start again from their latest code (up to 3 tries)
+          for attempt in 1 2 3; do
+            python3 scripts/update_prices.py
+            git add prices.js history.json sitemap.xml p/
+            git commit -m "Update prices $(date -u +'%Y-%m-%d %H:%M UTC')" || { echo "Nothing to commit"; exit 0; }
+            git push && exit 0
+            echo "Push rejected (new commits on main) - retrying from the latest version"
+            git fetch origin main
+            git reset --hard origin/main
+          done
+          exit 1
