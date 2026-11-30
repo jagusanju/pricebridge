@@ -18,6 +18,9 @@ Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple a
 - **SEO** — one static page per product (`/p/<id>/`) with prices in the title/description and Product structured data, `sitemap.xml`, `robots.txt`, social preview image (`og-image.png`)
 - Compare up to 4 products side by side, search (`/`), filters, sorting, light/dark mode, phone → desktop layouts
 
+## 🌐 Not sold in India
+A separate tab for products with no official Indian sale (Apple Vision Pro, Nintendo Switch 2). Countries are ranked against each other by total cost in rupees (local tax, tourist refund, forex fee and, if switched on, Indian customs duty). Set `"notInIndia": true` on a catalog entry (no `in` price needed; `countries` limits which stores are read) and optionally `"inRef": {"a": 55999, "text": "..."}` to show a grey-import price for reference.
+
 ## 🚁 Drones
 India has banned importing drones since February 2022 (DGFT), whatever their weight, so drone cards show a red **"Can't bring into India – import banned"** warning instead of a saving, are left out of the savings stats and sorting, and can't be added to the trip basket. Abroad prices are shown for reference only. Set `"importBan": true` on a catalog entry to get this behaviour. Drones are taxed at 5% GST in India since 22 Sept 2025.
 
@@ -51,6 +54,9 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | LG OLED C6 | lg.com/in | lg.com/us | — |
 | Samsung QN90F TV | entered by hand | samsung.com/us | — |
 | Sony BRAVIA 8 II, WH-1000XM6 | shopatsc.com (Sony India) | entered by hand (Sony US blocks automated access) | — |
+| Nintendo Switch 2 (Not sold in India tab) | — (grey-import price shown for reference) | nintendo.com | UK, Singapore: official prices entered by hand |
+| Apple Vision Pro (Not sold in India tab) | — | apple.com | apple.com/ae, /sg, /uk |
+| Ray-Ban Meta Gen 2 | entered by hand (Meta/Ray-Ban block automated access) | entered by hand | — |
 | PlayStation Portal, PS VR2 | shopatsc.com (Sony India) | — (PlayStation Direct hides prices) | Singapore: store.sony.com.sg, Thailand: store.sony.co.th |
 | Sony WF-1000XM6 | shopatsc.com (Sony India) | — | Singapore: store.sony.com.sg |
 | Sony ZV-E10 II, a6700 | shopatsc.com (Sony India) | entered by hand | Thailand: store.sony.co.th (ZV-E10 II) |

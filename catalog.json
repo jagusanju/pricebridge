@@ -1959,6 +1959,143 @@
           "text": "Works with an Indian PlayStation account; Sony warranty is country-specific — keep the invoice."
         }
       ]
+    },
+    {
+      "id": "ray-ban-meta-gen-2",
+      "name": "Ray-Ban Meta (Gen 2) AI glasses",
+      "brand": "Meta",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "note": "Meta and Ray-Ban block automated price checks, so both prices are entered by hand (India ₹39,900 launch price; US $379 list price — US stores often discount it, e.g. ~$284 on Black Friday 2026). Compared on the base Wayfarer with clear lenses.",
+      "variants": [
+        {
+          "label": "Wayfarer, clear lenses",
+          "in": {
+            "manual": 39900,
+            "page": "https://www.meta.com/in/ai-glasses/ray-ban-meta-gen-2/"
+          },
+          "us": {
+            "manual": 379,
+            "page": "https://www.meta.com/ai-glasses/ray-ban-meta-gen-2/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works in India with the Meta AI app — Meta AI supports Hindi in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Some Meta AI features roll out country by country, and warranty is usually serviced in the country of purchase."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charging case uses USB-C (100–240 V) — keep it in cabin baggage."
+        }
+      ]
+    },
+    {
+      "id": "nintendo-switch-2",
+      "name": "Nintendo Switch 2",
+      "brand": "Nintendo",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "note": "Nintendo doesn't sell the Switch 2 officially in India. The US price is read live from Nintendo's store; UK (£419.99 from 1 Sept 2026) and Singapore (S$799 from 1 Sept 2026) are Nintendo's official prices, entered by hand.",
+      "variants": [
+        {
+          "label": "Console",
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.nintendo.com/us/store/products/nintendo-switch-2-system-123669/"
+          },
+          "uk": {
+            "manual": 419.99,
+            "page": "https://www.nintendolife.com/news/2026/08/nintendo-details-switch-2-price-increase-for-the-uk"
+          },
+          "sg": {
+            "manual": 799,
+            "page": "https://geekculture.co/nintendo-switch-2-prices-increasing-in-singapore-and-malaysia-from-1-sept-2026/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Games are region-free — a US console plays games bought in any country."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "No official Nintendo service in India — buying abroad gets you a proper manufacturer warranty, but repairs must be done in that country."
+        },
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US power adapter has a US plug (works on 100–240 V) — use a travel adapter."
+        }
+      ],
+      "notInIndia": true,
+      "inRef": {
+        "a": 55999,
+        "text": "Unofficial imports on Amazon.in (console only, late Oct 2026), usually with only a seller warranty."
+      }
+    },
+    {
+      "id": "apple-vision-pro",
+      "name": "Apple Vision Pro",
+      "brand": "Apple",
+      "category": "wearable",
+      "gst": 18,
+      "notInIndia": true,
+      "note": "Apple doesn't sell Vision Pro in India. Prices from Apple's US, UAE, Singapore and UK stores.",
+      "source": {
+        "type": "apple_pricekey",
+        "path": "/shop/buy-vision/apple-vision-pro"
+      },
+      "countries": [
+        "us",
+        "ae",
+        "sg",
+        "uk"
+      ],
+      "variants": [
+        {
+          "label": "256GB",
+          "key": "^apple_vision_pro_[0-9]+-256gb$"
+        },
+        {
+          "label": "512GB",
+          "key": "^apple_vision_pro_[0-9]+-512gb$"
+        },
+        {
+          "label": "1TB",
+          "key": "^apple_vision_pro_[0-9]+-1tb$"
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "No Apple service for Vision Pro in India — repairs mean sending it back to the country of purchase."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Some apps and features depend on the country of your Apple Account."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Power adapter works on 100–240 V — use a travel plug adapter."
+        }
+      ]
     }
   ]
 }

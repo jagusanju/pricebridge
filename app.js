@@ -3,7 +3,9 @@
 
   const D = window.PRICE_DATA;
   const P = window.PRICES || { products: [], generatedAt: null };
-  const PRODUCTS = P.products;
+  const ALL = P.products;
+  const PRODUCTS = ALL.filter((p) => !p.notInIndia);   // compared against India
+  const ABROAD = ALL.filter((p) => p.notInIndia);      // not sold in India: countries compared with each other
   const COUNTRIES = D.countries;
   const CMAP = Object.fromEntries(COUNTRIES.map((c) => [c.code, c]));
   const INDIA = { code: "in", name: "India", short: "India", flag: "🇮🇳", cur: "INR", sym: "₹" };
@@ -254,7 +256,56 @@
     </article>`;
   }
 
+  // ---------- Not sold in India ----------
+  function abroadCardHTML(p, i) {
+    const vi = variantIndex(p);
+    const v = p.variants[vi];
+    const all = COUNTRIES.map((c) => calcCountry(p, v, c.code)).filter(Boolean).sort((a, b) => a.landed - b.landed);
+    const best = all[0];
+    const warns = compatFor(p, best ? best.cc : "us").filter((x) => x.level !== "ok").length;
+    const ref = p.inRef && best ? p.inRef.a - best.landed : null;
+    return `
+    <article class="card card--abroad" style="animation-delay:${Math.min(i, 12) * 30}ms" data-id="${p.id}">
+      ${mediaHTML(p)}
+      <div class="card__head">
+        <div class="card__title">
+          <div class="card__brand">${esc(p.brand)}</div>
+          <h3 class="card__name">${esc(p.name)}</h3>
+          ${badgeHTML(all.map((x) => x.e))}
+        </div>
+      </div>
+      ${p.variants.length > 1 ? `<div class="variants" role="group" aria-label="Variant">
+        ${p.variants.map((x, j) => `<button class="variant" data-action="variant" data-v="${j}" aria-pressed="${j === vi}">${esc(x.label)}</button>`).join("")}
+      </div>` : `<div class="variants"><span class="variant" aria-pressed="true">${esc(v.label)}</span></div>`}
+      ${best ? `<div class="verdict verdict--us"><span>Cheapest in ${best.c.flag} ${esc(best.c.short)}: ${inr(best.landed)}</span></div>` : ""}
+      <div class="rank-list">
+        ${all.map((x, j) => {
+          const d = x.landed - best.landed;
+          return `<a class="rank" href="${esc(x.e.s || "#")}" target="_blank" rel="noopener">
+            <span class="rank__n">${j + 1}</span>
+            <span class="rank__c">${x.c.flag} ${esc(x.c.short)}${x.e.m ? " <small>(manual)</small>" : ""}</span>
+            <span class="rank__local">${esc(money(x.c.cur, x.netLocal))}${x.refund ? " after refund" : x.c.taxIncluded ? " incl. tax" : " + tax"}</span>
+            <span class="rank__inr">${inr(x.landed)}</span>
+            <span class="rank__d ${j ? "is-bad" : "is-good"}">${j ? "+" + inr(d) : "Cheapest"}</span>
+          </a>`;
+        }).join("")}
+      </div>
+      ${p.inRef ? `<div class="hint">🇮🇳 Grey import in India: about ${inr(p.inRef.a)}${ref > 0 ? ` — ${inr(ref)} more than ${esc(best.c.short)}` : ""}. ${esc(p.inRef.text || "")}</div>` : ""}
+      ${state.customs && best && best.duty ? `<div class="hint">🧳 Includes about ${inr(best.duty)} Indian customs duty above the ${inr(D.customs.allowanceInr)} allowance.</div>` : ""}
+      ${p.note ? `<div class="hint">💡 ${esc(p.note)}</div>` : ""}
+      ${warns ? `<div class="hint hint--warn">⚠️ ${(compatFor(p, best.cc).filter((x) => x.level !== "ok").map((x) => esc(x.text))).join(" ")}</div>` : ""}
+    </article>`;
+  }
+
   function renderGrid() {
+    if (state.category === "notinindia") {
+      const q = state.query.trim().toLowerCase();
+      const list = ABROAD.filter((p) => !q || `${p.brand} ${p.name} ${p.category}`.toLowerCase().includes(q));
+      $("#grid").innerHTML = `<div class="abroad-intro"><b>🌐 Not sold officially in India.</b> These are compared country against country — ranked by total cost in rupees, with local tax, tourist VAT refunds, your card's forex fee${state.customs ? " and Indian customs duty" : ""}. Tap a country to open its store.</div>`
+        + list.map(abroadCardHTML).join("");
+      $("#empty").hidden = !!list.length;
+      return;
+    }
     const items = visibleProducts();
     $("#grid").innerHTML = items.map(cardHTML).join("");
     const empty = !items.length;
@@ -281,6 +332,7 @@
 
   function renderChips() {
     const counts = PRODUCTS.reduce((m, p) => ((m[p.category] = (m[p.category] || 0) + 1), m), {});
+    counts.notinindia = ABROAD.length;
     counts.watching = PRODUCTS.filter((p) => p.variants.some((v) => state.watch[wkey(p, v)])).length;
     $("#chips").innerHTML = D.categories.map((c) => `
       <button class="chip" role="tab" data-cat="${c.id}" aria-selected="${state.category === c.id}">
@@ -750,7 +802,7 @@
       const btn = e.target.closest("[data-action]");
       if (!btn) return;
       const id = btn.closest(".card").dataset.id;
-      const p = PRODUCTS.find((x) => x.id === id);
+      const p = ALL.find((x) => x.id === id);
       const act = btn.dataset.action;
       if (act === "variant") { state.variant[id] = +btn.dataset.v; renderGrid(); }
       else if (act === "compare") toggleCompare(id);

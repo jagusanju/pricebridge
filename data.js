@@ -92,6 +92,7 @@ window.PRICE_DATA = {
   categories: [
     { id: "all", label: "All" },
     { id: "watching", label: "♥ Watching" },
+    { id: "notinindia", label: "🌐 Not sold in India" },
     { id: "phone", label: "Phones" },
     { id: "tablet", label: "Tablets" },
     { id: "laptop", label: "Laptops" },
@@ -101,7 +102,7 @@ window.PRICE_DATA = {
     { id: "drone", label: "Drones" },
     { id: "travel", label: "Travel gear" },
     { id: "tv", label: "Smart TVs" },
-    { id: "wearable", label: "Watches" },
+    { id: "wearable", label: "Watches & glasses" },
     { id: "audio", label: "Audio" },
     { id: "gaming", label: "Gaming" },
     { id: "accessory", label: "Accessories & home" }

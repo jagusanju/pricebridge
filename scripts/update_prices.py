@@ -467,6 +467,10 @@ def build_scraped(p, old_vars, stamp, problems):
                 prices[cc] = dict(hit, c=stamp, s=sources[cc])
             elif prev.get(cc, {}).get("c"):
                 prices[cc] = dict(prev[cc], stale=True)  # keep last known price
+        if p.get("notInIndia"):  # not sold in India: compare the other countries with each other
+            if prices:
+                variants.append({"label": shown, "p": prices})
+            continue
         if "in" not in prices:
             problems.append(f"{p['id']} {label}: no India price - variant skipped")
             continue
@@ -504,7 +508,9 @@ def build_store(p, old_vars, stamp, problems):
                         continue
             if spec.get("manual") is not None:
                 prices[cc] = {"a": spec["manual"], "m": True, "s": spec.get("page")}
-        if "in" in prices and len(prices) >= 2:
+        if p.get("notInIndia") and prices:
+            variants.append({"label": var["label"], "p": prices})
+        elif "in" in prices and len(prices) >= 2:
             variants.append({"label": var["label"], "p": prices})
         else:
             problems.append(f"{p['id']} {var['label']}: not enough prices - variant skipped")
@@ -572,9 +578,14 @@ def write_pages(products, fx, stamp):
             rows.append((cc, a, approx))
             if cc != "in" and approx and (best is None or approx < best[2]):
                 best = (cc, a, approx)
-        in_price = v["p"]["in"]["a"]
+        in_price = v["p"].get("in", {}).get("a")
         title = f"{p['name']} price: India vs US, Dubai, Singapore, UK & Thailand | PriceBridge"
-        if best:
+        if p.get("notInIndia"):
+            title = f"{p['name']} isn't sold in India - cheapest country to buy it | PriceBridge"
+            desc = (f"{p['name']} isn't sold officially in India. "
+                    + (f"Cheapest: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (≈ {money('in', best[2])}). " if best else "")
+                    + "Compare the US, Dubai, Singapore, the UK and Thailand with tax, tourist refunds and Indian customs duty.")
+        elif best:
             desc = (f"{p['name']} {v['label']} costs {money('in', in_price)} in India. "
                     f"Cheapest abroad: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (≈ {money('in', best[2])} before tax and duty). "
                     f"Compare with GST, sales tax, tourist refunds and customs duty.")
@@ -646,7 +657,7 @@ def main():
         if not variants:
             problems.append(f"{p['id']}: no comparable variants - product skipped")
             continue
-        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan") if k in p}
+        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan", "notInIndia", "inRef") if k in p}
         base.update(basis=p.get("basis", "list"), image=image or prev.get(p["id"], {}).get("image") or p.get("image"),
                     variants=variants)
         products.append(base)
