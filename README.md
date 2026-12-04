@@ -16,6 +16,7 @@ Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple a
 - **Shareable links** — shared links point at the product's own page (`pricebridge.co.in/p/iphone-18-pro/#v=256GB&c=ae`), so WhatsApp/Telegram previews show the product photo and India price; the page forwards visitors to that exact comparison. Phones use the share sheet; computers get WhatsApp, Telegram, X, Email and Copy link buttons
 - **Official sale prices** — Samsung/LG/Sony sale and MRP prices shown in the breakdown; optional `offers` per product in `catalog.json`
 - **SEO** — one static page per product (`/p/<id>/`) with prices in the title/description and Product structured data, `sitemap.xml`, `robots.txt`, social preview image (`og-image.png`)
+- **Themes** (`theme.css`, `theme.js`) — a Classic look plus seasonal themes that switch on by themselves on their dates (Christmas: 1 Dec – 6 Jan, with string lights, a Santa hat on the logo and snowfall). Visitors can pick Auto / Classic / Christmas and turn snow off from the palette button; snow is skipped for "reduce motion" users. Add a season by adding an entry to `SEASONS` in theme.js and a `:root[data-season="…"]` block in theme.css
 - Compare up to 4 products side by side, search (`/`), filters, sorting, light/dark mode, phone → desktop layouts
 
 ## 🌐 Not sold in India

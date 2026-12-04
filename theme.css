@@ -1,0 +1,187 @@
+/* ==========================================================================
+   PriceBridge — themes (loaded after styles.css)
+   1. Classic: the everyday look — display font, aurora backdrop, livelier cards
+   2. Christmas: red / pine / gold, string lights, Santa hat, snowfall
+   ========================================================================== */
+
+/* ---------- 1. Classic ---------- */
+:root {
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --glow-1: rgba(109, 94, 252, .20);
+  --glow-2: rgba(0, 179, 255, .16);
+  --glow-3: rgba(255, 153, 51, .12);
+  --grad: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 55%, var(--accent) 100%);
+  --tab-on: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --ring: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --dots: rgba(15, 18, 34, .07);
+}
+:root[data-theme="dark"] { --dots: rgba(255, 255, 255, .06); --glow-1: rgba(139, 127, 255, .22); --glow-2: rgba(56, 198, 255, .14); }
+
+/* page backdrop: soft aurora + dot grid fading out below the hero */
+body { background: var(--bg); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(60vw 40vh at 12% -6%, var(--glow-1), transparent 70%),
+    radial-gradient(50vw 40vh at 92% 4%, var(--glow-2), transparent 70%),
+    radial-gradient(40vw 30vh at 50% 105%, var(--glow-3), transparent 70%);
+}
+body::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 760px; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--dots) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+
+/* display type */
+.hero h1, .section-h2, .brand__name, .card__name, .sheet__head h2, .info h2, .info h3 { font-family: var(--font-display); }
+.hero h1 { letter-spacing: -0.04em; font-weight: 800; }
+.brand__name { font-size: 19px; }
+@media (max-width: 400px) { .brand__name { font-size: 16px; } }
+/* narrow phones: the top bar can't fit the rate pill next to logo + 4 buttons (the rate is in every breakdown) */
+@media (max-width: 439px) { .rate-pill { display: none; } }
+.card__name { letter-spacing: -0.015em; }
+
+/* gradient headline with a slow sheen */
+.grad, .grad--gold { background-size: 200% auto; animation: sheen 8s ease-in-out infinite; }
+.grad { background-image: var(--grad); }
+@keyframes sheen { 50% { background-position: 100% center; } }
+
+/* top bar + section tabs */
+.topbar { box-shadow: 0 1px 0 rgba(255, 255, 255, .04), 0 10px 30px -20px rgba(16, 24, 40, .35); }
+.section-tabs a { transition: background .2s, color .2s; }
+.section-tabs a:hover { color: var(--text); }
+.section-tabs a[aria-current="page"] { background: var(--tab-on); color: #fff; box-shadow: 0 6px 16px -6px var(--accent); }
+
+/* search + stats */
+.search { border-radius: 18px; }
+.stat { box-shadow: var(--shadow); }
+
+/* cards: gradient ring + glow on hover */
+.card, .ghero, .calc__inputs { isolation: isolate; }
+.card::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; z-index: -1; pointer-events: none;
+  background: var(--ring); opacity: 0; transition: opacity .25s;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+@media (hover: hover) {
+  .card:hover { box-shadow: 0 18px 40px -16px var(--glow-1), var(--shadow-lg); }
+  .card:hover::after { opacity: 1; }
+}
+.chip[aria-selected="true"] { background: var(--tab-on); color: #fff; border-color: transparent; }
+
+/* theme picker */
+.theme-picker { position: relative; }
+.theme-menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 70; width: 240px; padding: 8px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.theme-menu[hidden] { display: none; }
+.theme-menu__title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); padding: 6px 10px 4px; }
+.theme-menu__opt {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; width: 100%;
+  border: 0; background: transparent; padding: 9px 10px; border-radius: 10px; color: var(--text);
+}
+.theme-menu__opt span { font-size: 14px; font-weight: 600; }
+.theme-menu__opt small { font-size: 12px; color: var(--text-3); }
+.theme-menu__opt:hover { background: var(--bg-soft); }
+.theme-menu__opt[aria-checked="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.theme-menu__snow { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding: 10px; margin-top: 4px; border-top: 1px solid var(--border); color: var(--text-2); }
+.theme-menu__snow[hidden] { display: none; }
+.theme-menu__snow input { accent-color: var(--accent); width: 16px; height: 16px; }
+@media (max-width: 480px) { .theme-menu { right: -44px; width: min(240px, calc(100vw - 32px)); } }
+
+.season-greeting { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--text-2); margin: 0 0 10px; }
+
+/* ---------- 2. Christmas ---------- */
+:root[data-season="christmas"] {
+  --bg: #fbf7f1;
+  --bg-elev: #ffffff;
+  --bg-soft: #f4eee5;
+  --border: #eadfce;
+  --text: #1d1a16;
+  --text-2: #5b5246;
+  --text-3: #958a7b;
+  --accent: #c8233a;
+  --accent-2: #1d7a4c;
+  --accent-soft: rgba(200, 35, 58, .09);
+  --gold: #c9962c;
+  --glass: rgba(251, 247, 241, .78);
+  --glow-1: rgba(200, 35, 58, .14);
+  --glow-2: rgba(29, 122, 76, .14);
+  --glow-3: rgba(201, 150, 44, .16);
+  --grad: linear-gradient(100deg, #c8233a 0%, #c9962c 45%, #1d7a4c 75%, #c8233a 100%);
+  --tab-on: linear-gradient(135deg, #c8233a, #a3172c);
+  --ring: linear-gradient(135deg, #c8233a, #c9962c, #1d7a4c);
+  --dots: rgba(200, 35, 58, .07);
+}
+:root[data-season="christmas"][data-theme="dark"] {
+  --bg: #0a1310;
+  --bg-elev: #111d18;
+  --bg-soft: #172620;
+  --border: #22352c;
+  --text: #f6f1e7;
+  --text-2: #c4bba9;
+  --text-3: #8a8473;
+  --accent: #f0485e;
+  --accent-2: #3fbf7f;
+  --accent-soft: rgba(240, 72, 94, .14);
+  --gold: #e8b34b;
+  --glass: rgba(10, 19, 16, .78);
+  --glow-1: rgba(240, 72, 94, .16);
+  --glow-2: rgba(63, 191, 127, .14);
+  --glow-3: rgba(232, 179, 75, .14);
+  --grad: linear-gradient(100deg, #ff6b7d 0%, #e8b34b 45%, #5fd39a 75%, #ff6b7d 100%);
+  --tab-on: linear-gradient(135deg, #e23a50, #b3203a);
+  --ring: linear-gradient(135deg, #f0485e, #e8b34b, #3fbf7f);
+  --dots: rgba(232, 179, 75, .07);
+}
+:root[data-season="christmas"] .hero::before {
+  background:
+    radial-gradient(40% 50% at 28% 40%, rgba(200, 35, 58, .20), transparent 70%),
+    radial-gradient(35% 45% at 72% 30%, rgba(29, 122, 76, .20), transparent 70%),
+    radial-gradient(30% 40% at 50% 72%, rgba(201, 150, 44, .18), transparent 70%);
+}
+:root[data-season="christmas"] .brand__logo { background: linear-gradient(135deg, #c8233a, #1d7a4c); box-shadow: 0 6px 18px rgba(200, 35, 58, .35); position: relative; overflow: visible; }
+:root[data-season="christmas"] .eyebrow { border-color: color-mix(in srgb, var(--gold) 45%, var(--border)); }
+:root[data-season="christmas"] .search:focus-within { box-shadow: 0 0 0 4px rgba(201, 150, 44, .18), var(--shadow); border-color: var(--gold); }
+:root[data-season="christmas"] .card:hover { box-shadow: 0 18px 40px -16px rgba(201, 150, 44, .45), var(--shadow-lg); }
+
+/* Santa hat on the logo */
+.xmas-hat { position: absolute; width: 30px; height: 24px; top: -15px; left: 9px; transform: rotate(14deg); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
+.xmas-hat svg { width: 100%; height: 100%; stroke: none; }
+
+/* string of lights under the top bar */
+.xmas-lights {
+  position: absolute; left: 0; right: 0; bottom: -9px; height: 12px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 70%, #ff4d5e 0 3px, transparent 3.5px) 0 0 / 120px 12px repeat-x,
+    radial-gradient(circle at 50% 70%, #ffd166 0 3px, transparent 3.5px) 30px 0 / 120px 12px repeat-x,
+    radial-gradient(circle at 50% 70%, #3fd18a 0 3px, transparent 3.5px) 60px 0 / 120px 12px repeat-x,
+    radial-gradient(circle at 50% 70%, #5ab8ff 0 3px, transparent 3.5px) 90px 0 / 120px 12px repeat-x;
+  -webkit-mask: linear-gradient(#000 0 0);
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+.xmas-lights::before { /* the wire */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: radial-gradient(ellipse 16px 5px at 15px 0, transparent 4px, rgba(60, 70, 60, .5) 4.5px, transparent 5.5px) 0 0 / 30px 6px repeat-x;
+}
+@keyframes twinkle { 0% { filter: brightness(.85) saturate(.9); } 50% { filter: brightness(1.25) drop-shadow(0 0 4px rgba(255, 220, 120, .7)); } 100% { filter: brightness(1) drop-shadow(0 0 2px rgba(255, 255, 255, .4)); } }
+
+/* snowfall */
+.snow { position: fixed; inset: 0; z-index: 35; pointer-events: none; overflow: hidden; }
+.snow i {
+  position: absolute; top: -12px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, .8);
+  animation-name: snowfall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+:root[data-season="christmas"]:not([data-theme="dark"]) .snow i { background: #cfe3f5; box-shadow: 0 0 3px rgba(120, 160, 200, .6); }
+@keyframes snowfall { to { transform: translate3d(var(--drift, 0), 105vh, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+  .grad, .grad--gold, .xmas-lights { animation: none; }
+}
