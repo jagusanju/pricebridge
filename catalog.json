@@ -3578,6 +3578,58 @@
           "text": "Dyson's warranty is country-specific — Dyson India may not repair a unit bought abroad."
         }
       ]
+    },
+    {
+      "id": "galaxy-tab-s11",
+      "name": "Galaxy Tab S11 (5G)",
+      "brand": "Samsung",
+      "category": "tablet",
+      "gst": 18,
+      "note": "Compared as the 5G model — Samsung India only sells the Tab S11 online with 5G right now. Prices read live from Samsung's own stores.",
+      "source": {
+        "type": "samsung",
+        "section": "tablets",
+        "slug": "galaxy-tab-s11",
+        "model": "SM-X736",
+        "usModel": "SM-X736U"
+      },
+      "variants": [
+        "256GB"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "International 5G model — works on Indian networks with a physical SIM or eSIM."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "S Pen included; charges over USB-C (charger sold separately)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Samsung warranty is country-specific — repairs in India may be charged."
+        }
+      ],
+      "countries": [
+        "in",
+        "ae",
+        "sg",
+        "uk",
+        "th",
+        "au",
+        "nz",
+        "fr",
+        "de",
+        "it",
+        "es",
+        "hk",
+        "my",
+        "vn",
+        "sa"
+      ]
     }
   ]
 }
