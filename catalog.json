@@ -280,7 +280,9 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "au",
+            "nz"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -320,7 +322,9 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "au",
+            "nz"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -359,7 +363,9 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "au",
+            "nz"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -592,6 +598,14 @@
           "text": "US English keyboard — same layout as Indian Macs."
         },
         {
+          "cc": [
+            "au",
+            "nz"
+          ],
+          "level": "ok",
+          "text": "Australian/NZ English keyboard — same layout as Indian Macs."
+        },
+        {
           "cc": "uk",
           "level": "warn",
           "text": "British keyboard layout (different @, \" and £ keys)."
@@ -653,6 +667,14 @@
           "cc": "sg",
           "level": "ok",
           "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": [
+            "au",
+            "nz"
+          ],
+          "level": "ok",
+          "text": "Australian/NZ English keyboard — same layout as Indian Macs."
         },
         {
           "cc": "uk",
@@ -1094,6 +1116,14 @@
             "url": "https://videolinks.com/products/gopro-hero13-black",
             "manual": 38490,
             "page": "https://videolinks.com/products/gopro-hero13-black"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://gopro.com/en/au/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "nz": {
+            "type": "jsonld",
+            "url": "https://gopro.com/en/nz/shop/cameras/buy/hero13black/CHDHX-131-master.html"
           }
         }
       ],
@@ -1281,6 +1311,11 @@
           "in": {
             "type": "shopify",
             "url": "https://www.insta360india.com/products/x5-standalone"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/au/product/x5",
+            "sku": "3885"
           }
         }
       ],
@@ -1564,6 +1599,14 @@
           "text": "US English keyboard — same layout as Indian Macs."
         },
         {
+          "cc": [
+            "au",
+            "nz"
+          ],
+          "level": "ok",
+          "text": "Australian/NZ English keyboard — same layout as Indian Macs."
+        },
+        {
           "cc": "uk",
           "level": "warn",
           "text": "British keyboard layout (different @, \" and £ keys)."
@@ -1772,7 +1815,9 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "au",
+            "nz"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -1812,7 +1857,9 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "au",
+            "nz"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -2063,7 +2110,8 @@
         "us",
         "ae",
         "sg",
-        "uk"
+        "uk",
+        "au"
       ],
       "variants": [
         {
@@ -2104,7 +2152,7 @@
       "category": "phone",
       "gst": 18,
       "basis": "store",
-      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "note": "Prices read live from the Google Store (US, India, UK, Australia), including any sale price shown there.",
       "variants": [
         {
           "label": "128GB",
@@ -2119,6 +2167,10 @@
           "uk": {
             "type": "google",
             "url": "https://store.google.com/gb/product/pixel_10"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/pixel_10"
           }
         }
       ],
@@ -2137,6 +2189,11 @@
           "cc": "uk",
           "level": "ok",
           "text": "UK model has a physical SIM tray and the same 5G bands used in India."
+        },
+        {
+          "cc": "au",
+          "level": "ok",
+          "text": "Australian model has a physical SIM tray and works on Indian networks."
         }
       ]
     },
@@ -2147,7 +2204,7 @@
       "category": "phone",
       "gst": 18,
       "basis": "store",
-      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "note": "Prices read live from the Google Store (US, India, UK, Australia), including any sale price shown there.",
       "variants": [
         {
           "label": "128GB",
@@ -2162,6 +2219,10 @@
           "uk": {
             "type": "google",
             "url": "https://store.google.com/gb/product/pixel_10_pro"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/pixel_10_pro"
           }
         }
       ],
@@ -2180,6 +2241,11 @@
           "cc": "uk",
           "level": "ok",
           "text": "UK model has a physical SIM tray and the same 5G bands used in India."
+        },
+        {
+          "cc": "au",
+          "level": "ok",
+          "text": "Australian model has a physical SIM tray and works on Indian networks."
         }
       ]
     },
@@ -2190,7 +2256,7 @@
       "category": "phone",
       "gst": 18,
       "basis": "store",
-      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "note": "Prices read live from the Google Store (US, India, UK, Australia), including any sale price shown there.",
       "variants": [
         {
           "label": "256GB",
@@ -2205,6 +2271,10 @@
           "uk": {
             "type": "google",
             "url": "https://store.google.com/gb/product/pixel_10_pro_fold"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/pixel_10_pro_fold"
           }
         }
       ],
@@ -2223,6 +2293,11 @@
           "cc": "uk",
           "level": "ok",
           "text": "UK model has a physical SIM tray and the same 5G bands used in India."
+        },
+        {
+          "cc": "au",
+          "level": "ok",
+          "text": "Australian model has a physical SIM tray and works on Indian networks."
         }
       ]
     },
@@ -2233,7 +2308,7 @@
       "category": "wearable",
       "gst": 18,
       "basis": "store",
-      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "note": "Prices read live from the Google Store (US, India, UK, Australia), including any sale price shown there.",
       "variants": [
         {
           "label": "41mm Wi-Fi",
@@ -2248,6 +2323,10 @@
           "uk": {
             "type": "google",
             "url": "https://store.google.com/gb/product/pixel_watch_4"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/pixel_watch_4"
           }
         }
       ],
@@ -2271,7 +2350,7 @@
       "category": "audio",
       "gst": 18,
       "basis": "store",
-      "note": "Prices read live from the Google Store (US, India, UK), including any sale price shown there.",
+      "note": "Prices read live from the Google Store (US, India, UK, Australia), including any sale price shown there.",
       "variants": [
         {
           "label": "Standard",
@@ -2286,6 +2365,10 @@
           "uk": {
             "type": "google",
             "url": "https://store.google.com/gb/product/pixel_buds_pro_2"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/pixel_buds_pro_2"
           }
         }
       ],
@@ -2313,15 +2396,26 @@
             "url": "https://www.boseindia.com/products/bose-quietcomfort-ultra-headphones-2nd-gen"
           },
           "uk": {
-            "type": "jsonld",
-            "url": "https://www.bose.co.uk/en_gb/products/headphones/noise_cancelling_headphones/quietcomfort-ultra-headphones-2nd-gen.html",
-            "sku": "890101"
+            "type": "regex",
+            "url": "https://www.bose.co.uk/en_gb/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
+            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
+            "first": 1
           },
           "us": {
             "type": "regex",
             "url": "https://www.bose.com/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
             "pattern": "class=\"value\" content=\"([\\d.]+)\"",
             "first": 2
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://www.bose.com.au/en_au/products/headphones/noise_cancelling_headphones/quietcomfort-ultra-headphones-2nd-gen.html",
+            "sku": "890101"
+          },
+          "nz": {
+            "type": "jsonld",
+            "url": "https://www.bose.co.nz/en_nz/products/headphones/noise_cancelling_headphones/quietcomfort-ultra-headphones-2nd-gen.html",
+            "sku": "890101"
           }
         }
       ],
@@ -2368,6 +2462,10 @@
           "th": {
             "type": "jsonld",
             "url": "https://rog.asus.com/th/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/au/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
           }
         }
       ],

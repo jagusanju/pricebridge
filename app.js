@@ -41,7 +41,7 @@
   // ---------- Formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const inr = (n) => fmtINR.format(Math.round(n));
-  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿" };
+  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$" };
   const fmt0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
   const fmt2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function money(cur, n) {
@@ -861,7 +861,7 @@
     const gen = P.generatedAt ? new Date(P.generatedAt) : null;
     $("#updated").textContent = gen ? gen.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
     $("#freshness").innerHTML = gen
-      ? `<span class="rate-pill__dot ${Date.now() - gen < 2 * 86400e3 ? "is-live" : ""}"></span> Prices checked ${ago(P.generatedAt)} from official Apple, Samsung, LG &amp; Sony stores in 6 countries`
+      ? `<span class="rate-pill__dot ${Date.now() - gen < 2 * 86400e3 ? "is-live" : ""}"></span> Prices checked ${ago(P.generatedAt)} from official stores in 8 countries`
       : "Price data not loaded — run scripts/update_prices.py";
     $("#year").textContent = new Date().getFullYear();
   }

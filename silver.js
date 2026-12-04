@@ -6,9 +6,9 @@
   const S = P.silver || { local: {} };
   const R = D.silver;
   const CMAP = Object.fromEntries(D.countries.map((c) => [c.code, c]));
-  const ORDER = ["ae", "sg", "us", "th", "uk"];
-  const NAME = { in: "India", us: "US", ae: "Dubai (UAE)", sg: "Singapore", uk: "UK", th: "Thailand" };
-  const FLAG = { in: "🇮🇳", us: "🇺🇸", ae: "🇦🇪", sg: "🇸🇬", uk: "🇬🇧", th: "🇹🇭" };
+  const ORDER = ["ae", "sg", "us", "th", "uk", "au", "nz"];
+  const NAME = { in: "India", us: "US", ae: "Dubai (UAE)", sg: "Singapore", uk: "UK", th: "Thailand", au: "Australia", nz: "New Zealand" };
+  const FLAG = { in: "🇮🇳", us: "🇺🇸", ae: "🇦🇪", sg: "🇸🇬", uk: "🇬🇧", th: "🇹🇭", au: "🇦🇺", nz: "🇳🇿" };
   const $ = (s) => document.querySelector(s);
 
   const store = {
@@ -30,7 +30,7 @@
   // ---------- formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const inr = (n) => fmtINR.format(Math.round(n));
-  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", INR: "₹" };
+  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", INR: "₹" };
   const f2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = (cur, n) => (cur === "INR" ? inr(n) : SYM[cur] + f2.format(n));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
