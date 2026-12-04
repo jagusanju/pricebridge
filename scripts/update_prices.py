@@ -360,7 +360,17 @@ def regex_price(spec):
     return {"price": min(nums), "list": max(nums) if max(nums) > min(nums) else None, "image": None, "inStock": True}
 
 
-STORE_PARSERS = {"jsonld": jsonld_offer, "shopify": shopify, "google": google_store, "regex": regex_price}
+def steam_package(spec):
+    """Steam store hardware (Steam Deck): official price API for one package in one country."""
+    d = json.loads(fetch(f"https://store.steampowered.com/api/packagedetails?packageids={spec['package']}&cc={spec['steamcc']}"))[str(spec["package"])]
+    price = (d.get("data") or {}).get("price") if d.get("success") else None
+    if not price:
+        raise RuntimeError("not sold on Steam in this country")
+    final, initial = price["final"] / 100, price["initial"] / 100
+    return {"price": final, "list": initial if initial > final else None, "image": None, "inStock": True, "cur": price.get("currency")}
+
+
+STORE_PARSERS = {"jsonld": jsonld_offer, "shopify": shopify, "google": google_store, "regex": regex_price, "steam": steam_package}
 
 
 # ================================================================ gold

@@ -73,6 +73,10 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | GoPro HERO13 Black | videolinks.com (Indian retailer — GoPro doesn't sell direct) | gopro.com | UK, Australia, NZ, Canada, Japan, France, Germany, Italy, Spain: gopro.com |
 | DJI Osmo Pocket 3, Action 6, Nano | videolinks.com (Indian retailer — DJI doesn't sell direct) | us.store.dji.com | — |
 | Insta360 X5 | insta360india.com | store.insta360.com | Singapore, Australia, Canada, Japan, France, Germany, Italy, Spain: store.insta360.com |
+| Steam Deck OLED (Not sold in India tab) | — | Steam price API | UK, Canada, Australia, France, Germany, Italy, Spain: Steam price API |
+| PlayStation 5 Pro (Not sold in India tab) | — (grey-import price shown for reference) | direct.playstation.com (entered by hand — price isn't in the page HTML) | UK, France, Germany, Italy, Spain: PlayStation Direct; Singapore: store.sony.com.sg |
+| Garmin Forerunner 970 | garmin-india.com (entered by hand — bot checkpoint) | garmin.com | UK, Canada, France, Germany, Italy, Spain, Korea, Vietnam: garmin.com |
+| Dyson Airwrap Co-anda2x | dyson.in (entered by hand) | dyson.com (entered by hand) | UK: dyson.co.uk (entered by hand) — Dyson blocks automated price checks |
 | DJI Mini 5 Pro, Neo 2 (drones) | hobitech.in (+5% GST added), jetayugadgets.com — Indian DJI dealers | — (DJI US no longer sells drones) | Thailand: djistore-thailand.com |
 | DJI Mic Mini | jetayugadgets.com (Indian DJI dealer) | us.store.dji.com | Thailand: djistore-thailand.com |
 | Hollyland Lark M2S | videolinks.com | store.hollyland.com | — |

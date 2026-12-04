@@ -3270,6 +3270,314 @@
           "text": "Vietnamese two-pin plug fits most Indian sockets; works on 230 V."
         }
       ]
+    },
+    {
+      "id": "steam-deck-oled",
+      "name": "Steam Deck OLED",
+      "brand": "Valve",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "Valve's handheld gaming PC isn't sold officially in India. Prices read live from the Steam store.",
+      "image": "https://clan.fastly.steamstatic.com/images/39049601/cd78aecb9b08a705ea2008a833c2b03f1305c848.jpg",
+      "variants": [
+        {
+          "label": "512GB",
+          "us": {
+            "type": "steam",
+            "package": 946113,
+            "steamcc": "us",
+            "url": "https://store.steampowered.com/steamdeck?cc=us"
+          },
+          "uk": {
+            "type": "steam",
+            "package": 946113,
+            "steamcc": "gb",
+            "url": "https://store.steampowered.com/steamdeck?cc=gb"
+          },
+          "ca": {
+            "type": "steam",
+            "package": 946113,
+            "steamcc": "ca",
+            "url": "https://store.steampowered.com/steamdeck?cc=ca"
+          },
+          "au": {
+            "type": "steam",
+            "package": 946113,
+            "steamcc": "au",
+            "url": "https://store.steampowered.com/steamdeck?cc=au"
+          },
+          "fr": {
+            "type": "steam",
+            "package": 946113,
+            "steamcc": "fr",
+            "url": "https://store.steampowered.com/steamdeck?cc=fr"
+          },
+          "de": {
+            "type": "steam",
+            "package": 946113,
+            "steamcc": "de",
+            "url": "https://store.steampowered.com/steamdeck?cc=de"
+          },
+          "it": {
+            "type": "steam",
+            "package": 946113,
+            "steamcc": "it",
+            "url": "https://store.steampowered.com/steamdeck?cc=it"
+          },
+          "es": {
+            "type": "steam",
+            "package": 946113,
+            "steamcc": "es",
+            "url": "https://store.steampowered.com/steamdeck?cc=es"
+          }
+        },
+        {
+          "label": "1TB",
+          "us": {
+            "type": "steam",
+            "package": 946114,
+            "steamcc": "us",
+            "url": "https://store.steampowered.com/steamdeck?cc=us"
+          },
+          "uk": {
+            "type": "steam",
+            "package": 946114,
+            "steamcc": "gb",
+            "url": "https://store.steampowered.com/steamdeck?cc=gb"
+          },
+          "ca": {
+            "type": "steam",
+            "package": 946114,
+            "steamcc": "ca",
+            "url": "https://store.steampowered.com/steamdeck?cc=ca"
+          },
+          "au": {
+            "type": "steam",
+            "package": 946114,
+            "steamcc": "au",
+            "url": "https://store.steampowered.com/steamdeck?cc=au"
+          },
+          "fr": {
+            "type": "steam",
+            "package": 946114,
+            "steamcc": "fr",
+            "url": "https://store.steampowered.com/steamdeck?cc=fr"
+          },
+          "de": {
+            "type": "steam",
+            "package": 946114,
+            "steamcc": "de",
+            "url": "https://store.steampowered.com/steamdeck?cc=de"
+          },
+          "it": {
+            "type": "steam",
+            "package": 946114,
+            "steamcc": "it",
+            "url": "https://store.steampowered.com/steamdeck?cc=it"
+          },
+          "es": {
+            "type": "steam",
+            "package": 946114,
+            "steamcc": "es",
+            "url": "https://store.steampowered.com/steamdeck?cc=es"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works in India with your Steam account — games bought on Steam work everywhere."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "45 W USB-C charger works on 100–240 V; use a travel plug adapter if the pins don't fit."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Valve's warranty only covers the country of purchase — repairs mean shipping it back."
+        }
+      ]
+    },
+    {
+      "id": "ps5-pro",
+      "name": "PlayStation 5 Pro",
+      "brand": "Sony",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "Sony hasn't launched the PS5 Pro in India. Prices from PlayStation Direct and Sony's own stores abroad.",
+      "inRef": {
+        "a": 80000,
+        "text": "Grey imports in India sell for about ₹80,000–85,000 (mid-2026), usually without an India warranty."
+      },
+      "image": "https://gmedia.playstation.com/is/image/SIEPDC/PlayStation5-ProConsole-01-1x1-01-28feb26$en?$native--t$",
+      "variants": [
+        {
+          "label": "2TB (digital)",
+          "us": {
+            "manual": 899.0,
+            "page": "https://direct.playstation.com/en-us/buy-consoles/playstation5-pro-console"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/en-gb/buy-consoles/playstation5-pro-console"
+          },
+          "sg": {
+            "type": "shopify",
+            "url": "https://store.sony.com.sg/products/cfi-7022b01"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-pro-console"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/de-de/buy-consoles/playstation5-pro-console"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/it-it/buy-consoles/playstation5-pro-console"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/es-es/buy-consoles/playstation5-pro-console"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Consoles aren't region-locked — Indian PSN accounts and disc games work."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Built-in power supply works on 100–240 V; it uses a standard figure-8 (C7) cable, easy to buy in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "No Sony India warranty — repairs must be done in the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "garmin-forerunner-970",
+      "name": "Garmin Forerunner 970",
+      "brand": "Garmin",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "note": "Premium GPS running watch. Prices from Garmin's own stores (India price from Garmin India, entered by hand).",
+      "image": "https://res.garmin.com/en/products/010-02969-01/v/cf-lg.jpg",
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "manual": 92990,
+            "page": "https://www.garmin-india.com/p/010-02969-10"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/en-US/p/1462801/"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/en-GB/p/1462801/"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/en-CA/p/1462801/"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/fr-FR/p/1462801/"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/de-DE/p/1462801/"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/it-IT/p/1462801/"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/es-ES/p/1462801/"
+          },
+          "kr": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/ko-KR/p/1462801/"
+          },
+          "vn": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/vi-VN/p/1462801/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works the same in India with the Garmin Connect app; charges over USB."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Garmin India only services watches bought from authorised Indian sellers — a watch bought abroad is repaired in that country."
+        }
+      ]
+    },
+    {
+      "id": "dyson-airwrap-co-anda2x",
+      "name": "Dyson Airwrap Co-anda2x",
+      "brand": "Dyson",
+      "category": "home",
+      "gst": 18,
+      "basis": "store",
+      "note": "Dyson's flagship multi-styler and dryer. Dyson blocks automated price checks, so prices are read by hand from Dyson's own stores.",
+      "image": "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/leap-petite-global/dynamic-media/personal-care/590/primary/Web_Dynamic_Media_primary_590H_Airwrap_Coanda2x_DPLSSVLBPI_T1T2.png",
+      "variants": [
+        {
+          "label": "Multi-styler and dryer",
+          "in": {
+            "manual": 57900,
+            "page": "https://www.dyson.in/hair-care/hair-stylers"
+          },
+          "us": {
+            "manual": 749.99,
+            "page": "https://www.dyson.com/hair-care/hair-stylers"
+          },
+          "uk": {
+            "manual": 579.99,
+            "page": "https://www.dyson.co.uk/hair-care/hair-stylers"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "no",
+          "text": "US Dyson hair tools run on 120 V only — they won't work on India's 230 V supply, even with a plug adapter."
+        },
+        {
+          "cc": "uk",
+          "level": "ok",
+          "text": "UK model runs on 230 V like India; it has a UK three-pin plug, so use a plug adapter."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Dyson's warranty is country-specific — Dyson India may not repair a unit bought abroad."
+        }
+      ]
     }
   ]
 }

@@ -216,6 +216,7 @@ window.PRICE_DATA = {
     { id: "wearable", label: "Watches & glasses" },
     { id: "audio", label: "Audio" },
     { id: "gaming", label: "Gaming" },
-    { id: "accessory", label: "Accessories & home" }
+    { id: "home", label: "Dyson & home" },
+    { id: "accessory", label: "Accessories" }
   ]
 };
