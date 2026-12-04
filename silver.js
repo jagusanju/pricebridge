@@ -6,9 +6,9 @@
   const S = P.silver || { local: {} };
   const R = D.silver;
   const CMAP = Object.fromEntries(D.countries.map((c) => [c.code, c]));
-  const ORDER = ["ae", "sg", "us", "th", "uk", "au", "nz", "ca", "jp"];
-  const NAME = { in: "India", us: "US", ae: "Dubai (UAE)", sg: "Singapore", uk: "UK", th: "Thailand", au: "Australia", nz: "New Zealand", ca: "Canada", jp: "Japan" };
-  const FLAG = { in: "🇮🇳", us: "🇺🇸", ae: "🇦🇪", sg: "🇸🇬", uk: "🇬🇧", th: "🇹🇭", au: "🇦🇺", nz: "🇳🇿", ca: "🇨🇦", jp: "🇯🇵" };
+  const ORDER = ["ae", "sg", "us", "th", "uk", "au", "nz", "ca", "jp", "fr", "de", "it", "es"];
+  const NAME = { in: "India", us: "US", ae: "Dubai (UAE)", sg: "Singapore", uk: "UK", th: "Thailand", au: "Australia", nz: "New Zealand", ca: "Canada", jp: "Japan", fr: "France", de: "Germany", it: "Italy", es: "Spain" };
+  const FLAG = { in: "🇮🇳", us: "🇺🇸", ae: "🇦🇪", sg: "🇸🇬", uk: "🇬🇧", th: "🇹🇭", au: "🇦🇺", nz: "🇳🇿", ca: "🇨🇦", jp: "🇯🇵", fr: "🇫🇷", de: "🇩🇪", it: "🇮🇹", es: "🇪🇸" };
   const $ = (s) => document.querySelector(s);
 
   const store = {
@@ -31,7 +31,7 @@
   // ---------- formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const inr = (n) => fmtINR.format(Math.round(n));
-  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", CAD: "CA$", JPY: "¥", INR: "₹" };
+  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", CAD: "CA$", JPY: "¥", EUR: "€", INR: "₹" };
   const f2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const f0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
   const money = (cur, n) => (cur === "INR" ? inr(n) : SYM[cur] + (cur === "JPY" ? f0 : f2).format(n));

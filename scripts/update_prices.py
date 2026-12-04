@@ -33,11 +33,13 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 STORAGE_RE = re.compile(r"\b(\d+(?:GB|TB))\b")
 
-COUNTRIES = ["in", "us", "ae", "sg", "uk", "th", "au", "nz", "ca", "jp"]
-APPLE_PREFIX = {"in": "/in", "us": "", "ae": "/ae", "sg": "/sg", "uk": "/uk", "th": "/th-en", "au": "/au", "nz": "/nz", "ca": "/ca", "jp": "/jp"}
-CURRENCY = {"in": "INR", "us": "USD", "ae": "AED", "sg": "SGD", "uk": "GBP", "th": "THB", "au": "AUD", "nz": "NZD", "ca": "CAD", "jp": "JPY"}
+COUNTRIES = ["in", "us", "ae", "sg", "uk", "th", "au", "nz", "ca", "jp", "fr", "de", "it", "es"]
+APPLE_PREFIX = {"in": "/in", "us": "", "ae": "/ae", "sg": "/sg", "uk": "/uk", "th": "/th-en", "au": "/au", "nz": "/nz", "ca": "/ca", "jp": "/jp",
+                "fr": "/fr", "de": "/de", "it": "/it", "es": "/es"}
+CURRENCY = {"in": "INR", "us": "USD", "ae": "AED", "sg": "SGD", "uk": "GBP", "th": "THB", "au": "AUD", "nz": "NZD", "ca": "CAD", "jp": "JPY", "fr": "EUR", "de": "EUR", "it": "EUR", "es": "EUR"}
 COUNTRY_NAME = {"in": "India", "us": "US", "ae": "Dubai (UAE)", "sg": "Singapore", "uk": "UK", "th": "Thailand",
-                "au": "Australia", "nz": "New Zealand", "ca": "Canada", "jp": "Japan"}
+                "au": "Australia", "nz": "New Zealand", "ca": "Canada", "jp": "Japan",
+                "fr": "France", "de": "Germany", "it": "Italy", "es": "Spain"}
 
 _cache = {}
 
@@ -78,6 +80,27 @@ def first_number(s):
     s = re.sub(r"<[^>]*>|\\\"", " ", s)
     m = re.search(r"(\d[\d,]*(?:\.\d+)?)", s)
     return float(m.group(1).replace(",", "")) if m else None
+
+
+def eu_number(s):
+    """European price text: "1.299,00" / "1 299,00" / "999" -> 1299.0 / 999.0."""
+    s = re.sub(r"[\s\u00a0\u202f.]", "", s.strip())
+    try:
+        return float(s.replace(",", "."))
+    except ValueError:
+        return None
+
+
+EURO = {"fr", "de", "it", "es"}
+
+
+def price_number(s, cc):
+    """First price in a store's display text, read the local way ("1.399,00 €" in Europe, "1,399.00" elsewhere)."""
+    if cc not in EURO or re.fullmatch(r"\d+(?:\.\d+)?", s.strip()):  # plain JSON numbers ("3999.00") are never European-style
+        return first_number(s)
+    s = re.sub(r"<[^>]*>|\\\"", " ", s)
+    m = re.search(r"\d[\d.\s\u00a0\u202f]*(?:,\d+)?", s)
+    return eu_number(m.group(0)) if m else None
 
 
 def og_image(page, size=(800, 420)):
@@ -124,7 +147,7 @@ def apple_pricekey(src, p, cc):
     page = fetch(url)
     table = {}
     for m in re.finditer(r'"([\w\-]+)":\{"(?:amount|comparativeDisplayPrice|fullPrice-short)":(\d[\d.]*|"(?:[^"\\]|\\.)*")', page):
-        n = first_number(m.group(2))
+        n = price_number(m.group(2), cc)
         if n:
             table.setdefault(m.group(1), n)
     out = {}
@@ -141,14 +164,14 @@ def apple_product(src, p, cc):
     page = fetch(url)
     out = {}
     if src.get("byPrice"):  # several sizes on one page (e.g. AirTag 1/4-pack): cheapest = first variant
-        amounts = sorted({first_number(a) for a in re.findall(r'"currentPrice":\{"amount":"([^"]+)"', page)} - {None})
+        amounts = sorted({price_number(a, cc) for a in re.findall(r'"currentPrice":\{"amount":"([^"]+)"', page)} - {None})
         labels = labels_of(p)
         if len(amounts) == len(labels):
             out = {lab: {"a": a} for lab, a in zip(labels, amounts)}
         return out, url, og_image(page)
     m = re.search(r'"currentPrice":\{"amount":"([^"]+)"', page)
-    if m and first_number(m.group(1)):
-        out[labels_of(p)[0]] = {"a": first_number(m.group(1))}
+    if m and price_number(m.group(1), cc):
+        out[labels_of(p)[0]] = {"a": price_number(m.group(1), cc)}
     return out, url, og_image(page)
 
 
@@ -307,12 +330,13 @@ def google_store(spec):
     if i < 0:
         raise RuntimeError("no price box on page")
     text = htmlmod.unescape(re.sub(r"<[^>]+>", " ", page[i:i + 1500]))
-    text = re.split(r" Buy| 購入する", text)[0]  # only the price line ("From A$1,099 A$1,699 ... Buy"), not promos further down
+    text = re.split(r" Buy| 購入する| Acheter| Kaufen| Acquista| Comprar", text)[0]  # only the price line ("From A$1,099 A$1,699 ... Buy"), not promos further down
     text = re.sub(r"(?:₹|\$|£|¥|￥)\s?[0-9][0-9,]*(?:\.[0-9]+)?\s*/\s*mo(?:nth)?", " ", text)  # drop monthly instalments
     text = re.sub(r"月額\s*(?:¥|￥)\s?[0-9][0-9,]*", " ", text)  # Japan: "月額 ￥5,371"
     text = re.sub(r"(?i)(?:save|get|up to)\s+(?:₹|[A-Z]{0,2}\$|£|¥|￥)\s?[0-9][0-9,]*(?:\.[0-9]+)?", " ", text)  # "Save A$600"
     text = re.sub(r"(?i)(?:₹|[A-Z]{0,2}\$|£|¥|￥)\s?[0-9][0-9,]*(?:\.[0-9]+)?\s*(?:off|back|credit|trade)", " ", text)  # "A$600 off"
     nums = [first_number(m) for m in re.findall(r"(?:₹|\$|£|¥|￥)\s?([0-9][0-9,]*(?:\.[0-9]+)?)", text)]
+    nums += [eu_number(m) for m in re.findall(r"([0-9][0-9.\s\u00a0\u202f]*(?:,[0-9]{1,2})?)\s?€", text)]  # Europe: "1.299,00 €"
     nums = [n for n in nums if n]
     if not nums:
         raise RuntimeError("no price found")
@@ -367,7 +391,8 @@ def gold_dubai():
     k24 = re.search(r"24K Gold AED\s*([\d,.]+)", text)
     k22 = re.search(r"22K Gold AED\s*([\d,.]+)", text)
     if not (k24 and k22):  # newer layout: "24K ▼ 1.00 since yesterday 450.75 22K 417.25 21K ..."
-        m = re.search(r"24K\s*\S?\s*[\d.]+\s*since yesterday\s*([\d,.]+)\s*22K\s*([\d,.]+)", text)
+        m = (re.search(r"24K\s*\S?\s*[\d.]+\s*since yesterday\s*([\d,.]+)\s*22K\s*([\d,.]+)", text)
+             or re.search(r"AED\s*/\s*Gram\s*24K\s*([\d,.]+)\s*22K\s*([\d,.]+)", text))  # Dec 2026 rate card
         if m:
             return {"k24": first_number(m.group(1)), "k22": first_number(m.group(2)), "cur": "AED", "src": url,
                     "basis": "Dubai City of Gold suggested retail rate per gram, before 5% VAT and making charges"}
@@ -408,7 +433,8 @@ def build_gold(fx, prev, stamp, problems):
                 gold["local"][cc] = dict(old["local"][cc], stale=True)
     # No single official retail rate in the US, UK or Singapore: use the international price
     if gold.get("spotUsdOz") and fx:
-        for cc, cur in (("us", "USD"), ("uk", "GBP"), ("sg", "SGD"), ("au", "AUD"), ("nz", "NZD"), ("ca", "CAD"), ("jp", "JPY")):
+        for cc, cur in (("us", "USD"), ("uk", "GBP"), ("sg", "SGD"), ("au", "AUD"), ("nz", "NZD"), ("ca", "CAD"), ("jp", "JPY"),
+                        ("fr", "EUR"), ("de", "EUR"), ("it", "EUR"), ("es", "EUR")):
             k24 = gold["spotUsdOz"] / OZ * fx[cur]
             gold["local"][cc] = {"k24": round(k24, 2), "k22": round(k24 * 0.916, 2), "cur": cur, "spot": True,
                                  "basis": "International gold price (dealers add a premium)", "src": "https://gold-api.com/", "c": stamp}
@@ -426,7 +452,7 @@ def write_gold_page(gold, fx, stamp):
     india = gold["local"]["in"]
     india24 = india["k24"] * 1.03
     rows = []
-    for cc in ["in", "ae", "th", "sg", "us", "uk", "au", "nz", "ca", "jp"]:
+    for cc in ["in", "ae", "th", "sg", "us", "uk", "au", "nz", "ca", "jp", "fr", "de", "it", "es"]:
         g = gold["local"].get(cc)
         if not g:
             continue
@@ -457,7 +483,7 @@ table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;ov
 <p>{e(desc)}</p>
 <table><tr><th>Country</th><th>24K per gram</th><th>≈ in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table>
 <p><a class="btn" href="/gold.html">Calculate jewellery &amp; customs duty →</a></p>
-<p><small>Updated {stamp[:16].replace('T', ' ')} UTC. India: IBJA rate excl. 3% GST. Dubai: Dubai City of Gold suggested retail rate excl. VAT. Thailand: Gold Traders Association bar price. US, UK, Singapore, Australia, New Zealand, Canada, Japan: international gold price. Bringing gold into India: duty-free jewellery is 40 g (women) / 20 g (others) after 1+ year abroad; above that, customs duty applies — use the calculator.</small></p>
+<p><small>Updated {stamp[:16].replace('T', ' ')} UTC. India: IBJA rate excl. 3% GST. Dubai: Dubai City of Gold suggested retail rate excl. VAT. Thailand: Gold Traders Association bar price. US, UK, Singapore, Australia, New Zealand, Canada, Japan, France, Germany, Italy, Spain: international gold price. Bringing gold into India: duty-free jewellery is 40 g (women) / 20 g (others) after 1+ year abroad; above that, customs duty applies — use the calculator.</small></p>
 </main></body></html>
 """
     d = os.path.join(ROOT, "p", "gold")
@@ -502,7 +528,7 @@ def build_silver(fx, prev, stamp, problems):
         if old.get("local", {}).get("in"):
             sv["local"]["in"] = dict(old["local"]["in"], stale=True)
     if sv.get("spotUsdOz") and fx:  # no official retail silver rate abroad: international price (dealers add a premium)
-        for cc in ("us", "ae", "sg", "uk", "th", "au", "nz", "ca", "jp"):
+        for cc in ("us", "ae", "sg", "uk", "th", "au", "nz", "ca", "jp", "fr", "de", "it", "es"):
             cur = CURRENCY[cc]
             sv["local"][cc] = {"g999": round(sv["spotUsdOz"] / OZ * fx[cur], 4), "cur": cur, "spot": True, "c": stamp,
                                "basis": "International silver price (dealers add a premium)", "src": "https://gold-api.com/"}
@@ -520,7 +546,7 @@ def write_silver_page(sv, fx, stamp):
     india = sv["local"]["in"]
     india_kg = india["g999"] * 1000 * 1.03
     rows = []
-    for cc in ["in", "ae", "sg", "us", "uk", "th", "au", "nz", "ca", "jp"]:
+    for cc in ["in", "ae", "sg", "us", "uk", "th", "au", "nz", "ca", "jp", "fr", "de", "it", "es"]:
         g = sv["local"].get(cc)
         if not g:
             continue
@@ -696,7 +722,7 @@ def update_history(products, stamp, gold=None, silver=None):
 
 # ---------------------------------------------------------------- SEO pages
 def money(cc, a):
-    sym = {"INR": "₹", "USD": "$", "AED": "AED ", "SGD": "S$", "GBP": "£", "THB": "฿", "AUD": "A$", "NZD": "NZ$", "CAD": "CA$", "JPY": "¥"}[CURRENCY[cc]]
+    sym = {"INR": "₹", "USD": "$", "AED": "AED ", "SGD": "S$", "GBP": "£", "THB": "฿", "AUD": "A$", "NZD": "NZ$", "CAD": "CA$", "JPY": "¥", "EUR": "€"}[CURRENCY[cc]]
     if cc == "in":
         s = f"{a:,.0f}"
         # Indian digit grouping
@@ -727,12 +753,12 @@ def write_pages(products, fx, stamp):
             if cc != "in" and approx and (best is None or approx < best[2]):
                 best = (cc, a, approx)
         in_price = v["p"].get("in", {}).get("a")
-        title = f"{p['name']} price: India vs US, Dubai, UK, Japan, Canada & more | PriceBridge"
+        title = f"{p['name']} price: India vs US, Dubai, UK, Europe, Japan & more | PriceBridge"
         if p.get("notInIndia"):
             title = f"{p['name']} isn't sold in India - cheapest country to buy it | PriceBridge"
             desc = (f"{p['name']} isn't sold officially in India. "
                     + (f"Cheapest: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (≈ {money('in', best[2])}). " if best else "")
-                    + "Compare the US, Dubai, Singapore, the UK, Thailand, Australia, New Zealand, Canada and Japan with tax, tourist refunds and Indian customs duty.")
+                    + "Compare the US, Dubai, Singapore, the UK, Thailand, Australia, New Zealand, Canada, Japan, France, Germany, Italy and Spain with tax, tourist refunds and Indian customs duty.")
         elif best:
             desc = (f"{p['name']} {v['label']} costs {money('in', in_price)} in India. "
                     f"Cheapest abroad: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (≈ {money('in', best[2])} before tax and duty). "

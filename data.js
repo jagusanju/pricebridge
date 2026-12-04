@@ -4,7 +4,7 @@
  */
 window.PRICE_DATA = {
   // Fallback exchange rates (units per 1 USD), used only if live rates can't be loaded
-  fallbackFx: { INR: 88.5, USD: 1, AED: 3.6725, SGD: 1.30, GBP: 0.76, THB: 34.5, AUD: 1.52, NZD: 1.70, CAD: 1.38, JPY: 150 },
+  fallbackFx: { INR: 88.5, USD: 1, AED: 3.6725, SGD: 1.30, GBP: 0.76, THB: 34.5, AUD: 1.52, NZD: 1.70, CAD: 1.38, JPY: 150, EUR: 0.86 },
 
   // India customs rules for personal baggage (approximate, for guidance only)
   customs: {
@@ -43,7 +43,11 @@ window.PRICE_DATA = {
       au: { coin: 0, jewel: 10, note: "Investment gold (99.5%+) is GST-free; jewellery pays 10% GST, refundable to tourists via the TRS on A$300+." },
       nz: { coin: 0, jewel: 15, note: "Fine gold (99.5%+) is GST-exempt; jewellery pays 15% GST, with no tourist refund." },
       ca: { coin: 0, jewel: "province", note: "Gold bars and coins (99.5%+) are GST/HST-exempt; jewellery pays 5–15% GST/HST by province, with no tourist refund." },
-      jp: { coin: 10, jewel: 10, coinRefund: false, note: "Japan charges 10% consumption tax even on gold bars and coins, and tourists can't reclaim it on bullion. Jewellery qualifies for the tourist tax refund (¥5,000+ before tax)." }
+      jp: { coin: 10, jewel: 10, coinRefund: false, note: "Japan charges 10% consumption tax even on gold bars and coins, and tourists can't reclaim it on bullion. Jewellery qualifies for the tourist tax refund (¥5,000+ before tax)." },
+      fr: { coin: 0, jewel: 20, note: "Investment gold is VAT-exempt across the EU; jewellery pays 20% VAT, partly refundable to tourists (détaxe) on €100.01+ per store." },
+      de: { coin: 0, jewel: 19, note: "Investment gold is VAT-exempt across the EU; jewellery pays 19% VAT, partly refundable to tourists on €50.01+ per store." },
+      it: { coin: 0, jewel: 22, note: "Investment gold is VAT-exempt across the EU; jewellery pays 22% VAT, partly refundable to tourists on €70.01+ per store." },
+      es: { coin: 0, jewel: 21, note: "Investment gold is VAT-exempt across the EU; jewellery pays 21% VAT, partly refundable to tourists with no minimum spend." }
     }
   },
 
@@ -75,7 +79,11 @@ window.PRICE_DATA = {
       au: { bar: 0, jewel: 10, note: "Investment silver (99.9%+) is GST-free; jewellery pays 10% GST, refundable via the TRS on A$300+." },
       nz: { bar: 0, jewel: 15, note: "Fine silver (99.9%+) is GST-exempt; jewellery pays 15% GST, with no tourist refund." },
       ca: { bar: 0, jewel: "province", note: "Silver bars and coins (99.9%+) are GST/HST-exempt; jewellery pays 5–15% GST/HST by province, with no tourist refund." },
-      jp: { bar: 10, jewel: 10, note: "Silver pays 10% consumption tax in Japan; tourists can claim it back on ¥5,000+ (before tax) per store per day." }
+      jp: { bar: 10, jewel: 10, note: "Silver pays 10% consumption tax in Japan; tourists can claim it back on ¥5,000+ (before tax) per store per day." },
+      fr: { bar: 20, jewel: 20, note: "Unlike gold, silver bars and coins pay 20% VAT in France — tourists can partly reclaim it on €100.01+ per store." },
+      de: { bar: 19, jewel: 19, note: "Silver bars pay 19% VAT in Germany (some coins are sold under the cheaper margin scheme) — tourists can partly reclaim it on €50.01+." },
+      it: { bar: 22, jewel: 22, note: "Silver bars and coins pay 22% VAT in Italy — tourists can partly reclaim it on €70.01+ per store." },
+      es: { bar: 21, jewel: 21, note: "Silver bars and coins pay 21% VAT in Spain — tourists can partly reclaim it, with no minimum spend." }
     }
   },
 
@@ -107,7 +115,19 @@ window.PRICE_DATA = {
       refund: null, refundNote: "Prices are shown before tax; 5–15% GST/HST (plus PST in some provinces) is added at checkout. Canada ended its visitor tax rebate in 2007 — Alberta (5%) is the cheapest province to shop in." },
     { code: "jp", name: "Japan", short: "Japan", flag: "🇯🇵", cur: "JPY", sym: "¥", taxIncluded: true, vat: 10, taxName: "consumption tax",
       refund: { share: 1, fee: 0, min: 5500 },
-      refundNote: "Tax-free shopping (new refund system from 1 Nov 2026): you pay the full price incl. 10% tax, then get it back after customs checks your goods when you leave Japan. Needs ¥5,000+ before tax per store per day; show your passport at the till. Some refund providers may deduct a fee." }
+      refundNote: "Tax-free shopping (new refund system from 1 Nov 2026): you pay the full price incl. 10% tax, then get it back after customs checks your goods when you leave Japan. Needs ¥5,000+ before tax per store per day; show your passport at the till. Some refund providers may deduct a fee." },
+    { code: "fr", name: "France", short: "France", flag: "🇫🇷", cur: "EUR", sym: "€", taxIncluded: true, vat: 20, taxName: "VAT",
+      refund: { share: 0.72, fee: 0, min: 100.01 },
+      refundNote: "Détaxe: about 12% of the price back (20% VAT minus refund-operator fees) on €100.01+ from one store on the same day. Validate the form at a PABLO kiosk at the airport when you leave the EU." },
+    { code: "de", name: "Germany", short: "Germany", flag: "🇩🇪", cur: "EUR", sym: "€", taxIncluded: true, vat: 19, taxName: "VAT",
+      refund: { share: 0.75, fee: 0, min: 50.01 },
+      refundNote: "Tax-free shopping: about 12% of the price back (19% VAT minus refund-operator fees) on €50.01+ per receipt. Get the form stamped by German customs before check-in when you leave the EU." },
+    { code: "it", name: "Italy", short: "Italy", flag: "🇮🇹", cur: "EUR", sym: "€", taxIncluded: true, vat: 22, taxName: "VAT",
+      refund: { share: 0.75, fee: 0, min: 70.01 },
+      refundNote: "Tax-free shopping: about 13.5% of the price back (22% VAT minus refund-operator fees) on €70.01+ from one store. Validate the receipt with OTELLO/customs at the airport when you leave the EU." },
+    { code: "es", name: "Spain", short: "Spain", flag: "🇪🇸", cur: "EUR", sym: "€", taxIncluded: true, vat: 21, taxName: "VAT",
+      refund: { share: 0.75, fee: 0, min: 0 },
+      refundNote: "Tax-free shopping with no minimum spend: about 13% of the price back (21% VAT minus refund-operator fees). Validate the form at a DIVA kiosk at the airport when you leave the EU." }
   ],
 
   // Canadian sales tax by province (GST + PST/QST, or HST)

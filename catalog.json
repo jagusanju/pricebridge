@@ -40,7 +40,11 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -99,7 +103,11 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -155,7 +163,11 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -246,7 +258,11 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -300,7 +316,11 @@
             "ae",
             "sg",
             "uk",
-            "th"
+            "th",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -352,7 +372,11 @@
             "uk",
             "th",
             "au",
-            "nz"
+            "nz",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -404,7 +428,11 @@
             "uk",
             "th",
             "au",
-            "nz"
+            "nz",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -455,7 +483,11 @@
             "uk",
             "th",
             "au",
-            "nz"
+            "nz",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -716,6 +748,26 @@
           "text": "Japanese (JIS) keyboard with kana keys by default — choose the US English keyboard when ordering online."
         },
         {
+          "cc": "fr",
+          "level": "warn",
+          "text": "French (AZERTY) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "de",
+          "level": "warn",
+          "text": "German (QWERTZ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "it",
+          "level": "warn",
+          "text": "Italian keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "es",
+          "level": "warn",
+          "text": "Spanish (with Ñ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
           "cc": "uk",
           "level": "warn",
           "text": "British keyboard layout (different @, \" and £ keys)."
@@ -795,6 +847,26 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese (JIS) keyboard with kana keys by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "fr",
+          "level": "warn",
+          "text": "French (AZERTY) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "de",
+          "level": "warn",
+          "text": "German (QWERTZ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "it",
+          "level": "warn",
+          "text": "Italian keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "es",
+          "level": "warn",
+          "text": "Spanish (with Ñ) keyboard layout by default — choose the US English keyboard when ordering online."
         },
         {
           "cc": "uk",
@@ -1252,6 +1324,22 @@
           "jp": {
             "type": "jsonld",
             "url": "https://gopro.com/ja/jp/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://gopro.com/fr/fr/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://gopro.com/de/de/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://gopro.com/it/it/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://gopro.com/es/es/shop/cameras/buy/hero13black/CHDHX-131-master.html"
           }
         }
       ],
@@ -1453,6 +1541,26 @@
           "jp": {
             "type": "jsonld",
             "url": "https://store.insta360.com/jp/product/x5",
+            "sku": "3885"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/fr/product/x5",
+            "sku": "3885"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/de/product/x5",
+            "sku": "3885"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/it/product/x5",
+            "sku": "3885"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/es/product/x5",
             "sku": "3885"
           }
         }
@@ -1755,6 +1863,26 @@
           "text": "Japanese (JIS) keyboard with kana keys by default — choose the US English keyboard when ordering online."
         },
         {
+          "cc": "fr",
+          "level": "warn",
+          "text": "French (AZERTY) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "de",
+          "level": "warn",
+          "text": "German (QWERTZ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "it",
+          "level": "warn",
+          "text": "Italian keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "es",
+          "level": "warn",
+          "text": "Spanish (with Ñ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
           "cc": "uk",
           "level": "warn",
           "text": "British keyboard layout (different @, \" and £ keys)."
@@ -1965,7 +2093,11 @@
             "uk",
             "th",
             "au",
-            "nz"
+            "nz",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -2017,7 +2149,11 @@
             "uk",
             "th",
             "au",
-            "nz"
+            "nz",
+            "fr",
+            "de",
+            "it",
+            "es"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -2244,6 +2380,22 @@
           "jp": {
             "manual": 69980,
             "page": "https://store-jp.nintendo.com/"
+          },
+          "fr": {
+            "manual": 499.99,
+            "page": "https://www.nintendo.com/en-gb/Hardware/Nintendo-Switch-2/Nintendo-Switch-2-2650950.html"
+          },
+          "de": {
+            "manual": 499.99,
+            "page": "https://www.nintendo.com/en-gb/Hardware/Nintendo-Switch-2/Nintendo-Switch-2-2650950.html"
+          },
+          "it": {
+            "manual": 499.99,
+            "page": "https://www.nintendo.com/en-gb/Hardware/Nintendo-Switch-2/Nintendo-Switch-2-2650950.html"
+          },
+          "es": {
+            "manual": 499.99,
+            "page": "https://www.nintendo.com/en-gb/Hardware/Nintendo-Switch-2/Nintendo-Switch-2-2650950.html"
           }
         }
       ],
@@ -2271,6 +2423,26 @@
           "cc": "jp",
           "level": "warn",
           "text": "Price shown is Japan's multi-language model (¥69,980). The cheaper ¥49,980 Japan-only model is locked to Japanese language and Japanese Nintendo Accounts."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European two-pin plug (Type C) fits most Indian sockets; works on 230 V."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "Price shown is Nintendo's European recommended price (€499.99 since 1 Sept 2026); shops often sell it for less."
         }
       ],
       "notInIndia": true,
@@ -2286,7 +2458,7 @@
       "category": "wearable",
       "gst": 18,
       "notInIndia": true,
-      "note": "Apple doesn't sell Vision Pro in India. Prices from Apple's US, UAE, Singapore and UK stores.",
+      "note": "Apple doesn't sell Vision Pro in India. Prices from Apple's stores abroad.",
       "source": {
         "type": "apple_pricekey",
         "path": "/shop/buy-vision/apple-vision-pro"
@@ -2298,7 +2470,9 @@
         "uk",
         "au",
         "ca",
-        "jp"
+        "jp",
+        "fr",
+        "de"
       ],
       "variants": [
         {
@@ -2366,6 +2540,22 @@
           "jp": {
             "type": "google",
             "url": "https://store.google.com/jp/product/pixel_10"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/pixel_10"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/pixel_10"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/pixel_10"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/pixel_10"
           }
         }
       ],
@@ -2394,6 +2584,16 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese Pixel phones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European model has a physical SIM tray and works on Indian networks."
         }
       ]
     },
@@ -2431,6 +2631,22 @@
           "jp": {
             "type": "google",
             "url": "https://store.google.com/jp/product/pixel_10_pro"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/pixel_10_pro"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/pixel_10_pro"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/pixel_10_pro"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/pixel_10_pro"
           }
         }
       ],
@@ -2459,6 +2675,16 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese Pixel phones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European model has a physical SIM tray and works on Indian networks."
         }
       ]
     },
@@ -2496,6 +2722,14 @@
           "jp": {
             "type": "google",
             "url": "https://store.google.com/jp/product/pixel_10_pro_fold"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/pixel_10_pro_fold"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/pixel_10_pro_fold"
           }
         }
       ],
@@ -2524,6 +2758,16 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese Pixel phones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European model has a physical SIM tray and works on Indian networks."
         }
       ]
     },
@@ -2561,6 +2805,22 @@
           "jp": {
             "type": "google",
             "url": "https://store.google.com/jp/product/pixel_watch_4"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/pixel_watch_4"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/pixel_watch_4"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/pixel_watch_4"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/pixel_watch_4"
           }
         }
       ],
@@ -2611,6 +2871,22 @@
           "jp": {
             "type": "google",
             "url": "https://store.google.com/jp/product/pixel_buds_pro_2"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/pixel_buds_pro_2"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/pixel_buds_pro_2"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/pixel_buds_pro_2"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/pixel_buds_pro_2"
           }
         }
       ],
@@ -2668,6 +2944,18 @@
           "jp": {
             "type": "regex",
             "url": "https://www.bose.co.jp/ja_jp/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
+            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
+            "first": 1
+          },
+          "fr": {
+            "type": "regex",
+            "url": "https://www.bose.fr/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
+            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
+            "first": 1
+          },
+          "de": {
+            "type": "regex",
+            "url": "https://www.bose.de/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
             "pattern": "class=\"value\" content=\"([\\d.]+)\"",
             "first": 1
           }
@@ -2728,6 +3016,14 @@
           "jp": {
             "type": "jsonld",
             "url": "https://rog.asus.com/jp/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/fr/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/de/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
           }
         }
       ],
@@ -2750,6 +3046,16 @@
           ],
           "level": "warn",
           "text": "US, Canadian and Japanese chargers have flat two-pin plugs — use a travel adapter."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European two-pin plug (Type C) fits most Indian sockets; works on 230 V."
         }
       ]
     }
