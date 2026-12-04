@@ -6,7 +6,7 @@
   const ALL = P.products;
   const PRODUCTS = ALL.filter((p) => !p.notInIndia);   // compared against India
   const ABROAD = ALL.filter((p) => p.notInIndia);      // not sold in India: countries compared with each other
-  const COUNTRIES = D.countries;
+  const COUNTRIES = D.countries.filter((c) => !c.goldOnly);  // Qatar/Oman: gold & silver pages only
   const CMAP = Object.fromEntries(COUNTRIES.map((c) => [c.code, c]));
   const INDIA = { code: "in", name: "India", short: "India", flag: "🇮🇳", cur: "INR", sym: "₹" };
   const $ = (s, el = document) => el.querySelector(s);
@@ -42,12 +42,12 @@
   // ---------- Formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const inr = (n) => fmtINR.format(Math.round(n));
-  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", CAD: "CA$", JPY: "¥", EUR: "€" };
+  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", CAD: "CA$", JPY: "¥", EUR: "€", HKD: "HK$", MYR: "RM ", VND: "₫", KRW: "₩", SAR: "SAR ", QAR: "QAR ", OMR: "OMR " };
   const fmt0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
   const fmt2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function money(cur, n) {
     if (cur === "INR") return inr(n);
-    if (cur === "JPY") n = Math.round(n);
+    if (cur === "JPY" || cur === "KRW" || cur === "VND") n = Math.round(n);
     const whole = Math.abs(n - Math.round(n)) < 0.005;
     return (SYM[cur] || cur + " ") + (whole ? fmt0 : fmt2).format(n);
   }
@@ -345,9 +345,24 @@
       </button>`).join("");
   }
 
+  // Countries are grouped by region: region tabs on top, that region's countries below (they wrap — no sideways scroll)
+  const REGIONS = [
+    { id: "me", label: "Middle East" }, { id: "asia", label: "Asia" }, { id: "europe", label: "Europe" },
+    { id: "americas", label: "Americas" }, { id: "oceania", label: "Oceania" }
+  ].filter((r) => COUNTRIES.some((c) => c.region === r.id));
+  let uiRegion = state.country === "best" ? null : CMAP[state.country].region;
   function renderCountryChips() {
-    const opts = [{ code: "best", flag: "🌍", short: "Cheapest" }, ...COUNTRIES];
-    $("#countryChips").innerHTML = opts.map((c) => `
+    const sel = state.country === "best" ? null : CMAP[state.country];
+    $("#regionTabs").innerHTML = `
+      <button class="rtab rtab--best" role="tab" data-region="best" aria-selected="${!sel}"><span aria-hidden="true">🌍</span> Cheapest</button>` +
+      REGIONS.map((r) => {
+        const n = COUNTRIES.filter((c) => c.region === r.id).length;
+        const pick = sel && sel.region === r.id ? `<span class="rtab__pick" aria-hidden="true">${sel.flag}</span>` : `<span class="rtab__n">${n}</span>`;
+        return `<button class="rtab" role="tab" data-region="${r.id}" aria-selected="${uiRegion === r.id}" aria-expanded="${uiRegion === r.id}">${esc(r.label)}${pick}</button>`;
+      }).join("");
+    const list = uiRegion ? COUNTRIES.filter((c) => c.region === uiRegion) : [];
+    $("#countryChips").hidden = !list.length;
+    $("#countryChips").innerHTML = list.map((c) => `
       <button class="cchip" role="tab" data-cc="${c.code}" aria-selected="${state.country === c.code}">
         <span class="cchip__flag">${c.flag}</span>${esc(c.short)}
       </button>`).join("");
@@ -358,7 +373,8 @@
   function renderRate() {
     const cur = state.country === "best" ? "USD" : CMAP[state.country].cur;
     const r = state.fx.INR / state.fx[cur];
-    $("#rateText").innerHTML = `${esc(money(cur, 1))} = <strong>₹${r.toFixed(cur === "THB" || cur === "JPY" ? 3 : 2)}</strong>`;
+    const unit = cur === "VND" ? 10000 : cur === "KRW" ? 1000 : 1;  // "₫10,000 = ₹35.12" reads better than "₫1 = ₹0.0035"
+    $("#rateText").innerHTML = `${esc(money(cur, unit))} = <strong>₹${(r * unit).toFixed(cur === "THB" || cur === "JPY" ? 3 : 2)}</strong>`;
     $("#rateDot").classList.toggle("is-live", state.fxLive);
     $("#ratePill").title = state.fxLive ? "Live mid-market rate" : "Rate from the last price update";
   }
@@ -369,7 +385,7 @@
       <tbody>
         <tr><td>🇮🇳 India</td><td>18% GST included</td><td>—</td><td>MRP always includes GST</td></tr>
         ${COUNTRIES.map((c) => `<tr><td>${c.flag} ${esc(c.name)}</td>
-          <td>${c.taxIncluded ? `${c.vat}% ${c.taxName} included` : c.salesTax === "province" ? "GST/HST added at checkout (5–15% by province)" : "Sales tax added at checkout (0–10% by state)"}</td>
+          <td>${c.taxIncluded ? (c.taxText ? esc(c.taxText) : `${c.vat}% ${c.taxName} included`) : c.salesTax === "province" ? "GST/HST added at checkout (5–15% by province)" : "Sales tax added at checkout (0–10% by state)"}</td>
           <td>${c.refund ? `✅ ~${Math.round((c.vat / (100 + c.vat)) * c.refund.share * 100 * 10) / 10}% of price` : "❌ None"}</td>
           <td>${esc(c.refundNote)}</td></tr>`).join("")}
       </tbody>`;
@@ -473,9 +489,9 @@
 
       <div class="breakdown">
         <div class="breakdown__title">${t.c.flag} Buying in ${esc(t.c.name)} <small>${t.c.taxIncluded ? "" : esc(salesPlace(t.c).name || "")}</small></div>
-        <div class="row"><span>${p.basis === "store" ? "Store price" : "List price"}${t.c.taxIncluded ? ` (incl. ${t.c.vat}% ${t.c.taxName})` : " (pre-tax)"}</span><span>${esc(money(t.c.cur, t.local))}</span></div>
+        <div class="row"><span>${p.basis === "store" ? "Store price" : "List price"}${t.c.taxIncluded ? (t.c.taxText ? ` (${esc(t.c.taxText)})` : ` (incl. ${t.c.vat}% ${t.c.taxName})`) : " (pre-tax)"}</span><span>${esc(money(t.c.cur, t.local))}</span></div>
         ${t.c.taxIncluded
-          ? `<div class="row row--muted"><span>…of which ${t.c.taxName}</span><span>${esc(money(t.c.cur, t.vatPart))}</span></div>`
+          ? !t.c.vat ? "" : `<div class="row row--muted"><span>…of which ${t.c.taxName}</span><span>${esc(money(t.c.cur, t.vatPart))}</span></div>`
           : `<div class="row"><span>${esc(t.c.salesTax === "province" ? "GST/HST" : "Sales tax")} (${salesRate(t.c)}%)</span><span>+ ${esc(money(t.c.cur, t.tax))}</span></div>`}
         ${t.refund ? `<div class="row"><span>Tourist ${t.c.taxName} refund</span><span class="is-good">− ${esc(money(t.c.cur, t.refund))}</span></div>` : ""}
         ${t.refundBlocked ? `<div class="row row--muted"><span>Below the minimum spend for a tourist refund</span><span></span></div>` : ""}
@@ -829,6 +845,18 @@
       store.set("country", state.country);
       renderAll();
     });
+    $("#regionTabs").addEventListener("click", (e) => {
+      const b = e.target.closest(".rtab");
+      if (!b) return;
+      if (b.dataset.region === "best") {
+        uiRegion = null;
+        state.country = "best";
+        store.set("country", state.country);
+        return renderAll();
+      }
+      uiRegion = uiRegion === b.dataset.region && state.country === "best" ? null : b.dataset.region;  // tap again to close
+      renderCountryChips();
+    });
 
     $("#chips").addEventListener("click", (e) => {
       const b = e.target.closest(".chip");
@@ -903,7 +931,7 @@
     const gen = P.generatedAt ? new Date(P.generatedAt) : null;
     $("#updated").textContent = gen ? gen.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
     $("#freshness").innerHTML = gen
-      ? `<span class="rate-pill__dot ${Date.now() - gen < 2 * 86400e3 ? "is-live" : ""}"></span> Prices checked ${ago(P.generatedAt)} from official stores in 8 countries`
+      ? `<span class="rate-pill__dot ${Date.now() - gen < 2 * 86400e3 ? "is-live" : ""}"></span> Prices checked ${ago(P.generatedAt)} from official stores in ${COUNTRIES.length + 1} countries`
       : "Price data not loaded — run scripts/update_prices.py";
     $("#year").textContent = new Date().getFullYear();
   }

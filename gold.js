@@ -6,9 +6,9 @@
   const G = P.gold || { local: {} };
   const R = D.gold;
   const CMAP = Object.fromEntries(D.countries.map((c) => [c.code, c]));
-  const ORDER = ["ae", "th", "sg", "us", "uk", "au", "nz", "ca", "jp", "fr", "de", "it", "es"];
-  const NAME = { in: "India", us: "US", ae: "Dubai (UAE)", sg: "Singapore", uk: "UK", th: "Thailand", au: "Australia", nz: "New Zealand", ca: "Canada", jp: "Japan", fr: "France", de: "Germany", it: "Italy", es: "Spain" };
-  const FLAG = { in: "🇮🇳", us: "🇺🇸", ae: "🇦🇪", sg: "🇸🇬", uk: "🇬🇧", th: "🇹🇭", au: "🇦🇺", nz: "🇳🇿", ca: "🇨🇦", jp: "🇯🇵", fr: "🇫🇷", de: "🇩🇪", it: "🇮🇹", es: "🇪🇸" };
+  const ORDER = ["ae", "th", "sg", "us", "uk", "au", "nz", "ca", "jp", "fr", "de", "it", "es", "hk", "my", "vn", "kr", "sa", "qa", "om"];
+  const NAME = { in: "India", us: "US", ae: "Dubai (UAE)", sg: "Singapore", uk: "UK", th: "Thailand", au: "Australia", nz: "New Zealand", ca: "Canada", jp: "Japan", fr: "France", de: "Germany", it: "Italy", es: "Spain", hk: "Hong Kong", my: "Malaysia", vn: "Vietnam", kr: "South Korea", sa: "Saudi Arabia", qa: "Qatar", om: "Oman" };
+  const FLAG = { in: "🇮🇳", us: "🇺🇸", ae: "🇦🇪", sg: "🇸🇬", uk: "🇬🇧", th: "🇹🇭", au: "🇦🇺", nz: "🇳🇿", ca: "🇨🇦", jp: "🇯🇵", fr: "🇫🇷", de: "🇩🇪", it: "🇮🇹", es: "🇪🇸", hk: "🇭🇰", my: "🇲🇾", vn: "🇻🇳", kr: "🇰🇷", sa: "🇸🇦", qa: "🇶🇦", om: "🇴🇲" };
   const $ = (s) => document.querySelector(s);
 
   const store = {
@@ -33,10 +33,10 @@
   // ---------- formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const inr = (n) => fmtINR.format(Math.round(n));
-  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", CAD: "CA$", JPY: "¥", EUR: "€", INR: "₹" };
+  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", CAD: "CA$", JPY: "¥", EUR: "€", HKD: "HK$", MYR: "RM ", VND: "₫", KRW: "₩", SAR: "SAR ", QAR: "QAR ", OMR: "OMR ", INR: "₹" };
   const f2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const f0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-  const money = (cur, n) => (cur === "INR" ? inr(n) : SYM[cur] + (cur === "JPY" ? f0 : f2).format(n));
+  const money = (cur, n) => (cur === "INR" ? inr(n) : SYM[cur] + (cur === "JPY" || cur === "KRW" || cur === "VND" ? f0 : f2).format(n));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function ago(iso) {
     if (!iso) return "unknown";
@@ -87,7 +87,7 @@
     else if (T.jewel === "province") { tax = ((goldVal + making) * caTax()) / 100; taxLabel = `GST/HST ${caTax()}%`; }
     else if (cc === "us") { tax = ((goldVal + making) * usTax()) / 100; taxLabel = `Sales tax ${usTax()}%`; }
     else if (T.jewelOnMakingOnly) { tax = (making * T.jewel) / 100; taxLabel = `${T.jewel}% ${c.taxName} on making`; }
-    else { tax = ((goldVal + making) * T.jewel) / 100; taxLabel = `${T.jewel}% ${c.taxName}`; }
+    else { tax = ((goldVal + making) * T.jewel) / 100; taxLabel = T.jewel ? `${T.jewel}% ${c.taxName}` : "No tax on jewellery"; }
     const gross = goldVal + premium + making + tax;
     let refund = 0;
     if (state.refund && c.refund && tax > 0 && gross >= c.refund.min && !(type === "coin" && T.coinRefund === false)) refund = Math.max(0, tax * c.refund.share - c.refund.fee);

@@ -44,7 +44,10 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -58,6 +61,16 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": "hk",
+          "level": "ok",
+          "text": "Hong Kong iPhones usually take two physical nano-SIMs — works on Indian networks."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -107,7 +120,10 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -121,6 +137,16 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": "hk",
+          "level": "ok",
+          "text": "Hong Kong iPhones usually take two physical nano-SIMs — works on Indian networks."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -167,7 +193,10 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -181,6 +210,16 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": "hk",
+          "level": "ok",
+          "text": "Hong Kong iPhones usually take two physical nano-SIMs — works on Indian networks."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -262,7 +301,10 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -276,6 +318,16 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": "hk",
+          "level": "ok",
+          "text": "Hong Kong iPhones usually take two physical nano-SIMs — works on Indian networks."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -320,7 +372,10 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "Physical SIM + eSIM, same as the Indian model."
@@ -334,6 +389,16 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": "hk",
+          "level": "ok",
+          "text": "Hong Kong iPhones usually take two physical nano-SIMs — works on Indian networks."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -376,7 +441,11 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "hk",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -390,6 +459,11 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -432,7 +506,11 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "hk",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -446,6 +524,11 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -487,7 +570,11 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "hk",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -501,6 +588,11 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -773,7 +865,10 @@
           "text": "British keyboard layout (different @, \" and £ keys)."
         },
         {
-          "cc": "ae",
+          "cc": [
+            "ae",
+            "sa"
+          ],
           "level": "warn",
           "text": "Keyboard usually has Arabic + English keys."
         },
@@ -791,6 +886,24 @@
           "cc": "*",
           "level": "warn",
           "text": "Mac warranty repairs may be limited to the country of purchase."
+        },
+        {
+          "cc": [
+            "my",
+            "vn"
+          ],
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "hk",
+          "level": "warn",
+          "text": "Keyboard usually has Chinese (Cangjie/Zhuyin) + English keys — choose US English when ordering online."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Keyboard usually has Korean (Hangul) + English keys — choose US English when ordering online."
         }
       ]
     },
@@ -874,7 +987,10 @@
           "text": "British keyboard layout (different @, \" and £ keys)."
         },
         {
-          "cc": "ae",
+          "cc": [
+            "ae",
+            "sa"
+          ],
           "level": "warn",
           "text": "Keyboard usually has Arabic + English keys."
         },
@@ -892,6 +1008,24 @@
           "cc": "*",
           "level": "warn",
           "text": "Mac warranty repairs may be limited to the country of purchase."
+        },
+        {
+          "cc": [
+            "my",
+            "vn"
+          ],
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "hk",
+          "level": "warn",
+          "text": "Keyboard usually has Chinese (Cangjie/Zhuyin) + English keys — choose US English when ordering online."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Keyboard usually has Korean (Hangul) + English keys — choose US English when ordering online."
         }
       ]
     },
@@ -1340,6 +1474,14 @@
           "es": {
             "type": "jsonld",
             "url": "https://gopro.com/es/es/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "hk": {
+            "type": "jsonld",
+            "url": "https://gopro.com/en/hk/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "kr": {
+            "type": "jsonld",
+            "url": "https://gopro.com/ko/kr/shop/cameras/buy/hero13black/CHDHX-131-master.html"
           }
         }
       ],
@@ -1561,6 +1703,16 @@
           "es": {
             "type": "jsonld",
             "url": "https://store.insta360.com/es/product/x5",
+            "sku": "3885"
+          },
+          "hk": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/hk/product/x5",
+            "sku": "3885"
+          },
+          "kr": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/kr/product/x5",
             "sku": "3885"
           }
         }
@@ -1888,7 +2040,10 @@
           "text": "British keyboard layout (different @, \" and £ keys)."
         },
         {
-          "cc": "ae",
+          "cc": [
+            "ae",
+            "sa"
+          ],
           "level": "warn",
           "text": "Keyboard usually has Arabic + English keys."
         },
@@ -1906,6 +2061,24 @@
           "cc": "*",
           "level": "warn",
           "text": "The power plug won't fit Indian sockets — use an Indian power cable or adapter (voltage is fine)."
+        },
+        {
+          "cc": [
+            "my",
+            "vn"
+          ],
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "hk",
+          "level": "warn",
+          "text": "Keyboard usually has Chinese (Cangjie/Zhuyin) + English keys — choose US English when ordering online."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Keyboard usually has Korean (Hangul) + English keys — choose US English when ordering online."
         }
       ]
     },
@@ -2097,7 +2270,11 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "hk",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -2111,6 +2288,11 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -2153,7 +2335,11 @@
             "fr",
             "de",
             "it",
-            "es"
+            "es",
+            "hk",
+            "my",
+            "vn",
+            "sa"
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
@@ -2167,6 +2353,11 @@
           "cc": "jp",
           "level": "warn",
           "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -2473,7 +2664,9 @@
         "ca",
         "jp",
         "fr",
-        "de"
+        "de",
+        "hk",
+        "kr"
       ],
       "variants": [
         {
@@ -3025,6 +3218,14 @@
           "de": {
             "type": "jsonld",
             "url": "https://rog.asus.com/de/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "sa": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/sa-en/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "vn": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/vn/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
           }
         }
       ],
@@ -3057,6 +3258,16 @@
           ],
           "level": "ok",
           "text": "European two-pin plug (Type C) fits most Indian sockets; works on 230 V."
+        },
+        {
+          "cc": "sa",
+          "level": "warn",
+          "text": "Saudi chargers have a three-pin (Type G, UK-style) plug — use a travel adapter."
+        },
+        {
+          "cc": "vn",
+          "level": "ok",
+          "text": "Vietnamese two-pin plug fits most Indian sockets; works on 230 V."
         }
       ]
     }

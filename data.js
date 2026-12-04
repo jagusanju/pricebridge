@@ -4,7 +4,7 @@
  */
 window.PRICE_DATA = {
   // Fallback exchange rates (units per 1 USD), used only if live rates can't be loaded
-  fallbackFx: { INR: 88.5, USD: 1, AED: 3.6725, SGD: 1.30, GBP: 0.76, THB: 34.5, AUD: 1.52, NZD: 1.70, CAD: 1.38, JPY: 150, EUR: 0.86 },
+  fallbackFx: { INR: 88.5, USD: 1, AED: 3.6725, SGD: 1.30, GBP: 0.76, THB: 34.5, AUD: 1.52, NZD: 1.70, CAD: 1.38, JPY: 150, EUR: 0.86, HKD: 7.8, MYR: 4.3, VND: 26000, KRW: 1400, SAR: 3.75, QAR: 3.64, OMR: 0.385 },
 
   // India customs rules for personal baggage (approximate, for guidance only)
   customs: {
@@ -47,7 +47,14 @@ window.PRICE_DATA = {
       fr: { coin: 0, jewel: 20, note: "Investment gold is VAT-exempt across the EU; jewellery pays 20% VAT, partly refundable to tourists (détaxe) on €100.01+ per store." },
       de: { coin: 0, jewel: 19, note: "Investment gold is VAT-exempt across the EU; jewellery pays 19% VAT, partly refundable to tourists on €50.01+ per store." },
       it: { coin: 0, jewel: 22, note: "Investment gold is VAT-exempt across the EU; jewellery pays 22% VAT, partly refundable to tourists on €70.01+ per store." },
-      es: { coin: 0, jewel: 21, note: "Investment gold is VAT-exempt across the EU; jewellery pays 21% VAT, partly refundable to tourists with no minimum spend." }
+      es: { coin: 0, jewel: 21, note: "Investment gold is VAT-exempt across the EU; jewellery pays 21% VAT, partly refundable to tourists with no minimum spend." },
+      hk: { coin: 0, jewel: 0, note: "Hong Kong has no VAT or sales tax — gold coins, bars and jewellery are tax-free." },
+      my: { coin: 0, jewel: 0, note: "Malaysia charges no sales tax on gold bars, coins or gold jewellery, and there's no tourist refund." },
+      vn: { coin: 0, jewel: 0, note: "In Vietnam, VAT on gold is charged on the shop's margin and is already built into the price; no separate tax is added." },
+      kr: { coin: 10, jewel: 10, coinRefund: false, note: "South Korea charges 10% VAT on gold bars and jewellery. Jewellery bought at tax-free shops can be refunded; gold bars usually can't." },
+      sa: { coin: 0, jewel: 15, note: "Investment gold (99%+) is zero-rated in Saudi Arabia; jewellery pays 15% VAT, partly refundable to tourists on SAR 500+." },
+      qa: { coin: 0, jewel: 0, note: "Qatar has no VAT — gold coins, bars and jewellery are tax-free." },
+      om: { coin: 0, jewel: 5, note: "Investment gold is VAT-exempt in Oman; jewellery pays 5% VAT. Oman's tourist refund was announced in 2026 but isn't live yet." }
     }
   },
 
@@ -83,7 +90,14 @@ window.PRICE_DATA = {
       fr: { bar: 20, jewel: 20, note: "Unlike gold, silver bars and coins pay 20% VAT in France — tourists can partly reclaim it on €100.01+ per store." },
       de: { bar: 19, jewel: 19, note: "Silver bars pay 19% VAT in Germany (some coins are sold under the cheaper margin scheme) — tourists can partly reclaim it on €50.01+." },
       it: { bar: 22, jewel: 22, note: "Silver bars and coins pay 22% VAT in Italy — tourists can partly reclaim it on €70.01+ per store." },
-      es: { bar: 21, jewel: 21, note: "Silver bars and coins pay 21% VAT in Spain — tourists can partly reclaim it, with no minimum spend." }
+      es: { bar: 21, jewel: 21, note: "Silver bars and coins pay 21% VAT in Spain — tourists can partly reclaim it, with no minimum spend." },
+      hk: { bar: 0, jewel: 0, note: "Hong Kong has no VAT or sales tax — silver is tax-free." },
+      my: { bar: 0, jewel: 0, note: "Malaysia charges no sales tax on investment silver or silver jewellery, as far as we know — check with the dealer. No tourist refund." },
+      vn: { bar: 10, jewel: 10, note: "Silver pays 10% VAT in Vietnam; tourists get 85% of it back on VND 2 million+ per store per day." },
+      kr: { bar: 10, jewel: 10, note: "Silver pays 10% VAT in South Korea; tourists can claim most of it back at tax-free shops." },
+      sa: { bar: 0, jewel: 15, note: "Investment silver (99%+) is zero-rated in Saudi Arabia; jewellery pays 15% VAT, partly refundable to tourists on SAR 500+." },
+      qa: { bar: 0, jewel: 0, note: "Qatar has no VAT — silver is tax-free." },
+      om: { bar: 0, jewel: 5, note: "Investment silver is VAT-exempt in Oman; jewellery pays 5% VAT with no tourist refund yet." }
     }
   },
 
@@ -93,41 +107,58 @@ window.PRICE_DATA = {
    *  refund: tourist tax refund — share of the VAT you get back, fixed fee (local currency), minimum spend
    */
   countries: [
-    { code: "us", name: "United States", short: "US", flag: "🇺🇸", cur: "USD", sym: "$", taxIncluded: false, taxName: "Sales tax",
+    { code: "us", region: "americas", name: "United States", short: "US", flag: "🇺🇸", cur: "USD", sym: "$", taxIncluded: false, taxName: "Sales tax",
       refund: null, refundNote: "US sales tax is not refunded to tourists." },
-    { code: "ae", name: "Dubai (UAE)", short: "Dubai", flag: "🇦🇪", cur: "AED", sym: "AED ", taxIncluded: true, vat: 5, taxName: "VAT",
+    { code: "ae", region: "me", name: "Dubai (UAE)", short: "Dubai", flag: "🇦🇪", cur: "AED", sym: "AED ", taxIncluded: true, vat: 5, taxName: "VAT",
       refund: { share: 0.87, fee: 3.6, min: 250 },
       refundNote: "Tourists get back 87% of the 5% VAT minus a AED 3.60 fee (rules from July 2026), on purchases of AED 250+ at participating stores. Claim at the airport." },
-    { code: "sg", name: "Singapore", short: "Singapore", flag: "🇸🇬", cur: "SGD", sym: "S$", taxIncluded: true, vat: 9, taxName: "GST",
+    { code: "sg", region: "asia", name: "Singapore", short: "Singapore", flag: "🇸🇬", cur: "SGD", sym: "S$", taxIncluded: true, vat: 9, taxName: "GST",
       refund: { share: 0.95, fee: 0, min: 100 },
       refundNote: "Tourist Refund Scheme (eTRS): most of the 9% GST back on S$100+ per store, minus a small operator fee. Claim at Changi before check-in." },
-    { code: "uk", name: "United Kingdom", short: "UK", flag: "🇬🇧", cur: "GBP", sym: "£", taxIncluded: true, vat: 20, taxName: "VAT",
+    { code: "uk", region: "europe", name: "United Kingdom", short: "UK", flag: "🇬🇧", cur: "GBP", sym: "£", taxIncluded: true, vat: 20, taxName: "VAT",
       refund: null, refundNote: "The UK scrapped tax-free shopping for tourists in 2021 — the 20% VAT is not refunded." },
-    { code: "th", name: "Thailand", short: "Thailand", flag: "🇹🇭", cur: "THB", sym: "฿", taxIncluded: true, vat: 7, taxName: "VAT",
+    { code: "th", region: "asia", name: "Thailand", short: "Thailand", flag: "🇹🇭", cur: "THB", sym: "฿", taxIncluded: true, vat: 7, taxName: "VAT",
       refund: { share: 0.76, fee: 0, min: 2000 },
       refundNote: "VAT Refund for Tourists: roughly 5% of the price back (7% VAT minus fees) on ฿2,000+ per store per day. Claim at the airport." },
-    { code: "au", name: "Australia", short: "Australia", flag: "🇦🇺", cur: "AUD", sym: "A$", taxIncluded: true, vat: 10, taxName: "GST",
+    { code: "au", region: "oceania", name: "Australia", short: "Australia", flag: "🇦🇺", cur: "AUD", sym: "A$", taxIncluded: true, vat: 10, taxName: "GST",
       refund: { share: 1, fee: 0, min: 300 },
       refundNote: "Tourist Refund Scheme (TRS): the full 10% GST back on A$300+ from one store (single invoice), bought in the 60 days before you leave. Claim at the airport — use the TRS app to save time." },
-    { code: "nz", name: "New Zealand", short: "NZ", flag: "🇳🇿", cur: "NZD", sym: "NZ$", taxIncluded: true, vat: 15, taxName: "GST",
+    { code: "nz", region: "oceania", name: "New Zealand", short: "NZ", flag: "🇳🇿", cur: "NZD", sym: "NZ$", taxIncluded: true, vat: 15, taxName: "GST",
       refund: null, refundNote: "New Zealand has no tourist GST refund at the airport — the 15% GST is only removed if the store ships the item overseas for you." },
-    { code: "ca", name: "Canada", short: "Canada", flag: "🇨🇦", cur: "CAD", sym: "CA$", taxIncluded: false, taxName: "GST/HST", salesTax: "province",
+    { code: "ca", region: "americas", name: "Canada", short: "Canada", flag: "🇨🇦", cur: "CAD", sym: "CA$", taxIncluded: false, taxName: "GST/HST", salesTax: "province",
       refund: null, refundNote: "Prices are shown before tax; 5–15% GST/HST (plus PST in some provinces) is added at checkout. Canada ended its visitor tax rebate in 2007 — Alberta (5%) is the cheapest province to shop in." },
-    { code: "jp", name: "Japan", short: "Japan", flag: "🇯🇵", cur: "JPY", sym: "¥", taxIncluded: true, vat: 10, taxName: "consumption tax",
+    { code: "jp", region: "asia", name: "Japan", short: "Japan", flag: "🇯🇵", cur: "JPY", sym: "¥", taxIncluded: true, vat: 10, taxName: "consumption tax",
       refund: { share: 1, fee: 0, min: 5500 },
       refundNote: "Tax-free shopping (new refund system from 1 Nov 2026): you pay the full price incl. 10% tax, then get it back after customs checks your goods when you leave Japan. Needs ¥5,000+ before tax per store per day; show your passport at the till. Some refund providers may deduct a fee." },
-    { code: "fr", name: "France", short: "France", flag: "🇫🇷", cur: "EUR", sym: "€", taxIncluded: true, vat: 20, taxName: "VAT",
+    { code: "fr", region: "europe", name: "France", short: "France", flag: "🇫🇷", cur: "EUR", sym: "€", taxIncluded: true, vat: 20, taxName: "VAT",
       refund: { share: 0.72, fee: 0, min: 100.01 },
       refundNote: "Détaxe: about 12% of the price back (20% VAT minus refund-operator fees) on €100.01+ from one store on the same day. Validate the form at a PABLO kiosk at the airport when you leave the EU." },
-    { code: "de", name: "Germany", short: "Germany", flag: "🇩🇪", cur: "EUR", sym: "€", taxIncluded: true, vat: 19, taxName: "VAT",
+    { code: "de", region: "europe", name: "Germany", short: "Germany", flag: "🇩🇪", cur: "EUR", sym: "€", taxIncluded: true, vat: 19, taxName: "VAT",
       refund: { share: 0.75, fee: 0, min: 50.01 },
       refundNote: "Tax-free shopping: about 12% of the price back (19% VAT minus refund-operator fees) on €50.01+ per receipt. Get the form stamped by German customs before check-in when you leave the EU." },
-    { code: "it", name: "Italy", short: "Italy", flag: "🇮🇹", cur: "EUR", sym: "€", taxIncluded: true, vat: 22, taxName: "VAT",
+    { code: "it", region: "europe", name: "Italy", short: "Italy", flag: "🇮🇹", cur: "EUR", sym: "€", taxIncluded: true, vat: 22, taxName: "VAT",
       refund: { share: 0.75, fee: 0, min: 70.01 },
       refundNote: "Tax-free shopping: about 13.5% of the price back (22% VAT minus refund-operator fees) on €70.01+ from one store. Validate the receipt with OTELLO/customs at the airport when you leave the EU." },
-    { code: "es", name: "Spain", short: "Spain", flag: "🇪🇸", cur: "EUR", sym: "€", taxIncluded: true, vat: 21, taxName: "VAT",
+    { code: "es", region: "europe", name: "Spain", short: "Spain", flag: "🇪🇸", cur: "EUR", sym: "€", taxIncluded: true, vat: 21, taxName: "VAT",
       refund: { share: 0.75, fee: 0, min: 0 },
-      refundNote: "Tax-free shopping with no minimum spend: about 13% of the price back (21% VAT minus refund-operator fees). Validate the form at a DIVA kiosk at the airport when you leave the EU." }
+      refundNote: "Tax-free shopping with no minimum spend: about 13% of the price back (21% VAT minus refund-operator fees). Validate the form at a DIVA kiosk at the airport when you leave the EU." },
+    { code: "hk", region: "asia", name: "Hong Kong", short: "Hong Kong", flag: "🇭🇰", cur: "HKD", sym: "HK$", taxIncluded: true, vat: 0, taxName: "tax", taxText: "no sales tax",
+      refund: null, refundNote: "Hong Kong has no sales tax or VAT — the shelf price is what you pay, so there's nothing to refund." },
+    { code: "my", region: "asia", name: "Malaysia", short: "Malaysia", flag: "🇲🇾", cur: "MYR", sym: "RM", taxIncluded: true, vat: 0, taxName: "sales tax", taxText: "incl. any sales tax",
+      refund: null, refundNote: "Prices include any sales tax (SST). Malaysia ended its tourist refund in 2018 — duty-free shopping is limited to Langkawi and Labuan." },
+    { code: "vn", region: "asia", name: "Vietnam", short: "Vietnam", flag: "🇻🇳", cur: "VND", sym: "₫", taxIncluded: true, vat: 10, taxName: "VAT",
+      refund: { share: 0.85, fee: 0, min: 2000000 },
+      refundNote: "VAT refund for foreigners: 85% of the 10% VAT back (the refund bank keeps 15%) on VND 2 million+ from one store on one day, bought within 60 days of leaving. Claim at the airport." },
+    { code: "kr", region: "asia", name: "South Korea", short: "Korea", flag: "🇰🇷", cur: "KRW", sym: "₩", taxIncluded: true, vat: 10, taxName: "VAT",
+      refund: { share: 0.75, fee: 0, min: 15000 },
+      refundNote: "Tax refund at \"Tax Free\" shops on ₩15,000+: most of the 10% VAT back after the refund company's fee — instantly at the till for purchases up to ₩1 million (₩5 million per trip), or at the airport for bigger ones." },
+    { code: "sa", region: "me", name: "Saudi Arabia", short: "Saudi", flag: "🇸🇦", cur: "SAR", sym: "SAR ", taxIncluded: true, vat: 15, taxName: "VAT",
+      refund: { share: 0.8, fee: 0, min: 500 },
+      refundNote: "Tourist VAT refund (since April 2025): most of the 15% VAT back, minus the refund operator's fee, on SAR 500+ at one store (up to three same-day receipts). Export within 90 days and claim at the airport." },
+    { code: "qa", region: "me", goldOnly: true, name: "Qatar", short: "Qatar", flag: "🇶🇦", cur: "QAR", sym: "QAR ", taxIncluded: true, vat: 0, taxName: "tax", taxText: "no VAT",
+      refund: null, refundNote: "Qatar has no VAT, so there's nothing to refund." },
+    { code: "om", region: "me", goldOnly: true, name: "Oman", short: "Oman", flag: "🇴🇲", cur: "OMR", sym: "OMR ", taxIncluded: true, vat: 5, taxName: "VAT",
+      refund: null, refundNote: "Oman charges 5% VAT. A tourist refund was announced in February 2026 but hasn't started yet." }
   ],
 
   // Canadian sales tax by province (GST + PST/QST, or HST)
