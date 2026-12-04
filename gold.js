@@ -6,9 +6,9 @@
   const G = P.gold || { local: {} };
   const R = D.gold;
   const CMAP = Object.fromEntries(D.countries.map((c) => [c.code, c]));
-  const ORDER = ["ae", "th", "sg", "us", "uk", "au", "nz"];
-  const NAME = { in: "India", us: "US", ae: "Dubai (UAE)", sg: "Singapore", uk: "UK", th: "Thailand", au: "Australia", nz: "New Zealand" };
-  const FLAG = { in: "🇮🇳", us: "🇺🇸", ae: "🇦🇪", sg: "🇸🇬", uk: "🇬🇧", th: "🇹🇭", au: "🇦🇺", nz: "🇳🇿" };
+  const ORDER = ["ae", "th", "sg", "us", "uk", "au", "nz", "ca", "jp"];
+  const NAME = { in: "India", us: "US", ae: "Dubai (UAE)", sg: "Singapore", uk: "UK", th: "Thailand", au: "Australia", nz: "New Zealand", ca: "Canada", jp: "Japan" };
+  const FLAG = { in: "🇮🇳", us: "🇺🇸", ae: "🇦🇪", sg: "🇸🇬", uk: "🇬🇧", th: "🇹🇭", au: "🇦🇺", nz: "🇳🇿", ca: "🇨🇦", jp: "🇯🇵" };
   const $ = (s) => document.querySelector(s);
 
   const store = {
@@ -26,15 +26,17 @@
     months: store.get("g:months", 24),
     refund: store.get("refund", true),
     forexFee: store.get("forex", 0),
-    stateCode: store.get("state", "CA")
+    stateCode: store.get("state", "CA"),
+    provCode: store.get("prov", "ON")
   };
 
   // ---------- formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const inr = (n) => fmtINR.format(Math.round(n));
-  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", INR: "₹" };
+  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", CAD: "CA$", JPY: "¥", INR: "₹" };
   const f2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const money = (cur, n) => (cur === "INR" ? inr(n) : SYM[cur] + f2.format(n));
+  const f0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const money = (cur, n) => (cur === "INR" ? inr(n) : SYM[cur] + (cur === "JPY" ? f0 : f2).format(n));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function ago(iso) {
     if (!iso) return "unknown";
@@ -46,6 +48,7 @@
   const rawRate = (cur) => (cur === "INR" ? 1 : state.fx.INR / state.fx[cur]);
   const inrPer = (cur) => (cur === "INR" ? 1 : rawRate(cur) * (1 + state.forexFee / 100));
   const usTax = () => (D.usStates.find((s) => s.code === state.stateCode) || { rate: 0 }).rate;
+  const caTax = () => (D.caProvinces.find((s) => s.code === state.provCode) || { rate: 13 }).rate;
 
   // ---------- calculation ----------
   function customs(grams, type) {
@@ -77,13 +80,17 @@
     const premium = type === "coin" && g.spot ? (goldVal * R.spotPremium) / 100 : 0;
     const making = type === "jewel" ? (goldVal * state.making) / 100 : 0;
     let tax = 0, taxLabel = "";
-    if (type === "coin") { tax = 0; taxLabel = "No tax on investment gold"; }
+    if (type === "coin") {
+      tax = ((goldVal + premium) * (T.coin || 0)) / 100;
+      taxLabel = tax ? `${T.coin}% ${c.taxName} (also on bullion)` : "No tax on investment gold";
+    }
+    else if (T.jewel === "province") { tax = ((goldVal + making) * caTax()) / 100; taxLabel = `GST/HST ${caTax()}%`; }
     else if (cc === "us") { tax = ((goldVal + making) * usTax()) / 100; taxLabel = `Sales tax ${usTax()}%`; }
     else if (T.jewelOnMakingOnly) { tax = (making * T.jewel) / 100; taxLabel = `${T.jewel}% ${c.taxName} on making`; }
     else { tax = ((goldVal + making) * T.jewel) / 100; taxLabel = `${T.jewel}% ${c.taxName}`; }
     const gross = goldVal + premium + making + tax;
     let refund = 0;
-    if (state.refund && c.refund && tax > 0 && gross >= c.refund.min) refund = Math.max(0, tax * c.refund.share - c.refund.fee);
+    if (state.refund && c.refund && tax > 0 && gross >= c.refund.min && !(type === "coin" && T.coinRefund === false)) refund = Math.max(0, tax * c.refund.share - c.refund.fee);
     const netLocal = gross - refund;
     const netInr = netLocal * inrPer(g.cur);
     const duty = cu.dutiable > 0 ? ((netInr * cu.dutiable) / grams) * (cu.rate / 100) : 0;
@@ -249,6 +256,10 @@
     sel.innerHTML = D.usStates.map((s) => `<option value="${s.code}">${esc(s.name)} — ${s.rate}%</option>`).join("");
     sel.value = state.stateCode;
     sel.addEventListener("change", () => { state.stateCode = sel.value; store.set("state", sel.value); renderResults(); });
+    const ps = $("#provSelect");
+    ps.innerHTML = D.caProvinces.map((s) => `<option value="${s.code}">${esc(s.name)} — ${s.rate}%</option>`).join("");
+    ps.value = state.provCode;
+    ps.addEventListener("change", () => { state.provCode = ps.value; store.set("prov", ps.value); renderResults(); });
 
     const saved = store.get("theme", null);
     const sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";

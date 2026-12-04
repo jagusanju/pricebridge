@@ -4,7 +4,7 @@
  */
 window.PRICE_DATA = {
   // Fallback exchange rates (units per 1 USD), used only if live rates can't be loaded
-  fallbackFx: { INR: 88.5, USD: 1, AED: 3.6725, SGD: 1.30, GBP: 0.76, THB: 34.5, AUD: 1.52, NZD: 1.70 },
+  fallbackFx: { INR: 88.5, USD: 1, AED: 3.6725, SGD: 1.30, GBP: 0.76, THB: 34.5, AUD: 1.52, NZD: 1.70, CAD: 1.38, JPY: 150 },
 
   // India customs rules for personal baggage (approximate, for guidance only)
   customs: {
@@ -41,7 +41,9 @@ window.PRICE_DATA = {
       uk: { coin: 0, jewel: 20, note: "Investment gold is VAT-exempt; jewellery pays 20% VAT with no tourist refund." },
       th: { coin: 0, jewel: 7, jewelOnMakingOnly: true, note: "Gold bars are VAT-free; on jewellery, 7% VAT applies to the making/margin, not the gold." },
       au: { coin: 0, jewel: 10, note: "Investment gold (99.5%+) is GST-free; jewellery pays 10% GST, refundable to tourists via the TRS on A$300+." },
-      nz: { coin: 0, jewel: 15, note: "Fine gold (99.5%+) is GST-exempt; jewellery pays 15% GST, with no tourist refund." }
+      nz: { coin: 0, jewel: 15, note: "Fine gold (99.5%+) is GST-exempt; jewellery pays 15% GST, with no tourist refund." },
+      ca: { coin: 0, jewel: "province", note: "Gold bars and coins (99.5%+) are GST/HST-exempt; jewellery pays 5–15% GST/HST by province, with no tourist refund." },
+      jp: { coin: 10, jewel: 10, coinRefund: false, note: "Japan charges 10% consumption tax even on gold bars and coins, and tourists can't reclaim it on bullion. Jewellery qualifies for the tourist tax refund (¥5,000+ before tax)." }
     }
   },
 
@@ -71,7 +73,9 @@ window.PRICE_DATA = {
       uk: { bar: 20, jewel: 20, note: "Unlike gold, silver bars pay 20% VAT in the UK — and there's no tourist refund." },
       th: { bar: 7, jewel: 7, note: "Silver pays 7% VAT in Thailand; tourists can reclaim most of it at the airport." },
       au: { bar: 0, jewel: 10, note: "Investment silver (99.9%+) is GST-free; jewellery pays 10% GST, refundable via the TRS on A$300+." },
-      nz: { bar: 0, jewel: 15, note: "Fine silver (99.9%+) is GST-exempt; jewellery pays 15% GST, with no tourist refund." }
+      nz: { bar: 0, jewel: 15, note: "Fine silver (99.9%+) is GST-exempt; jewellery pays 15% GST, with no tourist refund." },
+      ca: { bar: 0, jewel: "province", note: "Silver bars and coins (99.9%+) are GST/HST-exempt; jewellery pays 5–15% GST/HST by province, with no tourist refund." },
+      jp: { bar: 10, jewel: 10, note: "Silver pays 10% consumption tax in Japan; tourists can claim it back on ¥5,000+ (before tax) per store per day." }
     }
   },
 
@@ -98,7 +102,26 @@ window.PRICE_DATA = {
       refund: { share: 1, fee: 0, min: 300 },
       refundNote: "Tourist Refund Scheme (TRS): the full 10% GST back on A$300+ from one store (single invoice), bought in the 60 days before you leave. Claim at the airport — use the TRS app to save time." },
     { code: "nz", name: "New Zealand", short: "NZ", flag: "🇳🇿", cur: "NZD", sym: "NZ$", taxIncluded: true, vat: 15, taxName: "GST",
-      refund: null, refundNote: "New Zealand has no tourist GST refund at the airport — the 15% GST is only removed if the store ships the item overseas for you." }
+      refund: null, refundNote: "New Zealand has no tourist GST refund at the airport — the 15% GST is only removed if the store ships the item overseas for you." },
+    { code: "ca", name: "Canada", short: "Canada", flag: "🇨🇦", cur: "CAD", sym: "CA$", taxIncluded: false, taxName: "GST/HST", salesTax: "province",
+      refund: null, refundNote: "Prices are shown before tax; 5–15% GST/HST (plus PST in some provinces) is added at checkout. Canada ended its visitor tax rebate in 2007 — Alberta (5%) is the cheapest province to shop in." },
+    { code: "jp", name: "Japan", short: "Japan", flag: "🇯🇵", cur: "JPY", sym: "¥", taxIncluded: true, vat: 10, taxName: "consumption tax",
+      refund: { share: 1, fee: 0, min: 5500 },
+      refundNote: "Tax-free shopping (new refund system from 1 Nov 2026): you pay the full price incl. 10% tax, then get it back after customs checks your goods when you leave Japan. Needs ¥5,000+ before tax per store per day; show your passport at the till. Some refund providers may deduct a fee." }
+  ],
+
+  // Canadian sales tax by province (GST + PST/QST, or HST)
+  caProvinces: [
+    { code: "AB", name: "Alberta", rate: 5 },
+    { code: "BC", name: "British Columbia", rate: 12 },
+    { code: "MB", name: "Manitoba", rate: 12 },
+    { code: "NB", name: "New Brunswick", rate: 15 },
+    { code: "NL", name: "Newfoundland and Labrador", rate: 15 },
+    { code: "NS", name: "Nova Scotia", rate: 14 },
+    { code: "ON", name: "Ontario", rate: 13 },
+    { code: "PE", name: "Prince Edward Island", rate: 15 },
+    { code: "QC", name: "Quebec", rate: 14.975 },
+    { code: "SK", name: "Saskatchewan", rate: 11 }
   ],
 
   // Average combined (state + local) US sales tax rates

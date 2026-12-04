@@ -29,6 +29,14 @@
         },
         {
           "cc": [
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "Canadian and Japanese iPhones are eSIM-only (no SIM tray), like US models. Jio, Airtel and Vi all support eSIM."
+        },
+        {
+          "cc": [
             "ae",
             "sg",
             "uk",
@@ -41,6 +49,11 @@
           "cc": "*",
           "level": "ok",
           "text": "Apple's iPhone warranty is honoured in India."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -75,6 +88,14 @@
         },
         {
           "cc": [
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "Canadian and Japanese iPhones are eSIM-only (no SIM tray), like US models. Jio, Airtel and Vi all support eSIM."
+        },
+        {
+          "cc": [
             "ae",
             "sg",
             "uk",
@@ -87,6 +108,11 @@
           "cc": "*",
           "level": "ok",
           "text": "Apple's iPhone warranty is honoured in India."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -118,6 +144,14 @@
         },
         {
           "cc": [
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "Canadian and Japanese iPhones are eSIM-only (no SIM tray), like US models. Jio, Airtel and Vi all support eSIM."
+        },
+        {
+          "cc": [
             "ae",
             "sg",
             "uk",
@@ -130,6 +164,11 @@
           "cc": "*",
           "level": "ok",
           "text": "Apple's iPhone warranty is honoured in India."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -162,6 +201,11 @@
           "cc": "*",
           "level": "ok",
           "text": "Apple's iPhone warranty is honoured in India."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -191,6 +235,14 @@
         },
         {
           "cc": [
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "Canadian and Japanese iPhones are eSIM-only (no SIM tray), like US models. Jio, Airtel and Vi all support eSIM."
+        },
+        {
+          "cc": [
             "ae",
             "sg",
             "uk",
@@ -203,6 +255,11 @@
           "cc": "*",
           "level": "ok",
           "text": "Apple's iPhone warranty is honoured in India."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -232,6 +289,14 @@
         },
         {
           "cc": [
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "Canadian and Japanese iPhones are eSIM-only (no SIM tray), like US models. Jio, Airtel and Vi all support eSIM."
+        },
+        {
+          "cc": [
             "ae",
             "sg",
             "uk",
@@ -244,6 +309,11 @@
           "cc": "*",
           "level": "ok",
           "text": "Apple's iPhone warranty is honoured in India."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -286,6 +356,16 @@
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
+        },
+        {
+          "cc": "ca",
+          "level": "warn",
+          "text": "Canadian models are North American versions (one SIM + eSIM) — check Indian 5G band support before buying."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -328,6 +408,16 @@
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
+        },
+        {
+          "cc": "ca",
+          "level": "warn",
+          "text": "Canadian models are North American versions (one SIM + eSIM) — check Indian 5G band support before buying."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -369,6 +459,16 @@
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
+        },
+        {
+          "cc": "ca",
+          "level": "warn",
+          "text": "Canadian models are North American versions (one SIM + eSIM) — check Indian 5G band support before buying."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -606,6 +706,16 @@
           "text": "Australian/NZ English keyboard — same layout as Indian Macs."
         },
         {
+          "cc": "ca",
+          "level": "ok",
+          "text": "Canadian English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese (JIS) keyboard with kana keys by default — choose the US English keyboard when ordering online."
+        },
+        {
           "cc": "uk",
           "level": "warn",
           "text": "British keyboard layout (different @, \" and £ keys)."
@@ -675,6 +785,16 @@
           ],
           "level": "ok",
           "text": "Australian/NZ English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "ca",
+          "level": "ok",
+          "text": "Canadian English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese (JIS) keyboard with kana keys by default — choose the US English keyboard when ordering online."
         },
         {
           "cc": "uk",
@@ -1124,6 +1244,14 @@
           "nz": {
             "type": "jsonld",
             "url": "https://gopro.com/en/nz/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://gopro.com/en/ca/shop/cameras/buy/hero13black/CHDHX-131-master.html"
+          },
+          "jp": {
+            "type": "jsonld",
+            "url": "https://gopro.com/ja/jp/shop/cameras/buy/hero13black/CHDHX-131-master.html"
           }
         }
       ],
@@ -1315,6 +1443,16 @@
           "au": {
             "type": "jsonld",
             "url": "https://store.insta360.com/au/product/x5",
+            "sku": "3885"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/ca/product/x5",
+            "sku": "3885"
+          },
+          "jp": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/jp/product/x5",
             "sku": "3885"
           }
         }
@@ -1607,6 +1745,16 @@
           "text": "Australian/NZ English keyboard — same layout as Indian Macs."
         },
         {
+          "cc": "ca",
+          "level": "ok",
+          "text": "Canadian English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese (JIS) keyboard with kana keys by default — choose the US English keyboard when ordering online."
+        },
+        {
           "cc": "uk",
           "level": "warn",
           "text": "British keyboard layout (different @, \" and £ keys)."
@@ -1821,6 +1969,16 @@
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
+        },
+        {
+          "cc": "ca",
+          "level": "warn",
+          "text": "Canadian models are North American versions (one SIM + eSIM) — check Indian 5G band support before buying."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -1863,6 +2021,16 @@
           ],
           "level": "ok",
           "text": "International (dual-SIM) model — works on Indian networks."
+        },
+        {
+          "cc": "ca",
+          "level": "warn",
+          "text": "Canadian models are North American versions (one SIM + eSIM) — check Indian 5G band support before buying."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese models always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
       ]
     },
@@ -2068,6 +2236,14 @@
           "sg": {
             "manual": 799,
             "page": "https://geekculture.co/nintendo-switch-2-prices-increasing-in-singapore-and-malaysia-from-1-sept-2026/"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.nintendo.com/en-ca/store/products/nintendo-switch-2-system-123669/"
+          },
+          "jp": {
+            "manual": 69980,
+            "page": "https://store-jp.nintendo.com/"
           }
         }
       ],
@@ -2083,9 +2259,18 @@
           "text": "No official Nintendo service in India — buying abroad gets you a proper manufacturer warranty, but repairs must be done in that country."
         },
         {
-          "cc": "us",
+          "cc": [
+            "us",
+            "ca",
+            "jp"
+          ],
           "level": "warn",
-          "text": "US power adapter has a US plug (works on 100–240 V) — use a travel adapter."
+          "text": "US, Canadian and Japanese power adapters have flat two-pin plugs (works on 100–240 V) — use a travel adapter."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Price shown is Japan's multi-language model (¥69,980). The cheaper ¥49,980 Japan-only model is locked to Japanese language and Japanese Nintendo Accounts."
         }
       ],
       "notInIndia": true,
@@ -2111,7 +2296,9 @@
         "ae",
         "sg",
         "uk",
-        "au"
+        "au",
+        "ca",
+        "jp"
       ],
       "variants": [
         {
@@ -2171,6 +2358,14 @@
           "au": {
             "type": "google",
             "url": "https://store.google.com/au/product/pixel_10"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/pixel_10"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/pixel_10"
           }
         }
       ],
@@ -2194,6 +2389,11 @@
           "cc": "au",
           "level": "ok",
           "text": "Australian model has a physical SIM tray and works on Indian networks."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese Pixel phones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -2223,6 +2423,14 @@
           "au": {
             "type": "google",
             "url": "https://store.google.com/au/product/pixel_10_pro"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/pixel_10_pro"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/pixel_10_pro"
           }
         }
       ],
@@ -2246,6 +2454,11 @@
           "cc": "au",
           "level": "ok",
           "text": "Australian model has a physical SIM tray and works on Indian networks."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese Pixel phones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -2275,6 +2488,14 @@
           "au": {
             "type": "google",
             "url": "https://store.google.com/au/product/pixel_10_pro_fold"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/pixel_10_pro_fold"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/pixel_10_pro_fold"
           }
         }
       ],
@@ -2298,6 +2519,11 @@
           "cc": "au",
           "level": "ok",
           "text": "Australian model has a physical SIM tray and works on Indian networks."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese Pixel phones always play the camera shutter sound — it can't be turned off."
         }
       ]
     },
@@ -2327,6 +2553,14 @@
           "au": {
             "type": "google",
             "url": "https://store.google.com/au/product/pixel_watch_4"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/pixel_watch_4"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/pixel_watch_4"
           }
         }
       ],
@@ -2369,6 +2603,14 @@
           "au": {
             "type": "google",
             "url": "https://store.google.com/au/product/pixel_buds_pro_2"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/pixel_buds_pro_2"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/pixel_buds_pro_2"
           }
         }
       ],
@@ -2416,6 +2658,18 @@
             "type": "jsonld",
             "url": "https://www.bose.co.nz/en_nz/products/headphones/noise_cancelling_headphones/quietcomfort-ultra-headphones-2nd-gen.html",
             "sku": "890101"
+          },
+          "ca": {
+            "type": "regex",
+            "url": "https://www.bose.ca/en_ca/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
+            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
+            "first": 2
+          },
+          "jp": {
+            "type": "regex",
+            "url": "https://www.bose.co.jp/ja_jp/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
+            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
+            "first": 1
           }
         }
       ],
@@ -2466,6 +2720,14 @@
           "au": {
             "type": "jsonld",
             "url": "https://rog.asus.com/au/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/ca-en/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
+          },
+          "jp": {
+            "type": "jsonld",
+            "url": "https://rog.asus.com/jp/gaming-handhelds/rog-ally/rog-xbox-ally-x-2025/"
           }
         }
       ],
@@ -2481,9 +2743,13 @@
           "text": "ASUS warranty is usually serviced in the country of purchase."
         },
         {
-          "cc": "us",
+          "cc": [
+            "us",
+            "ca",
+            "jp"
+          ],
           "level": "warn",
-          "text": "US charger has a US plug — use a travel adapter."
+          "text": "US, Canadian and Japanese chargers have flat two-pin plugs — use a travel adapter."
         }
       ]
     }

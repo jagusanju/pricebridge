@@ -2,13 +2,13 @@
 
 **Live site: https://pricebridge.co.in**
 
-Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple accessories, Galaxy phones and earbuds, camera (Sony, GoPro, DJI, Insta360), travel gear, smart TV and headphone prices in **India** against the **US, Dubai (UAE), Singapore, the UK, Thailand, Australia and New Zealand** — with GST, VAT, US sales tax, tourist tax refunds, live exchange rates and Indian customs duty.
+Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple accessories, Galaxy phones and earbuds, camera (Sony, GoPro, DJI, Insta360), travel gear, smart TV and headphone prices in **India** against the **US, Dubai (UAE), Singapore, the UK, Thailand, Australia, New Zealand, Canada and Japan** — with GST, VAT, US sales tax, tourist tax refunds, live exchange rates and Indian customs duty.
 
 ## Features
 - **8 countries, live prices** read from the official Apple, Samsung, LG and Sony stores every 6 hours, with "Live · checked X ago" badges and links to the source pages
 - **🌍 Cheapest mode** — every product shows the cheapest country automatically; the detail view ranks every country
-- **Full tax breakdown** — US sales tax by state; VAT/GST included abroad; India MRP split into base price + GST
-- **Tourist tax refunds** (toggle) — UAE (87% of 5% VAT − AED 3.60), Singapore (eTRS, ~95% of 9% GST), Thailand (~76% of 7% VAT), Australia (TRS: the full 10% GST on A$300+ from one store). The UK, US and New Zealand have none
+- **Full tax breakdown** — US sales tax by state; Canadian GST/HST by province; VAT/GST included abroad; India MRP split into base price + GST
+- **Tourist tax refunds** (toggle) — UAE (87% of 5% VAT − AED 3.60), Singapore (eTRS, ~95% of 9% GST), Thailand (~76% of 7% VAT), Australia (TRS: the full 10% GST on A$300+ from one store), Japan (the full 10% consumption tax on ¥5,000+ before tax, refunded after a customs check on departure, from 1 Nov 2026). The UK, US, Canada and New Zealand have none
 - **Trip basket** — add several items from different countries; customs duty is worked out on the total, with ₹75,000 allowance per adult traveller (Baggage Rules 2026)
 - **"Will it work in India?"** — eSIM-only iPhones, keyboard layouts, plugs, TV voltage/tuners, warranty rules per country
 - **Price history charts** — a daily price point per product, variant and country (`history.json`)
@@ -53,29 +53,29 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 - If a store can't be read, the last known price is kept (badge turns amber) — one failure never breaks the site.
 
 ### Where each price comes from
-| Products | India | US | UAE / Singapore / UK / Thailand / Australia / NZ |
+| Products | India | US | UAE / Singapore / UK / Thailand / Australia / NZ / Canada / Japan |
 |---|---|---|---|
-| iPhone, iPad, Mac, Watch, AirPods, Pencil Pro, Apple TV, HomePod mini | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en, /au, /nz |
-| Galaxy S26, S26+, S26 Ultra, Z Fold8, Z Flip8, Buds4 Pro | samsung.com/in | samsung.com/us | samsung.com/ae, /sg, /uk, /th, /au, /nz (S26/S26+ not in Australia) |
+| iPhone, iPad, Mac, Watch, AirPods, Pencil Pro, Apple TV, HomePod mini | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en, /au, /nz, /ca, /jp |
+| Galaxy S26, S26+, S26 Ultra, Z Fold8, Z Flip8, Buds4 Pro | samsung.com/in | samsung.com/us | samsung.com/ae, /sg, /uk, /th, /au, /nz, /ca, /jp (S26/S26+ not in Australia) |
 | LG OLED C6 | lg.com/in | lg.com/us | — |
 | Samsung QN90F TV | entered by hand | samsung.com/us | — |
 | Sony BRAVIA 8 II, WH-1000XM6 | shopatsc.com (Sony India) | entered by hand (Sony US blocks automated access) | — |
-| Nintendo Switch 2 (Not sold in India tab) | — (grey-import price shown for reference) | nintendo.com | UK, Singapore: official prices entered by hand |
-| Apple Vision Pro (Not sold in India tab) | — | apple.com | apple.com/ae, /sg, /uk |
+| Nintendo Switch 2 (Not sold in India tab) | — (grey-import price shown for reference) | nintendo.com | Canada: nintendo.com/en-ca; UK, Singapore, Japan (multi-language model): official prices entered by hand |
+| Apple Vision Pro (Not sold in India tab) | — | apple.com | apple.com/ae, /sg, /uk, /au, /ca, /jp |
 | Ray-Ban Meta Gen 2 | entered by hand (Meta/Ray-Ban block automated access) | entered by hand | — |
-| Pixel 10, 10 Pro, 10 Pro Fold, Watch 4, Buds Pro 2 | store.google.com/in | store.google.com/us | UK, Australia: store.google.com |
-| Bose QC Ultra Headphones (2nd gen) | boseindia.com | bose.com | UK, Australia, NZ: Bose regional stores |
-| ROG Xbox Ally X | rog.asus.com/in | rog.asus.com/us | UK, UAE (me-en), Thailand, Australia: rog.asus.com |
+| Pixel 10, 10 Pro, 10 Pro Fold, Watch 4, Buds Pro 2 | store.google.com/in | store.google.com/us | UK, Australia, Canada, Japan: store.google.com |
+| Bose QC Ultra Headphones (2nd gen) | boseindia.com | bose.com | UK, Australia, NZ, Canada, Japan: Bose regional stores |
+| ROG Xbox Ally X | rog.asus.com/in | rog.asus.com/us | UK, UAE (me-en), Thailand, Australia, Canada, Japan: rog.asus.com |
 | PlayStation Portal, PS VR2 | shopatsc.com (Sony India) | — (PlayStation Direct hides prices) | Singapore: store.sony.com.sg, Thailand: store.sony.co.th |
 | Sony WF-1000XM6 | shopatsc.com (Sony India) | — | Singapore: store.sony.com.sg |
 | Sony ZV-E10 II, a6700 | shopatsc.com (Sony India) | entered by hand | Thailand: store.sony.co.th (ZV-E10 II) |
-| GoPro HERO13 Black | videolinks.com (Indian retailer — GoPro doesn't sell direct) | gopro.com | UK, Australia, NZ: gopro.com |
+| GoPro HERO13 Black | videolinks.com (Indian retailer — GoPro doesn't sell direct) | gopro.com | UK, Australia, NZ, Canada, Japan: gopro.com |
 | DJI Osmo Pocket 3, Action 6, Nano | videolinks.com (Indian retailer — DJI doesn't sell direct) | us.store.dji.com | — |
-| Insta360 X5 | insta360india.com | store.insta360.com | Singapore, Australia: store.insta360.com |
+| Insta360 X5 | insta360india.com | store.insta360.com | Singapore, Australia, Canada, Japan: store.insta360.com |
 | DJI Mini 5 Pro, Neo 2 (drones) | hobitech.in (+5% GST added), jetayugadgets.com — Indian DJI dealers | — (DJI US no longer sells drones) | Thailand: djistore-thailand.com |
 | DJI Mic Mini | jetayugadgets.com (Indian DJI dealer) | us.store.dji.com | Thailand: djistore-thailand.com |
 | Hollyland Lark M2S | videolinks.com | store.hollyland.com | — |
-| AirTag | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en, /au, /nz |
+| AirTag | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en, /au, /nz, /ca, /jp |
 
 TVs are compared with the US only — carrying a TV home from Dubai or Bangkok is rarely practical.
 

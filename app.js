@@ -23,6 +23,7 @@
     fxLive: false,
     country: store.get("country", "best"),
     stateCode: store.get("state", "CA"),
+    provCode: store.get("prov", "ON"),
     forexFee: store.get("forex", 0),
     customs: store.get("customs", false),
     refund: store.get("refund", true),
@@ -41,11 +42,12 @@
   // ---------- Formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const inr = (n) => fmtINR.format(Math.round(n));
-  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$" };
+  const SYM = { USD: "$", AED: "AED ", SGD: "S$", GBP: "£", THB: "฿", AUD: "A$", NZD: "NZ$", CAD: "CA$", JPY: "¥" };
   const fmt0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
   const fmt2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function money(cur, n) {
     if (cur === "INR") return inr(n);
+    if (cur === "JPY") n = Math.round(n);
     const whole = Math.abs(n - Math.round(n)) < 0.005;
     return (SYM[cur] || cur + " ") + (whole ? fmt0 : fmt2).format(n);
   }
@@ -90,6 +92,9 @@
 
   // ---------- Core calculation ----------
   const usTaxRate = () => (D.usStates.find((x) => x.code === state.stateCode) || { rate: 0 }).rate;
+  const caTaxRate = () => (D.caProvinces.find((x) => x.code === state.provCode) || { rate: 13 }).rate;
+  const salesRate = (c) => (c.salesTax === "province" ? caTaxRate() : usTaxRate());
+  const salesPlace = (c) => (c.salesTax === "province" ? D.caProvinces.find((s) => s.code === state.provCode) : D.usStates.find((s) => s.code === state.stateCode)) || {};
   function inrPer(cur) {
     if (cur === "INR") return 1;
     return (state.fx.INR / state.fx[cur]) * (1 + state.forexFee / 100);
@@ -101,7 +106,7 @@
     const c = CMAP[cc];
     const local = e.a;
     let tax, gross, vatPart = 0;
-    if (!c.taxIncluded) { tax = (local * usTaxRate()) / 100; gross = local + tax; }
+    if (!c.taxIncluded) { tax = (local * salesRate(c)) / 100; gross = local + tax; }
     else { vatPart = (local * c.vat) / (100 + c.vat); tax = vatPart; gross = local; }
     let refund = 0, refundBlocked = false;
     if (state.refund && c.refund) {
@@ -347,12 +352,13 @@
         <span class="cchip__flag">${c.flag}</span>${esc(c.short)}
       </button>`).join("");
     $("#stateControl").classList.toggle("is-dim", !(state.country === "us" || state.country === "best"));
+    $("#provControl").classList.toggle("is-dim", !(state.country === "ca" || state.country === "best"));
   }
 
   function renderRate() {
     const cur = state.country === "best" ? "USD" : CMAP[state.country].cur;
     const r = state.fx.INR / state.fx[cur];
-    $("#rateText").innerHTML = `${esc(money(cur, 1))} = <strong>₹${r.toFixed(cur === "THB" ? 3 : 2)}</strong>`;
+    $("#rateText").innerHTML = `${esc(money(cur, 1))} = <strong>₹${r.toFixed(cur === "THB" || cur === "JPY" ? 3 : 2)}</strong>`;
     $("#rateDot").classList.toggle("is-live", state.fxLive);
     $("#ratePill").title = state.fxLive ? "Live mid-market rate" : "Rate from the last price update";
   }
@@ -363,7 +369,7 @@
       <tbody>
         <tr><td>🇮🇳 India</td><td>18% GST included</td><td>—</td><td>MRP always includes GST</td></tr>
         ${COUNTRIES.map((c) => `<tr><td>${c.flag} ${esc(c.name)}</td>
-          <td>${c.taxIncluded ? `${c.vat}% ${c.taxName} included` : "Sales tax added at checkout (0–10% by state)"}</td>
+          <td>${c.taxIncluded ? `${c.vat}% ${c.taxName} included` : c.salesTax === "province" ? "GST/HST added at checkout (5–15% by province)" : "Sales tax added at checkout (0–10% by state)"}</td>
           <td>${c.refund ? `✅ ~${Math.round((c.vat / (100 + c.vat)) * c.refund.share * 100 * 10) / 10}% of price` : "❌ None"}</td>
           <td>${esc(c.refundNote)}</td></tr>`).join("")}
       </tbody>`;
@@ -465,11 +471,11 @@
       </div>
 
       <div class="breakdown">
-        <div class="breakdown__title">${t.c.flag} Buying in ${esc(t.c.name)} <small>${t.c.code === "us" ? esc((D.usStates.find((s) => s.code === state.stateCode) || {}).name || "") : ""}</small></div>
+        <div class="breakdown__title">${t.c.flag} Buying in ${esc(t.c.name)} <small>${t.c.taxIncluded ? "" : esc(salesPlace(t.c).name || "")}</small></div>
         <div class="row"><span>${p.basis === "store" ? "Store price" : "List price"}${t.c.taxIncluded ? ` (incl. ${t.c.vat}% ${t.c.taxName})` : " (pre-tax)"}</span><span>${esc(money(t.c.cur, t.local))}</span></div>
         ${t.c.taxIncluded
           ? `<div class="row row--muted"><span>…of which ${t.c.taxName}</span><span>${esc(money(t.c.cur, t.vatPart))}</span></div>`
-          : `<div class="row"><span>Sales tax (${usTaxRate()}%)</span><span>+ ${esc(money(t.c.cur, t.tax))}</span></div>`}
+          : `<div class="row"><span>${esc(t.c.salesTax === "province" ? "GST/HST" : "Sales tax")} (${salesRate(t.c)}%)</span><span>+ ${esc(money(t.c.cur, t.tax))}</span></div>`}
         ${t.refund ? `<div class="row"><span>Tourist ${t.c.taxName} refund</span><span class="is-good">− ${esc(money(t.c.cur, t.refund))}</span></div>` : ""}
         ${t.refundBlocked ? `<div class="row row--muted"><span>Below the minimum spend for a tourist refund</span><span></span></div>` : ""}
         <div class="row"><span>You pay</span><span>${esc(money(t.c.cur, t.netLocal))}</span></div>
@@ -758,6 +764,10 @@
     sel.innerHTML = D.usStates.map((s) => `<option value="${s.code}">${esc(s.name)} — ${s.rate}%</option>`).join("");
     sel.value = state.stateCode;
     sel.addEventListener("change", () => { state.stateCode = sel.value; store.set("state", sel.value); renderAll(); });
+    const ps = $("#provSelect");
+    ps.innerHTML = D.caProvinces.map((s) => `<option value="${s.code}">${esc(s.name)} — ${s.rate}%</option>`).join("");
+    ps.value = state.provCode;
+    ps.addEventListener("change", () => { state.provCode = ps.value; store.set("prov", ps.value); renderAll(); });
 
     const fi = $("#forexInput");
     fi.value = state.forexFee;
