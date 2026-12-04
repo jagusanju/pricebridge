@@ -575,3 +575,14 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
 .rank-list .rank__local { white-space: nowrap; }
 .grad--silver { background: linear-gradient(90deg, #8e9aaf, #cbd5e1 50%, #64748b); -webkit-background-clip: text; background-clip: text; }
 :root[data-theme="light"] .grad--silver { background: linear-gradient(90deg, #475569, #94a3b8 50%, #334155); -webkit-background-clip: text; background-clip: text; }
+
+/* ============ Share bar (computers) ============ */
+.sharebar { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px; }
+.sharebar[hidden] { display: none; }
+.sharebar__btn {
+  display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
+  background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); text-decoration: none; cursor: pointer;
+}
+.sharebar__btn:hover { border-color: var(--accent); color: var(--accent); }
+.sharebar__btn--wa { background: #25d366; border-color: #25d366; color: #fff; }
+.sharebar__btn--wa:hover { color: #fff; filter: brightness(.95); }

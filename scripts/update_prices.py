@@ -782,6 +782,7 @@ def write_pages(products, fx, stamp):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/p/{p['id']}/">
+<script>if (/(^#|&)v=/.test(location.hash)) location.replace("/#p={p['id']}&" + location.hash.slice(1));</script>
 <meta property="og:type" content="product"><meta property="og:site_name" content="PriceBridge">
 <meta property="og:title" content="{e(p['name'])} — India vs abroad price">
 <meta property="og:description" content="{e(desc)}">

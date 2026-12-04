@@ -442,6 +442,7 @@
           <button class="icon-btn" data-close aria-label="Close">${I.close}</button>
         </div>
       </div>
+      <div class="sharebar" id="shareBar" hidden></div>
 
       ${p.variants.length > 1 ? `<div class="variants" style="margin-bottom:14px">
         ${p.variants.map((x, j) => `<button class="variant" data-act="variant" data-v="${j}" aria-pressed="${j === vi}">${esc(x.label)}</button>`).join("")}
@@ -565,15 +566,44 @@
     const cc = h.get("c");
     openDetail(id, CMAP[cc] ? cc : undefined);
   }
-  async function share(p) {
+  // Shared links point at the product's own page (/p/<id>/), so WhatsApp & co. show its photo and price;
+  // that page forwards visitors to this exact view (variant + country) via the #v=…&c=… part.
+  function sharePageURL(p, v, cc) {
+    return `${location.origin}/p/${encodeURIComponent(p.id)}/#v=${encodeURIComponent(v.label)}${cc && cc !== "best" ? `&c=${cc}` : ""}`;
+  }
+  function shareInfo(p) {
     const r = calc(p, variantIndex(p), detail.cc);
-    const url = shareURL(p, r.v, detail.cc);
+    const url = sharePageURL(p, r.v, detail.cc);
     const text = r.t
       ? `${p.name} ${r.v.label}: ${inr(r.inr)} in India vs ${inr(r.t.landed)} in ${r.t.c.short} — ${r.diff > 0 ? `save ${inr(r.diff)}` : `India is ${inr(-r.diff)} cheaper`}.`
       : `${p.name} price in India vs abroad`;
-    if (navigator.share) { try { await navigator.share({ title: `${p.name} — PriceBridge`, text, url }); return; } catch { /* cancelled */ } }
+    return { url, text, title: `${p.name} — PriceBridge` };
+  }
+  async function copyShare(p) {
+    const { url, text } = shareInfo(p);
     try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Link copied — paste it in WhatsApp or anywhere"); }
     catch { prompt("Copy this link:", url); }
+  }
+  async function share(p) {
+    const info = shareInfo(p);
+    // Phones & tablets: the system share sheet (WhatsApp, Telegram, Messages…)
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share(info); } catch { /* cancelled */ }
+      return;
+    }
+    // Computers: a row of share targets under the title
+    const bar = $("#shareBar");
+    if (!bar) return copyShare(p);
+    if (!bar.hidden) { bar.hidden = true; return; }
+    const msg = encodeURIComponent(`${info.text} ${info.url}`);
+    bar.innerHTML = `
+      <a class="sharebar__btn sharebar__btn--wa" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="sharebar__btn" href="https://t.me/share/url?url=${encodeURIComponent(info.url)}&text=${encodeURIComponent(info.text)}" target="_blank" rel="noopener">Telegram</a>
+      <a class="sharebar__btn" href="https://x.com/intent/post?text=${msg}" target="_blank" rel="noopener">X</a>
+      <a class="sharebar__btn" href="mailto:?subject=${encodeURIComponent(info.title)}&body=${msg}">Email</a>
+      <button class="sharebar__btn" type="button" data-act="copylink">Copy link</button>
+      ${navigator.share ? `<button class="sharebar__btn" type="button" data-act="nativeshare">More…</button>` : ""}`;
+    bar.hidden = false;
   }
 
   // ---------- Compare ----------
@@ -832,6 +862,8 @@
       if (act === "variant") { state.variant[p.id] = +b.dataset.v; openDetail(p.id, detail.cc); renderGrid(); }
       else if (act === "cc") openDetail(p.id, b.dataset.cc);
       else if (act === "share") share(p);
+      else if (act === "copylink") copyShare(p);
+      else if (act === "nativeshare") navigator.share(shareInfo(p)).catch(() => {});
       else if (act === "watch") { toggleWatch(p, variantIndex(p)); openDetail(p.id, detail.cc); renderChips(); renderGrid(); }
       else if (act === "basket") addToBasket(p, variantIndex(p), detail.cc);
     });

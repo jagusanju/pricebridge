@@ -13,7 +13,7 @@ Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple a
 - **"Will it work in India?"** — eSIM-only iPhones, keyboard layouts, plugs, TV voltage/tuners, warranty rules per country
 - **Price history charts** — a daily price point per product, variant and country (`history.json`)
 - **Watchlist + price-drop alerts** — tap ♥; when you come back, dropped prices are flagged (stored in your browser)
-- **Shareable links** — `pricebridge.co.in/#p=iphone-18-pro&v=256GB&c=ae` opens that exact comparison; the share button uses the phone's share sheet (WhatsApp etc.)
+- **Shareable links** — shared links point at the product's own page (`pricebridge.co.in/p/iphone-18-pro/#v=256GB&c=ae`), so WhatsApp/Telegram previews show the product photo and India price; the page forwards visitors to that exact comparison. Phones use the share sheet; computers get WhatsApp, Telegram, X, Email and Copy link buttons
 - **Official sale prices** — Samsung/LG/Sony sale and MRP prices shown in the breakdown; optional `offers` per product in `catalog.json`
 - **SEO** — one static page per product (`/p/<id>/`) with prices in the title/description and Product structured data, `sitemap.xml`, `robots.txt`, social preview image (`og-image.png`)
 - Compare up to 4 products side by side, search (`/`), filters, sorting, light/dark mode, phone → desktop layouts
