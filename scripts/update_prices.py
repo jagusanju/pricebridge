@@ -171,6 +171,13 @@ def _samsung_us_by_sku(page, us_model):
     return out
 
 
+def _samsung_missing(page, src):
+    """Explain an empty Samsung page: product listed but not sold online, or a real parse failure."""
+    if '"modelCode":"' + src["model"] in page:
+        return "listed on Samsung's store but not on sale online right now"
+    return "no prices found"
+
+
 def samsung(src, p, cc):
     url = f"https://www.samsung.com/{cc}/{src.get('section', 'smartphones')}/{src['slug']}/buy/"
     page = fetch(url)
@@ -185,7 +192,7 @@ def samsung(src, p, cc):
                           r'(?:[^{}]{0,80}?"promotionPrice":"([\d.]*)")?', page)
             hit = (float(m.group(1)), float(m.group(2) or 0) or float(m.group(1))) if m else None
         if not hit:
-            raise RuntimeError("no prices found")
+            raise RuntimeError(_samsung_missing(page, src))
         out[labels[0]] = {"a": hit[0]}
         if hit[1] < hit[0]:
             out[labels[0]]["sale"] = hit[1]
@@ -220,7 +227,7 @@ def samsung(src, p, cc):
                 if promo and float(promo) < float(price):
                     out[lab]["sale"] = float(promo)
         if not out:
-            raise RuntimeError("no prices found")
+            raise RuntimeError(_samsung_missing(page, src))
     m = SAMSUNG_IMG.search(page)
     img = None
     if m:
@@ -601,7 +608,7 @@ def build_scraped(p, old_vars, stamp, problems):
                 variants.append({"label": shown, "p": prices})
             continue
         if "in" not in prices:
-            problems.append(f"{p['id']} {label}: no India price - variant skipped")
+            problems.append(f"{p['id']} {label}: not on sale in India right now - size skipped")
             continue
         if len(prices) < 2:
             continue
