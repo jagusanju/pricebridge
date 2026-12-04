@@ -185,3 +185,114 @@ body::after {
   .snow { display: none; }
   .grad, .grad--gold, .xmas-lights { animation: none; }
 }
+
+/* ---------- 3. Diwali ---------- */
+:root[data-season="diwali"] {
+  --bg: #fff8ef;
+  --bg-elev: #ffffff;
+  --bg-soft: #fbeedd;
+  --border: #f0dcc1;
+  --text: #2a1608;
+  --text-2: #6b4a2f;
+  --text-3: #a3825f;
+  --accent: #d9480f;
+  --accent-2: #b5179e;
+  --accent-soft: rgba(217, 72, 15, .09);
+  --gold: #e0a100;
+  --glass: rgba(255, 248, 239, .8);
+  --glow-1: rgba(217, 72, 15, .14);
+  --glow-2: rgba(181, 23, 158, .12);
+  --glow-3: rgba(224, 161, 0, .18);
+  --grad: linear-gradient(100deg, #d9480f 0%, #e0a100 40%, #b5179e 75%, #d9480f 100%);
+  --tab-on: linear-gradient(135deg, #f76707, #d9480f);
+  --ring: linear-gradient(135deg, #f76707, #e0a100, #b5179e);
+  --dots: rgba(217, 72, 15, .08);
+}
+:root[data-season="diwali"][data-theme="dark"] {
+  --bg: #120a16;
+  --bg-elev: #1c1220;
+  --bg-soft: #251829;
+  --border: #3a2640;
+  --text: #fbf1e4;
+  --text-2: #d6c1a8;
+  --text-3: #9a8470;
+  --accent: #ff8a3d;
+  --accent-2: #ff4fa3;
+  --accent-soft: rgba(255, 138, 61, .14);
+  --gold: #ffc94d;
+  --glass: rgba(18, 10, 22, .8);
+  --glow-1: rgba(255, 138, 61, .18);
+  --glow-2: rgba(255, 79, 163, .12);
+  --glow-3: rgba(255, 201, 77, .16);
+  --grad: linear-gradient(100deg, #ffa94d 0%, #ffd43b 40%, #ff6fb5 75%, #ffa94d 100%);
+  --tab-on: linear-gradient(135deg, #ff922b, #e8590c);
+  --ring: linear-gradient(135deg, #ff922b, #ffd43b, #ff4fa3);
+  --dots: rgba(255, 201, 77, .07);
+}
+:root[data-season="diwali"] .hero::before {
+  background:
+    radial-gradient(40% 50% at 28% 40%, rgba(247, 103, 7, .22), transparent 70%),
+    radial-gradient(35% 45% at 72% 30%, rgba(181, 23, 158, .16), transparent 70%),
+    radial-gradient(30% 40% at 50% 72%, rgba(255, 201, 77, .22), transparent 70%);
+}
+:root[data-season="diwali"] .brand__logo { background: linear-gradient(135deg, #f76707, #b5179e); box-shadow: 0 6px 18px rgba(247, 103, 7, .4); position: relative; overflow: visible; }
+:root[data-season="diwali"] .eyebrow { border-color: color-mix(in srgb, var(--gold) 50%, var(--border)); }
+:root[data-season="diwali"] .search:focus-within { box-shadow: 0 0 0 4px rgba(224, 161, 0, .2), var(--shadow); border-color: var(--gold); }
+:root[data-season="diwali"] .card:hover { box-shadow: 0 18px 40px -16px rgba(255, 170, 0, .5), var(--shadow-lg); }
+/* rangoli-style dots behind the hero */
+:root[data-season="diwali"] body::after {
+  background-image:
+    radial-gradient(var(--dots) 1.4px, transparent 1.6px),
+    radial-gradient(color-mix(in srgb, var(--gold) 22%, transparent) 1.2px, transparent 1.4px);
+  background-size: 22px 22px, 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+
+/* diya on the logo */
+.diya-badge { position: absolute; width: 22px; height: 20px; top: -13px; right: -9px; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255, 170, 0, .7)); }
+.diya-badge svg { width: 100%; height: 100%; stroke: none; }
+.diya-flame { transform-origin: 50% 90%; animation: flicker 1.6s ease-in-out infinite alternate; }
+@keyframes flicker { 0% { transform: scale(1, 1) rotate(-2deg); } 40% { transform: scale(.92, 1.08) rotate(2deg); } 100% { transform: scale(1.05, .95) rotate(-1deg); } }
+
+/* marigold toran under the top bar, with hanging lamps */
+.toran {
+  position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 40%, #ff8c00 0 4px, transparent 4.5px) 0 0 / 18px 10px repeat-x,
+    radial-gradient(circle at 50% 40%, #ffc300 0 4px, transparent 4.5px) 9px 0 / 18px 10px repeat-x;
+  filter: drop-shadow(0 1px 1px rgba(120, 50, 0, .35));
+}
+.toran span {
+  position: absolute; top: 6px; width: 2px; height: 16px; margin-left: -1px; background: linear-gradient(#e67700, #ffc300);
+  transform-origin: 50% 0; animation: sway 3s ease-in-out infinite alternate;
+}
+.toran span::after { /* the lamp */
+  content: ""; position: absolute; left: 50%; top: 14px; width: 9px; height: 11px; margin-left: -4.5px;
+  border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 35%, #fff3bf 0 25%, #ffb703 55%, #e85d04);
+  box-shadow: 0 0 10px 3px rgba(255, 183, 3, .55);
+  animation: glow 1.8s ease-in-out infinite alternate;
+}
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes glow { from { box-shadow: 0 0 6px 2px rgba(255, 183, 3, .4); } to { box-shadow: 0 0 14px 5px rgba(255, 183, 3, .7); } }
+
+/* golden sparkles rising like diya embers */
+.sparkles { position: fixed; inset: 0; z-index: 35; pointer-events: none; overflow: hidden; }
+.sparkles i {
+  position: absolute; bottom: -12px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6c2 0 30%, #ffc233 60%, transparent 70%);
+  box-shadow: 0 0 6px 2px rgba(255, 190, 50, .55);
+  animation-name: rise-sparkle; animation-timing-function: ease-in; animation-iteration-count: infinite;
+}
+:root[data-season="diwali"]:not([data-theme="dark"]) .sparkles i { box-shadow: 0 0 5px 1px rgba(230, 120, 0, .5); }
+@keyframes rise-sparkle {
+  0% { transform: translate3d(0, 0, 0) scale(.6); opacity: 0; }
+  10% { opacity: var(--op, .8); }
+  80% { opacity: var(--op, .8); }
+  100% { transform: translate3d(var(--drift, 0), -105vh, 0) scale(1.1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkles { display: none; }
+  .diya-flame, .toran span, .toran span::after { animation: none; }
+}
