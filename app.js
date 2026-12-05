@@ -324,6 +324,21 @@
     }
   }
 
+  // Re-draw one card where it stands (no re-sort, no entrance animation), so the
+  // product you tapped stays under your finger while its prices update.
+  function updateCard(id) {
+    const el = $(`#grid .card[data-id="${CSS.escape(id)}"]`);
+    if (!el) return renderGrid();
+    const abroad = el.classList.contains("card--abroad");
+    const p = (abroad ? ABROAD : PRODUCTS).find((x) => x.id === id);
+    if (!p) return renderGrid();
+    const tpl = document.createElement("template");
+    tpl.innerHTML = (abroad ? abroadCardHTML(p, 0) : cardHTML(calc(p), 0)).trim();
+    const card = tpl.content.firstElementChild;
+    card.style.animation = "none";
+    el.replaceWith(card);
+  }
+
   function renderStats() {
     const rs = PRODUCTS.filter((p) => !p.importBan).map((p) => calc(p, 0)).filter((r) => r.t);
     const cheaper = rs.filter((r) => r.diff > 0).length;
@@ -872,11 +887,11 @@
       const id = btn.closest(".card").dataset.id;
       const p = ALL.find((x) => x.id === id);
       const act = btn.dataset.action;
-      if (act === "variant") { state.variant[id] = +btn.dataset.v; renderGrid(); }
+      if (act === "variant") { state.variant[id] = +btn.dataset.v; updateCard(id); }
       else if (act === "compare") toggleCompare(id);
       else if (act === "detail") openDetail(id);
       else if (act === "basket") addToBasket(p, variantIndex(p), state.country);
-      else if (act === "watch") { toggleWatch(p, variantIndex(p)); renderChips(); renderGrid(); }
+      else if (act === "watch") { toggleWatch(p, variantIndex(p)); renderChips(); state.category === "watching" ? renderGrid() : updateCard(id); }
     });
 
     // Detail sheet
@@ -887,12 +902,12 @@
       if (!b || !detail) return;
       const p = PRODUCTS.find((x) => x.id === detail.id);
       const act = b.dataset.act;
-      if (act === "variant") { state.variant[p.id] = +b.dataset.v; openDetail(p.id, detail.cc); renderGrid(); }
+      if (act === "variant") { state.variant[p.id] = +b.dataset.v; openDetail(p.id, detail.cc); updateCard(p.id); }
       else if (act === "cc") openDetail(p.id, b.dataset.cc);
       else if (act === "share") share(p);
       else if (act === "copylink") copyShare(p);
       else if (act === "nativeshare") navigator.share(shareInfo(p)).catch(() => {});
-      else if (act === "watch") { toggleWatch(p, variantIndex(p)); openDetail(p.id, detail.cc); renderChips(); renderGrid(); }
+      else if (act === "watch") { toggleWatch(p, variantIndex(p)); openDetail(p.id, detail.cc); renderChips(); state.category === "watching" ? renderGrid() : updateCard(p.id); }
       else if (act === "basket") addToBasket(p, variantIndex(p), detail.cc);
     });
     dd.addEventListener("close", () => { detail = null; clearHash(); });
