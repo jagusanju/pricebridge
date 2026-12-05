@@ -234,6 +234,13 @@ class CelebrityLooks(unittest.TestCase):
         for r in refs:
             self.assertIn(r, self.ids, f"celebrities.js links to unknown product {r}")
 
+    def test_look_photos_are_https(self):
+        imgs = re.findall(r'img: "([^"]+)"', self.src)
+        self.assertGreaterEqual(len(imgs), 5)
+        for u in imgs:
+            self.assertTrue(u.startswith("https://"), u)
+            self.assertNotRegex(u, r"[\s<>\"']")
+
     def test_every_look_has_a_source(self):
         looks = re.findall(r'^\s*\{ who: .*$', self.src, re.M)
         self.assertGreaterEqual(len(looks), 15)

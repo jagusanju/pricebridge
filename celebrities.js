@@ -62,19 +62,19 @@
     { who: "Diljit Dosanjh", type: "shoes", brand: "Bottega Veneta", item: "Puddle Bomber", price: "Not stated", seen: "His favourite pair (2022)", src: S.sneakers },
     { who: "Aditya Roy Kapur", type: "shoes", brand: "Dior", item: "B27 high-top sneakers", price: "Not stated", seen: "Street style (2022)", src: S.sneakers },
     // ---- South Indian cinema: watches
-    { who: "Jr NTR", type: "watch", brand: "Richard Mille", item: "RM 40-01 Tourbillon McLaren Speedtail", price: "About ₹7.47 crore (reported)", seen: "Mumbai airport during the War 2 shoot, 2025", src: S.ntrRm },
+    { who: "Jr NTR", type: "watch", brand: "Richard Mille", item: "RM 40-01 Tourbillon McLaren Speedtail", price: "About ₹7.47 crore (reported)", seen: "Mumbai airport during the War 2 shoot, 2025", src: S.ntrRm, img: "https://media.richardmille.com/wp-content/uploads/2021/04/23170930/PWR-40-01.jpg?dpr=2&width=1000" },
     { who: "Jr NTR", type: "watch", brand: "Patek Philippe", item: "Grand Complication", price: "₹2.45 crore (reported)", seen: "Family wedding in Hyderabad, 2023", src: S.ntrPatek },
-    { who: "Allu Arjun", type: "watch", brand: "Casio", item: "Vintage A700WG-9A", price: "₹5,295", seen: "Worn on many occasions", src: S.alluCasio },
+    { who: "Allu Arjun", type: "watch", brand: "Casio", item: "Vintage A700WG-9A", price: "₹5,295", seen: "Worn on many occasions", src: S.alluCasio, img: "https://www.casio.com/content/dam/casio/product-info/locales/in/en/timepiece/product/watch/A/A7/A70/A700WG-9A/assets/A700WG-9A.png" },
     { who: "Allu Arjun", type: "watch", brand: "Rolex", item: "Cosmograph Daytona, stainless steel", price: "₹7.30 lakh (reported)", seen: "Reported to be in his collection", src: S.alluCollection },
     { who: "Allu Arjun", type: "watch", brand: "Breitling", item: "Navitimer B01 Chronograph 43", price: "₹15.60 lakh (reported)", seen: "Reported to be in his collection", src: S.alluCollection },
     { who: "Allu Arjun", type: "watch", brand: "Cartier", item: "Santos 100 XL", price: "₹4.44 lakh (reported)", seen: "Reported to be in his collection", src: S.alluCollection, similar: "cartier-santos-large" },
     { who: "Ram Charan", type: "watch", brand: "Patek Philippe", item: "Nautilus Chronograph", price: "₹68 lakh (about ₹1 crore with import duty)", seen: "Reported to be in his collection", src: S.charan },
     { who: "Ram Charan", type: "watch", brand: "Audemars Piguet", item: "Royal Oak self-winding", price: "₹34 lakh (reported)", seen: "Spotted wearing it", src: S.gulte, similar: "tissot-prx-powermatic-80" },
-    { who: "Vijay Deverakonda", type: "watch", brand: "Cartier", item: "Tank Must de Cartier", price: "About ₹5 lakh (reported)", seen: "Wedding reception, Hyderabad, March 2026", src: S.vd },
+    { who: "Vijay Deverakonda", type: "watch", brand: "Cartier", item: "Tank Must de Cartier", price: "About ₹5 lakh (reported)", seen: "Wedding reception, Hyderabad, March 2026", src: S.vd, img: "https://www.cartier.com/dam/rcq/car/23/88/11/8/2388118.jpeg.transform.carprodcard.jpeg", imgNote: "Large steel model shown — the exact version wasn't reported" },
     { who: "Naga Chaitanya", type: "watch", brand: "Audemars Piguet", item: "Royal Oak Chronograph", price: "₹41 lakh (reported)", seen: "Film promotions, 2023", src: S.gulte, similar: "tissot-prx-quartz" },
     { who: "Akhil Akkineni", type: "watch", brand: "Patek Philippe", item: "Nautilus Annual Calendar (moon phase)", price: "About ₹1 crore (reported)", seen: "Reported in 2023", src: S.gulte },
-    { who: "Mammootty", type: "watch", brand: "Patek Philippe", item: "Annual Calendar (ref. 5205R-011)", price: "Not stated", seen: "Associated with him in a 2026 feature", src: S.mammootty },
-    { who: "Mammootty", type: "watch", brand: "A. Lange & Söhne", item: "Zeitwerk Honeygold 'Lumen' (200 made)", price: "Not stated", seen: "Associated with him in a 2026 feature", src: S.mammootty },
+    { who: "Mammootty", type: "watch", brand: "Patek Philippe", item: "Annual Calendar (ref. 5205R-011)", price: "Not stated", seen: "Associated with him in a 2026 feature", src: S.mammootty, img: "https://patek-res.cloudinary.com/media/175286/51882" },
+    { who: "Mammootty", type: "watch", brand: "A. Lange & Söhne", item: "Zeitwerk Honeygold 'Lumen' (200 made)", price: "Not stated", seen: "Associated with him in a 2026 feature", src: S.mammootty, img: "https://img.alange-soehne.com/open-graph-boxed-image-1/o-dpr-2/83499aad4edb930da67c97b39a890b8d44544caa.jpg" },
     // ---- South Indian cinema: bags
     { who: "Samantha Ruth Prabhu", type: "bag", brand: "Hermès", item: "Hermès bag (model not named)", price: "₹28,66,364 (reported)", seen: "Mumbai airport, May 2025", src: S.samHermes },
     { who: "Samantha Ruth Prabhu", type: "bag", brand: "Fendi", item: "White leather tote with tortoiseshell handles", price: "About ₹2.22 lakh (RM 12,500)", seen: "Mumbai airport, September 2023", src: S.samFendi },
@@ -100,12 +100,22 @@
   const products = Object.fromEntries(((window.PRICES || {}).products || []).map((p) => [p.id, p]));
   const fmtDate = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
   const ICON = { watch: "⌚", bag: "👜", shoes: "👟" };
+  // Official product photo: the look's own (from the brand's site), or the photo of the identical
+  // product on the main page. Never a photo of the celebrity.
+  function photoHTML(l, cmp) {
+    const src = l.img || (cmp && cmp.image) || "";
+    return `<div class="media media--look">
+      ${src ? `<img src="${esc(safeUrl(src, ""))}" alt="${esc(`${l.brand} ${l.item}`)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" crossorigin="anonymous" data-hide-broken data-frame>` : ""}
+      <div class="media__fallback"><span class="celeb__icon" aria-hidden="true">${ICON[l.type] || "✨"}</span></div>
+    </div>${src && l.imgNote ? `<div class="celeb__imgnote">${esc(l.imgNote)}</div>` : ""}`;
+  }
   const state = { type: "all", who: "all", scene: "all" };
 
   function cardHTML(l) {
     const cmp = l.compare && products[l.compare];
     const sim = l.similar && products[l.similar];
     return `<article class="card celeb" data-type="${esc(l.type)}">
+      ${photoHTML(l, cmp)}
       <div class="celeb__head"><span class="celeb__icon" aria-hidden="true">${ICON[l.type] || "✨"}</span>
         <div><div class="card__brand">${esc(l.who)}</div><h3 class="card__name">${esc(l.brand)} ${esc(l.item)}</h3></div></div>
       <div class="row"><span>Reported price</span><span><b>${esc(l.price)}</b></span></div>

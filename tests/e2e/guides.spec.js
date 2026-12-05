@@ -1,5 +1,5 @@
 // Forex card guide (forex.html) and celebrity style (celebrities.html).
-const { test, expect, rupees } = require("./helpers");
+const { test, expect, rupees, png } = require("./helpers");
 
 // Serve prices.js with extra products added (the price bot adds them on its next run).
 async function withProducts(page, extra) {
@@ -105,6 +105,50 @@ test.describe("celebrity style", () => {
     await page.goto("/celebrities.html");
     await expect(page.locator("#looks .card").first()).toBeVisible();
     await expect(page.locator("#looks a.btn")).toHaveCount(0);
+  });
+});
+
+test.describe("celebrity look photos", () => {
+  const PNG = png(300, 200, [40, 110, 140, 190]);   // a dark "watch" low and to the left on white
+
+  test("a look with an official photo shows it, centred in its frame", async ({ page }) => {
+    await page.route(/patek-res\.cloudinary\.com/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG, headers: { "Access-Control-Allow-Origin": "*" } }));
+    await page.goto("/celebrities.html");
+    await page.selectOption("#whoSelect", "Mammootty");
+    const card = page.locator("#looks .card", { hasText: "5205R-011" });
+    await card.scrollIntoViewIfNeeded();
+    const img = card.locator(".media img");
+    await expect(img).toHaveAttribute("src", /^https:\/\/patek-res\.cloudinary\.com\//);
+    await expect(img).toHaveClass(/is-framed/);
+    await expect(img).toHaveAttribute("alt", /Patek Philippe/);
+  });
+
+  test("looks without a known model, or whose photo fails, show the type icon @mobile", async ({ page }) => {
+    await page.goto("/celebrities.html");                          // outside requests are blocked in tests
+    const vague = page.locator("#looks .card", { hasText: "Gucci handbag (model not named)" });
+    await expect(vague.locator(".media img")).toHaveCount(0);
+    await expect(vague.locator(".media__fallback")).toContainText("👜");
+    const blocked = page.locator("#looks .card", { hasText: "A700WG-9A" });
+    await blocked.scrollIntoViewIfNeeded();
+    await expect(blocked.locator(".media img")).toHaveCount(0);      // failed to load: removed
+    await expect(blocked.locator(".media__fallback")).toBeVisible();
+  });
+
+  test("a look linked to a main-page product reuses that product's photo", async ({ page }) => {
+    const santos = Object.assign(watch("cartier-santos-large", "Cartier Santos", 955000, 9200), { image: "https://www.cartier.com/test-santos.png" });
+    await withProducts(page, [santos]);
+    await page.route("https://www.cartier.com/test-santos.png", (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG, headers: { "Access-Control-Allow-Origin": "*" } }));
+    await page.goto("/celebrities.html");
+    const card = page.locator("#looks .card", { hasText: "Santos de Cartier (large, steel)" });
+    await expect(card.locator(".media img")).toHaveAttribute("src", "https://www.cartier.com/test-santos.png");
+  });
+
+  test("a note says when the photo shows a close version, not the exact one", async ({ page }) => {
+    await page.goto("/celebrities.html");
+    await page.route(/cartier\.com\/dam/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG }));
+    await page.reload();
+    const card = page.locator("#looks .card", { hasText: "Tank Must de Cartier" });
+    await expect(card.locator(".celeb__imgnote")).toContainText("exact version");
   });
 });
 
