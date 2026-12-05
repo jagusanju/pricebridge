@@ -3854,6 +3854,239 @@
           "text": "Watches count towards your ₹75,000 duty-free allowance — wearing it home doesn't make it duty-free if it's new."
         }
       ]
+    },
+    {
+      "id": "chanel-bleu-edp",
+      "name": "Bleu de Chanel Eau de Parfum",
+      "brand": "Chanel",
+      "category": "perfume",
+      "gst": 18,
+      "basis": "store",
+      "note": "Chanel ref. 107360. Prices are Chanel's own store prices, entered by hand from chanel.com on 5 Dec 2026.",
+      "variants": [
+        {
+          "label": "100 ml",
+          "in": {
+            "manual": 13800,
+            "page": "https://www.chanel.com/in/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "us": {
+            "manual": 173,
+            "page": "https://www.chanel.com/us/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "uk": {
+            "manual": 128,
+            "page": "https://www.chanel.com/gb/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "ae": {
+            "manual": 685,
+            "page": "https://www.chanel.com/ae-en/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "au": {
+            "manual": 236,
+            "page": "https://www.chanel.com/au/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "hk": {
+            "manual": 1225,
+            "page": "https://www.chanel.com/hk-en/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "ca": {
+            "manual": 200,
+            "page": "https://www.chanel.com/ca-en/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "jp": {
+            "manual": 24310,
+            "page": "https://www.chanel.com/jp/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "kr": {
+            "manual": 240000,
+            "page": "https://www.chanel.com/kr/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/"
+          },
+          "fr": {
+            "manual": 148,
+            "page": "https://www.chanel.com/fr/parfums/p/107360/bleu-de-chanel-eau-de-parfum-vaporisateur/"
+          },
+          "de": {
+            "manual": 148,
+            "page": "https://www.chanel.com/de/parfum/p/107360/bleu-de-chanel-eau-de-parfum-zerstaeuber/"
+          },
+          "it": {
+            "manual": 148,
+            "page": "https://www.chanel.com/it/profumi/p/107360/bleu-de-chanel-eau-de-parfum-vaporizzatore/"
+          },
+          "es": {
+            "manual": 148,
+            "page": "https://www.chanel.com/es/perfumes/p/107360/bleu-de-chanel-eau-de-parfum-vaporizador/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Same Chanel fragrance worldwide — the 100 ml bottle is made in France for every market."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "A 100 ml bottle is the most you can carry in cabin baggage (inside your 1-litre liquids bag); anything bigger must go in checked baggage."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Perfume counts towards your ₹75,000 duty-free allowance. Airport duty-free shops can be cheaper than these store prices."
+        }
+      ]
+    },
+    {
+      "id": "chanel-coco-mademoiselle-edp",
+      "name": "Chanel Coco Mademoiselle Eau de Parfum",
+      "brand": "Chanel",
+      "category": "perfume",
+      "gst": 18,
+      "basis": "store",
+      "note": "Chanel ref. 116520. Prices are Chanel's own store prices, entered by hand from chanel.com on 5 Dec 2026.",
+      "variants": [
+        {
+          "label": "100 ml",
+          "in": {
+            "manual": 16750,
+            "page": "https://www.chanel.com/in/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "us": {
+            "manual": 185,
+            "page": "https://www.chanel.com/us/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "uk": {
+            "manual": 152,
+            "page": "https://www.chanel.com/gb/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "ae": {
+            "manual": 795,
+            "page": "https://www.chanel.com/ae-en/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "au": {
+            "manual": 310,
+            "page": "https://www.chanel.com/au/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "hk": {
+            "manual": 1645,
+            "page": "https://www.chanel.com/hk-en/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "ca": {
+            "manual": 234,
+            "page": "https://www.chanel.com/ca-en/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "jp": {
+            "manual": 27610,
+            "page": "https://www.chanel.com/jp/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "kr": {
+            "manual": 286000,
+            "page": "https://www.chanel.com/kr/fragrance/p/116520/coco-mademoiselle-eau-de-parfum-spray/"
+          },
+          "fr": {
+            "manual": 172,
+            "page": "https://www.chanel.com/fr/parfums/p/116520/coco-mademoiselle-eau-de-parfum-vaporisateur/"
+          },
+          "de": {
+            "manual": 172,
+            "page": "https://www.chanel.com/de/parfum/p/116520/coco-mademoiselle-eau-de-parfum-zerstaeuber/"
+          },
+          "it": {
+            "manual": 172,
+            "page": "https://www.chanel.com/it/profumi/p/116520/coco-mademoiselle-eau-de-parfum-vaporizzatore/"
+          },
+          "es": {
+            "manual": 172,
+            "page": "https://www.chanel.com/es/perfumes/p/116520/coco-mademoiselle-eau-de-parfum-vaporizador/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Same Chanel fragrance worldwide — the 100 ml bottle is made in France for every market."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "A 100 ml bottle is the most you can carry in cabin baggage (inside your 1-litre liquids bag); anything bigger must go in checked baggage."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Perfume counts towards your ₹75,000 duty-free allowance. Airport duty-free shops can be cheaper than these store prices."
+        }
+      ]
+    },
+    {
+      "id": "chanel-n5-edp",
+      "name": "Chanel N°5 Eau de Parfum",
+      "brand": "Chanel",
+      "category": "perfume",
+      "gst": 18,
+      "basis": "store",
+      "note": "Chanel ref. 125530. Prices are Chanel's own store prices, entered by hand from chanel.com on 5 Dec 2026.",
+      "variants": [
+        {
+          "label": "100 ml",
+          "in": {
+            "manual": 16750,
+            "page": "https://www.chanel.com/in/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          },
+          "us": {
+            "manual": 190,
+            "page": "https://www.chanel.com/us/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          },
+          "uk": {
+            "manual": 156,
+            "page": "https://www.chanel.com/gb/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          },
+          "ae": {
+            "manual": 815,
+            "page": "https://www.chanel.com/ae-en/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          },
+          "au": {
+            "manual": 317,
+            "page": "https://www.chanel.com/au/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          },
+          "hk": {
+            "manual": 1685,
+            "page": "https://www.chanel.com/hk-en/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          },
+          "ca": {
+            "manual": 240,
+            "page": "https://www.chanel.com/ca-en/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          },
+          "jp": {
+            "manual": 28270,
+            "page": "https://www.chanel.com/jp/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          },
+          "kr": {
+            "manual": 293000,
+            "page": "https://www.chanel.com/kr/fragrance/p/125530/n5-eau-de-parfum-spray/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Same Chanel fragrance worldwide — the 100 ml bottle is made in France for every market."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "A 100 ml bottle is the most you can carry in cabin baggage (inside your 1-litre liquids bag); anything bigger must go in checked baggage."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Perfume counts towards your ₹75,000 duty-free allowance. Airport duty-free shops can be cheaper than these store prices."
+        }
+      ]
     }
   ]
 }
