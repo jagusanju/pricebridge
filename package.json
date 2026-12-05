@@ -1,0 +1,12 @@
+{
+  "name": "pricebridge-tests",
+  "private": true,
+  "description": "Browser tests for pricebridge.co.in (the site itself has no build step or dependencies).",
+  "scripts": {
+    "test": "playwright test",
+    "test:python": "python3 -m unittest discover -s tests -p 'test_*.py'"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

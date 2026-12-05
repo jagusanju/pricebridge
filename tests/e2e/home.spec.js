@@ -1,0 +1,234 @@
+// Main page (index.html): product grid, filters, variant switching, detail view, sharing,
+// compare, watchlist, trip basket and themes.
+const { test, expect, inr, rupees, openHome } = require("./helpers");
+
+const card = (page, id) => page.locator(`#grid .card[data-id="${id}"]`);
+
+test.describe("home page", () => {
+  test("loads the product grid with prices @mobile", async ({ page }) => {
+    await openHome(page);
+    const count = await page.locator("#grid .card").count();
+    expect(count).toBeGreaterThanOrEqual(40);
+    await expect(page.locator("#freshness")).toContainText("Prices checked");
+    await expect(page.locator("#stats")).not.toBeEmpty();
+    await expect(page.locator("#regionTabs .rtab")).toHaveCount(6);
+    await expect(page.locator("#rulesTable tr").first()).toBeVisible();
+  });
+
+  test("every card shows the India price from prices.js", async ({ page }) => {
+    await openHome(page);
+    const expected = await page.evaluate(() =>
+      Object.fromEntries(window.PRICES.products.filter((p) => !p.notInIndia).map((p) => [p.id, p.variants[0].p.in.a])));
+    const shown = await page.locator("#grid .card").evaluateAll((cards) =>
+      cards.map((c) => [c.dataset.id, c.querySelector(".price__val").textContent]));
+    expect(shown.length).toBe(Object.keys(expected).length);
+    for (const [id, text] of shown) expect(text, id).toBe(inr(expected[id]));
+  });
+
+  test("every card compares against a country abroad", async ({ page }) => {
+    await openHome(page);
+    const missing = await page.locator("#grid .card").evaluateAll((cards) =>
+      cards.filter((c) => c.querySelectorAll(".price__val")[1]?.classList.contains("price__val--na")).map((c) => c.dataset.id));
+    expect(missing).toEqual([]);
+  });
+
+  test("switching a variant updates only that card, in place @mobile", async ({ page }) => {
+    await openHome(page);
+    const id = await page.locator("#grid .card").evaluateAll((cards) =>
+      cards.find((c) => c.querySelectorAll('[data-action="variant"]').length > 1).dataset.id);
+    const c = card(page, id);
+    const order = () => page.locator("#grid .card").evaluateAll((cs) => cs.map((x) => x.dataset.id));
+    const before = await order();
+    const priceBefore = await c.locator(".price__val").first().textContent();
+    const neighbour = page.locator("#grid .card").nth(before.indexOf(id) === 0 ? 1 : 0);
+    await neighbour.evaluate((el) => { el.dataset.untouched = "1"; });
+
+    const buttons = c.locator('[data-action="variant"]');
+    await buttons.last().click();
+    await expect(buttons.last()).toHaveAttribute("aria-pressed", "true");
+    await expect(buttons.first()).toHaveAttribute("aria-pressed", "false");
+    expect(await c.locator(".price__val").first().textContent()).not.toBe(priceBefore);
+    expect(await order()).toEqual(before);                                  // nothing moved
+    await expect(page.locator("[data-untouched]")).toHaveCount(1);          // other cards weren't redrawn
+    expect(page.url()).not.toContain("#p=");                                // no navigation
+  });
+
+  test("search filters products and shows an empty state", async ({ page }) => {
+    await openHome(page);
+    await page.fill("#search", "galaxy");
+    await expect.poll(async () => {
+      const names = await page.locator("#grid .card .card__name").allTextContents();
+      return names.length > 0 && names.every((n) => /galaxy/i.test(n));
+    }).toBe(true);
+    await page.fill("#search", "zzzz-no-such-product");
+    await expect(page.locator("#empty")).toBeVisible();
+    await page.fill("#search", "");
+    await expect(page.locator("#empty")).toBeHidden();
+  });
+
+  test("category chips filter the grid", async ({ page }) => {
+    await openHome(page);
+    await page.click('#chips .chip[data-cat="laptop"]');
+    await expect(page.locator('#chips .chip[data-cat="laptop"]')).toHaveAttribute("aria-selected", "true");
+    const cats = await page.evaluate(() => Object.fromEntries(window.PRICES.products.map((p) => [p.id, p.category])));
+    const ids = await page.locator("#grid .card").evaluateAll((cs) => cs.map((c) => c.dataset.id));
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(cats[id], id).toBe("laptop");
+  });
+
+  test("picking a country compares every card with that country @mobile", async ({ page }) => {
+    await openHome(page);
+    await page.click('#regionTabs .rtab[data-region="europe"]');
+    await page.click('#countryChips .cchip[data-cc="de"]');
+    await expect(page.locator('#countryChips .cchip[data-cc="de"]')).toHaveAttribute("aria-selected", "true");
+    const flags = await page.locator("#grid .card").evaluateAll((cs) =>
+      cs.map((c) => c.querySelectorAll(".price__flag")[1]?.textContent || ""));
+    const germany = flags.filter((f) => f.includes("Germany")).length;
+    expect(germany).toBeGreaterThan(flags.length / 2);
+    await page.click('#regionTabs .rtab[data-region="best"]');
+    await expect(page.locator('#regionTabs .rtab[data-region="best"]')).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("sorting by India price orders the cards", async ({ page }) => {
+    await openHome(page);
+    await page.selectOption("#sortSelect", "priceAsc");
+    const prices = (await page.locator("#grid .card .price__val").evaluateAll((els) =>
+      els.filter((_, i) => i % 2 === 0).map((e) => e.textContent))).map(rupees);
+    expect(prices.length).toBeGreaterThan(10);
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
+  });
+
+  test("card fee and customs settings change the abroad cost", async ({ page }) => {
+    await openHome(page);
+    await page.click('#regionTabs .rtab[data-region="americas"]');
+    await page.click('#countryChips .cchip[data-cc="us"]');
+    const abroad = () => card(page, "macbook-air").locator(".price__val").nth(1).textContent().then(rupees);
+    await page.fill("#forexInput", "0");
+    const base = await abroad();
+    await page.fill("#forexInput", "5");
+    await expect.poll(abroad).toBeGreaterThan(base);
+    await page.fill("#forexInput", "0");
+    await expect.poll(abroad).toBe(base);
+    const before = await abroad();
+    const wasOn = await page.locator("#customsToggle").isChecked();
+    await page.locator("label.switch:has(#customsToggle)").click();        // the switch people tap
+    await expect(page.locator("#customsToggle")).toBeChecked({ checked: !wasOn });
+    await expect.poll(abroad).not.toBe(before);
+  });
+
+  test("detail view opens, switches variant and closes @mobile", async ({ page }) => {
+    await openHome(page);
+    await card(page, "iphone-17").locator('[data-action="detail"]').click();
+    const dlg = page.locator("#detailDialog");
+    await expect(dlg).toBeVisible();
+    await expect(page.locator("#detailTitle")).toHaveText("iPhone 17");
+    expect(await page.locator("#detailBody .rank").count()).toBeGreaterThan(5);
+    await expect(page).toHaveURL(/#p=iphone-17&v=/);
+    const v = page.locator('#detailBody [data-act="variant"]');
+    if (await v.count() > 1) {
+      await v.nth(1).click();
+      await expect(page.locator('#detailBody [data-act="variant"]').nth(1)).toHaveAttribute("aria-pressed", "true");
+      await expect(card(page, "iphone-17").locator('[data-action="variant"]').nth(1)).toHaveAttribute("aria-pressed", "true");
+    }
+    await page.locator("#detailBody [data-close]").click();
+    await expect(dlg).toBeHidden();
+    await expect(page).not.toHaveURL(/#p=/);
+  });
+
+  test("a link with #p= opens that product's detail view", async ({ page }) => {
+    await page.goto("/#p=galaxy-s26-ultra&v=512GB&c=ae");
+    await expect(page.locator("#detailDialog")).toBeVisible();
+    await expect(page.locator("#detailTitle")).toHaveText("Galaxy S26 Ultra");
+    await expect(page.locator('#detailBody [data-act="variant"][aria-pressed="true"]')).toHaveText("512GB");
+  });
+
+  test("shared product links forward to the exact view @mobile", async ({ page }) => {
+    await page.goto("/p/galaxy-s26-ultra/#v=512GB&c=ae");
+    await expect(page).toHaveURL(/\/#p=galaxy-s26-ultra&v=512GB&c=ae$/);
+    await expect(page.locator("#detailDialog")).toBeVisible();
+  });
+
+  test("share button offers a link to the product page", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openHome(page);
+    await card(page, "iphone-17").locator('[data-action="detail"]').click();
+    await page.locator('#detailBody [data-act="share"]').click();
+    const bar = page.locator("#shareBar");
+    if (await bar.isVisible()) {
+      await expect(bar.locator('a[href*="wa.me"], a[href*="whatsapp"]').first()).toHaveAttribute("href", /p%2Fiphone-17%2F/);
+    }
+  });
+
+  test("compare tray and compare table", async ({ page }) => {
+    await openHome(page);
+    const ids = await page.locator("#grid .card").evaluateAll((cs) => cs.slice(0, 2).map((c) => c.dataset.id));
+    for (const id of ids) await card(page, id).locator('[data-action="compare"]').click();
+    await expect(page.locator("#tray")).toBeVisible();
+    await expect(page.locator("#trayCount")).toHaveText("(2)");
+    await page.click("#trayCompare");
+    await expect(page.locator("#compareDialog")).toBeVisible();
+    expect(await page.locator("#compareBody tr").count()).toBeGreaterThan(5);
+  });
+
+  test("watchlist keeps watched products after reload", async ({ page }) => {
+    await openHome(page);
+    await card(page, "airtag").locator('[data-action="watch"]').click();
+    await expect(card(page, "airtag").locator('[data-action="watch"]')).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await page.click('#chips .chip[data-cat="watching"]');
+    await expect(page.locator("#grid .card")).toHaveCount(1);
+    await expect(card(page, "airtag")).toBeVisible();
+  });
+
+  test("trip basket adds items and shows a total", async ({ page }) => {
+    await openHome(page);
+    await card(page, "airpods-pro-3").locator('[data-action="basket"]').click();
+    await expect(page.locator("#basketCount")).toHaveText("1");
+    await page.click("#basketBtn");
+    await expect(page.locator("#basketDialog")).toBeVisible();
+    await expect(page.locator("#basketBody")).toContainText("AirPods Pro 3");
+    await expect(page.locator("#basketBody")).toContainText("₹");
+  });
+
+  test("not-sold-in-India products compare countries with each other", async ({ page }) => {
+    await openHome(page);
+    await page.click('#chips .chip[data-cat="notinindia"]');
+    await expect(page.locator(".abroad-intro")).toBeVisible();
+    expect(await page.locator("#grid .card--abroad").count()).toBeGreaterThan(0);
+  });
+
+  test("dark mode and theme picker", async ({ page }) => {
+    await openHome(page);
+    const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+    const before = await theme();
+    await page.click("#themeToggle");
+    expect(await theme()).not.toBe(before);
+    await page.click("#themePickerBtn");
+    await expect(page.locator("#themeMenu")).toBeVisible();
+    await page.click('#themeMenu .theme-menu__opt[data-season="classic"]');
+    expect(await page.evaluate(() => document.documentElement.dataset.season)).toBe("classic");
+    await page.click('#themeMenu .theme-menu__opt[data-season="diwali"]');
+    expect(await page.evaluate(() => document.documentElement.dataset.season)).toBe("diwali");
+  });
+
+  test("page fits a phone screen without sideways scrolling @mobile", async ({ page }) => {
+    await openHome(page);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test("works offline from the built-in exchange rates", async ({ page }) => {
+    await openHome(page);   // outside requests are blocked, so this is the fallback path
+    await expect(page.locator("#rateText")).toContainText("₹");
+  });
+
+  test("malicious links can't run code", async ({ page }) => {
+    let dialog = false;
+    page.on("dialog", (d) => { dialog = true; d.dismiss(); });
+    await page.goto('/#p=iphone-17&v="><img src=x onerror=alert(1)>&c=<script>alert(1)</script>');
+    await expect(page.locator("#grid .card").first()).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(dialog).toBe(false);
+    await expect(page.locator('#detailBody img[src="x"]')).toHaveCount(0);
+  });
+});

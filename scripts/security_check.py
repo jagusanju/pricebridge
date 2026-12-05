@@ -20,6 +20,11 @@ from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+
+def read_text(path):
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        return f.read()
+
 # ---------- catalog data (also used by update_prices.py before it writes anything) ----------
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 URL_KEYS = {"url", "page", "image"}
@@ -119,7 +124,7 @@ def check_csp(csp, where, bad):
 
 
 def check_html(path, bad):
-    s = open(path, encoding="utf-8").read()
+    s = read_text(path)
     where = rel(path)
     if os.path.basename(path).startswith("google") and len(s) < 200:
         return   # Search Console verification file
@@ -157,7 +162,7 @@ def check_html(path, bad):
 
 
 def check_js(path, bad):
-    s = open(path, encoding="utf-8").read()
+    s = read_text(path)
     for i, line in enumerate(s.splitlines(), 1):
         for rx, what in JS_SINKS:
             if rx.search(line):
@@ -168,7 +173,7 @@ def check_js(path, bad):
 
 def check_workflows(bad):
     for path in glob.glob(os.path.join(ROOT, ".github", "workflows", "*.y*ml")):
-        s = open(path, encoding="utf-8").read()
+        s = read_text(path)
         where = rel(path)
         if not re.search(r"^permissions:", s, re.M):
             bad.append(f"{where}: no top-level permissions: block (least privilege)")
@@ -189,7 +194,7 @@ def check_secrets(files, bad):
         if path.endswith((".png", ".jpg", ".jpeg", ".webp", ".ico", ".gif")) or not os.path.isfile(path):
             continue
         try:
-            s = open(path, encoding="utf-8", errors="ignore").read()
+            s = read_text(path)
         except OSError:
             continue
         for rx, what in SECRET_RES:

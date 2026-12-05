@@ -1,0 +1,261 @@
+"""Unit tests for scripts/update_prices.py: price parsing, formatting, store parsers,
+the currency guard, generated pages and catalog validation. No network access.
+
+    python3 -m unittest discover -s tests -p 'test_*.py'
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read_text(path):
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        return f.read()
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import security_check as sec  # noqa: E402
+import update_prices as u  # noqa: E402
+
+
+class PriceParsing(unittest.TestCase):
+    def test_plain_and_grouped_numbers(self):
+        self.assertEqual(u.first_number("$1,099.00"), 1099.0)
+        self.assertEqual(u.first_number("<span>₹1,67,999</span>"), 167999.0)
+        self.assertIsNone(u.first_number("no price here"))
+
+    def test_european_format(self):
+        self.assertEqual(u.price_number("1.399,00 €", "fr"), 1399.0)
+        self.assertEqual(u.price_number("1 299,00 €", "de"), 1299.0)
+        self.assertEqual(u.price_number("999 €", "it"), 999.0)
+        self.assertEqual(u.price_number("41.999.000₫", "vn"), 41999000.0)
+
+    def test_json_numbers_are_never_european(self):
+        # Apple's JSON says "3999.00" even on European stores
+        self.assertEqual(u.price_number("3999.00", "fr"), 3999.0)
+
+    def test_non_european_country(self):
+        self.assertEqual(u.price_number("S$1,849.00", "sg"), 1849.0)
+
+    def test_eu_number(self):
+        self.assertEqual(u.eu_number("1.299,99"), 1299.99)
+        self.assertIsNone(u.eu_number("abc"))
+
+
+class MoneyFormatting(unittest.TestCase):
+    def test_indian_grouping(self):
+        self.assertEqual(u.money("in", 167999), "₹1,67,999")
+        self.assertEqual(u.money("in", 14900), "₹14,900")
+        self.assertEqual(u.money("in", 999), "₹999")
+
+    def test_decimals(self):
+        self.assertEqual(u.money("us", 1299), "$1,299")
+        self.assertEqual(u.money("us", 12.5), "$12.50")
+        self.assertEqual(u.money("uk", 1199), "£1,199")
+
+    def test_no_minor_units(self):
+        self.assertEqual(u.money("jp", 27800), "¥27,800")
+        self.assertEqual(u.money("kr", 199000), "₩199,000")
+        self.assertEqual(u.money("vn", 3799000), "₫3,799,000")
+
+    def test_every_country_has_a_currency_and_symbol(self):
+        for cc in u.COUNTRIES:
+            self.assertIn(cc, u.CURRENCY)
+            self.assertIn(cc, u.COUNTRY_NAME)
+            self.assertTrue(u.money(cc, 100))
+
+
+def fake_fetch(pages):
+    def _fetch(url):
+        if url not in pages:
+            raise RuntimeError(f"unexpected fetch {url}")
+        return pages[url]
+    return _fetch
+
+
+class StoreParsers(unittest.TestCase):
+    def test_jsonld_offer_with_strikethrough_and_sku(self):
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "Product", "sku": "OTHER", "offers": {"price": "1", "priceCurrency": "USD"}},
+            {"@type": "Product", "sku": "CAM-123-BLK", "image": ["//img.example.com/a.jpg"],
+             "offers": {"price": "399.00", "priceCurrency": "usd", "availability": "https://schema.org/InStock",
+                        "priceSpecification": [{"priceType": "https://schema.org/StrikethroughPrice", "price": "449.00"}]}}]}
+        page = f'<html><script type="application/ld+json">{json.dumps(ld)}</script></html>'
+        with mock.patch.object(u, "fetch", fake_fetch({"https://s.example.com/p": page})):
+            r = u.jsonld_offer({"url": "https://s.example.com/p", "sku": "CAM-123"})
+        self.assertEqual(r["price"], 399.0)
+        self.assertEqual(r["list"], 449.0)
+        self.assertEqual(r["cur"], "USD")
+        self.assertEqual(r["image"], "https://img.example.com/a.jpg")
+        self.assertTrue(r["inStock"])
+
+    def test_jsonld_offer_without_match_raises(self):
+        page = '<script type="application/ld+json">{"@type":"WebSite"}</script>'
+        with mock.patch.object(u, "fetch", fake_fetch({"https://s.example.com/p": page})):
+            with self.assertRaises(RuntimeError):
+                u.jsonld_offer({"url": "https://s.example.com/p"})
+
+    def test_shopify_variant(self):
+        data = {"product": {"image": {"src": "https://cdn.example.com/x.jpg"}, "variants": [
+            {"title": "Standard", "price": "299.00", "compare_at_price": None},
+            {"title": "Creator Combo", "price": "399.00", "compare_at_price": "449.00", "available": False}]}}
+        with mock.patch.object(u, "fetch", fake_fetch({"https://shop.example.com/products/cam.json": json.dumps(data)})):
+            r = u.shopify({"url": "https://shop.example.com/products/cam", "variant": "creator"})
+        self.assertEqual((r["price"], r["list"], r["inStock"]), (399.0, 449.0, False))
+
+    def test_google_store_ignores_monthly_and_savings(self):
+        page = ('<meta property="og:image" content="https://img.example.com/pixel.png"><div data-test="price-and-cta">'
+                "From $799 $999 or $33.29/mo Save $200 Buy</div>")
+        with mock.patch.object(u, "fetch", fake_fetch({"https://store.google.com/x": page})):
+            r = u.google_store({"url": "https://store.google.com/x"})
+        self.assertEqual((r["price"], r["list"]), (799.0, 999.0))
+
+    def test_google_store_euro(self):
+        page = '<div data-test="price-and-cta">1.099,00 € 1.299,00 € Kaufen</div>'
+        with mock.patch.object(u, "fetch", fake_fetch({"https://store.google.com/de": page})):
+            r = u.google_store({"url": "https://store.google.com/de"})
+        self.assertEqual((r["price"], r["list"]), (1099.0, 1299.0))
+
+    def test_regex_price(self):
+        page = 'price: 59990 ... mrp: 64990 ... other: 10'
+        with mock.patch.object(u, "fetch", fake_fetch({"https://x.example.com": page})):
+            r = u.regex_price({"url": "https://x.example.com", "pattern": r"(?:price|mrp): (\d+)"})
+        self.assertEqual((r["price"], r["list"]), (59990.0, 64990.0))
+
+    def test_steam_package(self):
+        body = json.dumps({"946113": {"success": True, "data": {"price": {"final": 54900, "initial": 54900, "currency": "USD"}}}})
+        url = "https://store.steampowered.com/api/packagedetails?packageids=946113&cc=us"
+        with mock.patch.object(u, "fetch", fake_fetch({url: body})):
+            r = u.steam_package({"package": 946113, "steamcc": "us"})
+        self.assertEqual((r["price"], r["list"], r["cur"]), (549.0, None, "USD"))
+
+    def test_fetch_refuses_plain_http(self):
+        with self.assertRaises(RuntimeError):
+            u.fetch("http://insecure.example.com/")
+
+
+class BuildStore(unittest.TestCase):
+    STAMP = "2026-12-05T00:00:00+00:00"
+
+    def build(self, product, results, old=None):
+        def parser(spec):
+            r = results[spec["url"]]
+            if isinstance(r, Exception):
+                raise r
+            return r
+        problems = []
+        with mock.patch.dict(u.STORE_PARSERS, {"jsonld": parser}):
+            variants, image = u.build_store(product, old or {}, self.STAMP, problems)
+        return variants, image, problems
+
+    def product(self, **specs):
+        return {"id": "test-cam", "variants": [dict({"label": "Standard"}, **specs)]}
+
+    def test_happy_path_with_gst_and_list_price(self):
+        p = self.product(**{"in": {"url": "https://in.example.com", "addGst": 18}, "us": {"url": "https://us.example.com"}})
+        v, img, problems = self.build(p, {
+            "https://in.example.com": {"price": 1000.0, "list": 1200.0, "image": "https://img/x.jpg", "cur": "INR"},
+            "https://us.example.com": {"price": 99.0, "cur": "USD", "inStock": False}})
+        self.assertEqual(problems, [])
+        prices = v[0]["p"]
+        self.assertEqual(prices["in"]["a"], 1180.0)
+        self.assertEqual(prices["in"]["l"], 1416.0)
+        self.assertTrue(prices["us"]["oos"])
+        self.assertEqual(img, "https://img/x.jpg")
+
+    def test_currency_guard_rejects_wrong_currency(self):
+        p = self.product(**{"in": {"url": "https://in.example.com"}, "us": {"url": "https://us.example.com"},
+                            "sa": {"url": "https://sa.example.com"}})
+        v, _, problems = self.build(p, {"https://in.example.com": {"price": 1000.0, "cur": "INR"},
+                                         "https://us.example.com": {"price": 99.0},
+                                         "https://sa.example.com": {"price": 99.0, "cur": "USD"}})
+        self.assertNotIn("sa", v[0]["p"])
+        self.assertTrue(any("[sa]" in x and "USD" in x for x in problems))
+
+    def test_failed_fetch_keeps_last_known_price_as_stale(self):
+        p = self.product(**{"in": {"url": "https://in.example.com"}, "us": {"url": "https://us.example.com"}})
+        old = {"Standard": {"p": {"us": {"a": 89.0, "c": "2026-12-01T00:00:00+00:00", "s": "https://us.example.com"}}}}
+        v, _, problems = self.build(p, {"https://in.example.com": {"price": 1000.0},
+                                         "https://us.example.com": RuntimeError("blocked")}, old)
+        self.assertEqual(v[0]["p"]["us"]["a"], 89.0)
+        self.assertTrue(v[0]["p"]["us"]["stale"])
+        self.assertEqual(len(problems), 1)
+
+    def test_manual_price(self):
+        p = self.product(**{"in": {"manual": 57900, "page": "https://in.example.com"}, "us": {"url": "https://us.example.com"}})
+        v, _, _ = self.build(p, {"https://us.example.com": {"price": 749.99}})
+        self.assertEqual(v[0]["p"]["in"], {"a": 57900, "m": True, "s": "https://in.example.com"})
+
+    def test_variant_without_india_price_is_skipped(self):
+        p = self.product(**{"us": {"url": "https://us.example.com"}})
+        v, _, problems = self.build(p, {"https://us.example.com": {"price": 99.0}})
+        self.assertEqual(v, [])
+        self.assertTrue(any("variant skipped" in x for x in problems))
+
+    def test_not_in_india_product_needs_no_india_price(self):
+        p = dict(self.product(**{"us": {"url": "https://us.example.com"}}), notInIndia=True)
+        v, _, _ = self.build(p, {"https://us.example.com": {"price": 549.0}})
+        self.assertEqual(v[0]["p"]["us"]["a"], 549.0)
+
+
+class GeneratedPages(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def test_product_page_is_safe_and_valid(self):
+        nasty = 'Evil </script><script>alert(1)</script> "Cam" & Co'
+        products = [{"id": "evil-cam", "name": nasty, "brand": "Brand<b>", "image": "https://img.example.com/a.jpg",
+                     "variants": [{"label": "Standard", "p": {"in": {"a": 10000}, "us": {"a": 99}}}]}]
+        fx = {"INR": 90.0, "USD": 1.0, **{c: 1.0 for c in set(u.CURRENCY.values()) - {"INR", "USD"}}}
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_pages(products, fx, "2026-12-05T00:00:00+00:00")
+        path = os.path.join(self.tmp, "p", "evil-cam", "index.html")
+        html = read_text(path)
+        self.assertNotIn("<script>alert", html)
+        self.assertIn('<script src="/p/go.js"></script>', html)
+        self.assertIn("Content-Security-Policy", html)
+        self.assertIn("₹10,000", html)
+        bad = []
+        sec.check_html(path, bad)
+        self.assertEqual(bad, [], bad)
+
+    def test_ld_json_cannot_close_its_script_tag(self):
+        out = u.ld_json({"name": "</script><b>&"})
+        self.assertNotIn("<", out)
+        self.assertNotIn(">", out)
+        self.assertEqual(json.loads(out)["name"], "</script><b>&")
+
+
+class CatalogValidation(unittest.TestCase):
+    def good(self):
+        return {"products": [{"id": "good-1", "name": "Good", "brand": "B", "image": "https://img.example.com/a.png",
+                              "variants": [{"label": "256GB", "in": {"url": "https://example.com/p"}}]}]}
+
+    def test_good_catalog_passes(self):
+        self.assertEqual(sec.validate_catalog(self.good()), [])
+
+    def test_real_catalog_passes(self):
+        with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
+            self.assertEqual(sec.validate_catalog(json.load(f)), [])
+
+    def test_bad_values_fail(self):
+        for path, value in [(("id",), "../etc"), (("id",), "Has Caps"), (("image",), "javascript:alert(1)"),
+                            (("image",), "http://insecure.example.com/a.png"), (("name",), "<img src=x onerror=alert(1)>")]:
+            c = self.good()
+            c["products"][0][path[0]] = value
+            self.assertTrue(sec.validate_catalog(c), f"{path}={value!r} should fail")
+
+    def test_duplicate_ids_fail(self):
+        c = self.good()
+        c["products"].append(dict(c["products"][0]))
+        self.assertTrue(any("duplicated" in x for x in sec.validate_catalog(c)))
+
+
+if __name__ == "__main__":
+    unittest.main()

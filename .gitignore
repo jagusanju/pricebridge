@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 .claude/
+node_modules/
+test-results/
+playwright-report/
+_site/

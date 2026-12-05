@@ -1,0 +1,186 @@
+"""Integrity tests for the data the live site loads: prices.js, history.json, catalog.json,
+data.js, the product pages and the sitemap. These run before every deploy, including each
+automatic price update, so a bad scrape or a broken edit can't take the site down.
+
+    python3 -m unittest discover -s tests -p 'test_*.py'
+"""
+import json
+import math
+import os
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read_text(path):
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        return f.read()
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import update_prices as u  # noqa: E402
+
+MIN_PRODUCTS = 50
+
+
+def load_js_global(filename, name):
+    """Read `window.NAME = {...}` from a site script with Node (exactly how a browser would)."""
+    node = shutil.which("node")
+    if not node:
+        raise unittest.SkipTest("node is not installed")
+    code = f"global.window={{}};require({json.dumps(os.path.join(ROOT, filename))});process.stdout.write(JSON.stringify(window.{name}))"
+    return json.loads(subprocess.run([node, "-e", code], capture_output=True, text=True, check=True).stdout)
+
+
+class PricesData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.P = load_js_global("prices.js", "PRICES")
+        cls.D = load_js_global("data.js", "PRICE_DATA")
+        with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
+            cls.catalog = json.load(f)
+
+    def test_has_products(self):
+        self.assertGreaterEqual(len(self.P["products"]), MIN_PRODUCTS)
+
+    def test_generated_at_is_a_real_time(self):
+        # Freshness itself is watched by the daily health check; it must not block deploying a fix.
+        t = datetime.fromisoformat(self.P["generatedAt"])
+        self.assertLess(t, datetime.now(timezone.utc) + timedelta(hours=1))
+        self.assertGreater(t, datetime(2025, 1, 1, tzinfo=timezone.utc))
+
+    def test_exchange_rates_cover_every_currency(self):
+        fx = self.P["fx"]
+        for c in self.D["countries"]:
+            self.assertIn(c["cur"], fx, f"no exchange rate for {c['cur']}")
+            self.assertTrue(math.isfinite(fx[c["cur"]]) and fx[c["cur"]] > 0)
+        self.assertGreater(fx["INR"], 40)
+        self.assertLess(fx["INR"], 200)
+
+    def test_every_price_is_a_positive_number_with_a_https_source(self):
+        for p in self.P["products"]:
+            self.assertTrue(p["variants"], f"{p['id']} has no variants")
+            for v in p["variants"]:
+                for cc, e in v["p"].items():
+                    self.assertIn(cc, u.COUNTRIES, f"{p['id']}: unknown country {cc}")
+                    self.assertTrue(isinstance(e["a"], (int, float)) and math.isfinite(e["a"]) and e["a"] > 0,
+                                    f"{p['id']} {v['label']} [{cc}] bad price {e.get('a')!r}")
+                    if e.get("s"):
+                        self.assertTrue(e["s"].startswith("https://"), f"{p['id']} [{cc}] source not https")
+
+    def test_india_price_present_unless_not_sold_in_india(self):
+        for p in self.P["products"]:
+            if p.get("notInIndia"):
+                continue
+            for v in p["variants"]:
+                self.assertIn("in", v["p"], f"{p['id']} {v['label']} has no India price")
+                self.assertGreaterEqual(len(v["p"]), 2, f"{p['id']} {v['label']} has nothing to compare with")
+
+    def test_prices_are_plausible_across_countries(self):
+        """Catches parsing slips like a price 100x off (wrong decimal or thousands separator)."""
+        fx = self.P["fx"]
+        bad = []
+        for p in self.P["products"]:
+            for v in p["variants"]:
+                usd = {cc: e["a"] / fx[u.CURRENCY[cc]] for cc, e in v["p"].items()}
+                if len(usd) < 3:
+                    continue
+                mid = statistics.median(usd.values())
+                for cc, x in usd.items():
+                    if not mid / 4 <= x <= mid * 4:
+                        bad.append(f"{p['id']} {v['label']} [{cc}] ≈ ${x:,.0f} vs typical ${mid:,.0f}")
+        self.assertEqual(bad, [], "implausible prices:\n" + "\n".join(bad))
+
+    def test_products_match_catalog(self):
+        cat_ids = {p["id"] for p in self.catalog["products"]}
+        ids = [p["id"] for p in self.P["products"]]
+        self.assertEqual(len(ids), len(set(ids)), "duplicate product ids in prices.js")
+        self.assertTrue(set(ids) <= cat_ids, f"in prices.js but not catalog.json: {set(ids) - cat_ids}")
+
+    def test_categories_exist(self):
+        cats = {c["id"] for c in self.D["categories"]}
+        for p in self.P["products"]:
+            self.assertIn(p["category"], cats, f"{p['id']} has unknown category {p['category']}")
+
+    def test_gold_and_silver(self):
+        g, s = self.P["gold"]["local"], self.P["silver"]["local"]
+        self.assertGreater(g["in"]["k24"], g["in"]["k22"] > 0)
+        self.assertGreater(s["in"]["g999"], 0)
+        for c in self.D["countries"]:
+            self.assertIn(c["code"], g, f"no gold rate for {c['code']}")
+            self.assertIn(c["code"], s, f"no silver rate for {c['code']}")
+        # 24K gold per gram in India, in dollars, should be near the world price
+        usd_g = g["in"]["k24"] / self.P["fx"]["INR"]
+        self.assertTrue(50 < usd_g < 1000, f"India gold rate looks wrong: ${usd_g:.0f}/g")
+
+
+class SiteConfig(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.D = load_js_global("data.js", "PRICE_DATA")
+
+    def test_updater_and_site_agree_on_countries(self):
+        site = {c["code"] for c in self.D["countries"] if not c.get("goldOnly")}
+        self.assertEqual(site, set(u.COUNTRIES) - {"in"})
+        for c in self.D["countries"]:
+            if c["code"] in u.CURRENCY:
+                self.assertEqual(c["cur"], u.CURRENCY[c["code"]], c["code"])
+
+    def test_country_fields(self):
+        regions = {"me", "asia", "europe", "americas", "oceania"}
+        for c in self.D["countries"]:
+            for k in ("code", "name", "short", "flag", "cur", "sym", "region"):
+                self.assertTrue(c.get(k), f"{c.get('code')} is missing {k}")
+            self.assertIn(c["region"], regions)
+            self.assertIn(c["cur"], self.D["fallbackFx"], f"no fallback rate for {c['cur']}")
+            r = c.get("refund")
+            if r:
+                self.assertTrue(0 < r["share"] <= 1, f"{c['code']} refund share")
+
+
+class JsonFiles(unittest.TestCase):
+    def test_history_is_valid(self):
+        with open(os.path.join(ROOT, "history.json"), encoding="utf-8") as f:
+            h = json.load(f)
+        self.assertTrue(h)
+        for key, rows in list(h.items())[:200]:
+            self.assertEqual(len(key.split("|")), 3, key)
+            for d, val in rows:
+                datetime.strptime(d, "%Y-%m-%d")
+                self.assertTrue(val > 0)
+
+    def test_catalog_is_valid(self):
+        with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
+            c = json.load(f)
+        for p in c["products"]:
+            for k in ("id", "name", "brand", "category", "variants"):
+                self.assertIn(k, p, f"{p.get('id')} missing {k}")
+
+
+class ProductPagesAndSitemap(unittest.TestCase):
+    def test_every_product_has_a_page_in_the_sitemap(self):
+        P = load_js_global("prices.js", "PRICES")
+        sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
+        for p in P["products"]:
+            page = os.path.join(ROOT, "p", p["id"], "index.html")
+            self.assertTrue(os.path.isfile(page), f"missing {page}")
+            self.assertIn(f"{u.SITE}/p/{p['id']}/", sitemap)
+        for extra in ("gold", "silver"):
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "p", extra, "index.html")))
+
+    def test_html_pages_load_their_scripts(self):
+        for page, script in (("index.html", "app.js"), ("gold.html", "gold.js"), ("silver.html", "silver.js")):
+            html = read_text(os.path.join(ROOT, page))
+            for src in ("data.js", "prices.js", script, "theme.js"):
+                self.assertRegex(html, rf'<script src="{re.escape(src)}(\?v=\d+)?"></script>', f"{page} doesn't load {src}")
+            for m in re.findall(r'(?:src|href)="([a-z]+\.(?:js|css))(?:\?v=\d+)?"', html):
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, m)), f"{page} references missing {m}")
+
+
+if __name__ == "__main__":
+    unittest.main()

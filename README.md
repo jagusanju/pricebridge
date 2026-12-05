@@ -108,8 +108,19 @@ python3 -m http.server 5173
 ```
 Then open http://localhost:5173.
 
+## Tests
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py'      # updater + data integrity
+python3 scripts/security_check.py                         # OWASP security checks
+npm ci && npx playwright install chromium                 # once
+python3 scripts/build_site.py && SITE_DIR=_site npx playwright test   # browser tests
+```
+- `tests/test_updater.py`: price parsing (incl. European formats), rupee formatting, every store parser, the currency guard, stale/manual prices, safe page generation, catalog validation.
+- `tests/test_data.py`: prices.js/history.json/catalog.json/data.js are valid and consistent, every price is positive with an https source, prices are plausible across countries (catches a 100× slip), gold/silver rates, product pages and sitemap.
+- `tests/e2e/`: the real site in Chrome (desktop + phone): grid, India prices, variant switching in place, search, categories, country/region picker, sorting, card fee and customs, detail view, share links, compare, watchlist, trip basket, not-sold-in-India, themes, phone layout, gold and silver calculators, product pages, and malicious links. Any JS error or CSP violation fails a test.
+
 ## Deploying
-GitHub Pages serves the `main` branch with the custom domain in `CNAME` (DNS at Hostinger: four A records to GitHub Pages + `www` CNAME to jagusanju.github.io). When you change `styles.css`, `app.js` or `data.js`, bump the `?v=` number on its link in `index.html` so browsers fetch the new file.
+Pushing to `main` runs **Test and deploy** (`.github/workflows/deploy.yml`): unit, data, security and browser tests, then `scripts/build_site.py` publishes only the public files to GitHub Pages. **If any test fails, nothing is published and the last good version stays live.** Each automatic price update also runs the tests before committing and then deploys the same way. Custom domain in `CNAME` (DNS at Hostinger: four A records to GitHub Pages + `www` CNAME to jagusanju.github.io). When you change `styles.css`, `app.js` or `data.js`, bump the `?v=` number on its link in `index.html` so browsers fetch the new file.
 
 ## Not included (need an account in your name)
 - **Email price alerts** — needs an email service (e.g. Buttondown, Resend) and a small backend; the on-site watchlist works without one

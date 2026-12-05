@@ -3,9 +3,27 @@
 Static site on GitHub Pages (https://pricebridge.co.in). Prices are refreshed by
 `scripts/update_prices.py` (GitHub Actions, every 6 hours). See README.md for how it works.
 
+## Tests: run before every commit, and add tests for every new feature
+
+Deploys go through `.github/workflows/deploy.yml`. The site is published **only if every test passes**;
+otherwise the last good version stays live. Run the same checks locally first:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py'   # updater + data integrity (fast, no network)
+python3 scripts/security_check.py                      # OWASP checks
+python3 scripts/build_site.py && SITE_DIR=_site npx playwright test   # browser tests (npm ci once)
+```
+
+- **New feature or bug fix:** add or extend a test in `tests/e2e/*.spec.js` (UI) or `tests/test_*.py`
+  (updater/data) that would have failed without the change. Keep the existing tests passing. Never
+  delete, skip or weaken a test to get a deploy through; fix the code or the data instead.
+- **New store parser:** add a unit test with a small fake page in `tests/test_updater.py`.
+- **New public file:** add it to `PUBLIC_FILES` in `scripts/build_site.py` (only listed files are published).
+- Browser tests block all outside requests and fail on any JS error, console error or CSP violation.
+
 ## Security rules: apply to every change and every new feature (OWASP)
 
-Before committing **anything**, run `python3 scripts/security_check.py` and fix every failure.
+Before committing **anything**, run the tests above and `python3 scripts/security_check.py`, and fix every failure.
 It also runs in CI on every push, and the price bot won't publish if it fails. Details are in SECURITY.md.
 
 When writing code:

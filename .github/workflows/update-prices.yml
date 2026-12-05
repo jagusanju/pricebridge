@@ -31,6 +31,7 @@ jobs:
           for attempt in 1 2 3; do
             python3 scripts/update_prices.py
             python3 scripts/security_check.py   # never publish pages that fail the security check
+            python3 -m unittest discover -s tests -p 'test_*.py'   # never commit broken or implausible data
             git add prices.js history.json sitemap.xml p/
             git commit -m "Update prices $(date -u +'%Y-%m-%d %H:%M UTC')" || { echo "Nothing to commit"; exit 0; }
             git push && exit 0

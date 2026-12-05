@@ -1,0 +1,89 @@
+name: Test and deploy
+
+# The live site is published ONLY from here, and only after every test passes:
+#   unit tests (price parsing, formatting, page generation), data-integrity tests,
+#   the security check, and browser tests of the main features against the exact files
+#   being published. If anything fails, the site keeps serving the last good version.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_run:                 # after each automatic price update
+    workflows: ["Update prices"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Unit and data tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Security check
+        run: python3 scripts/security_check.py
+
+      - name: JavaScript syntax
+        run: for f in app.js data.js prices.js gold.js silver.js theme.js p/go.js; do node --check "$f"; done
+
+      - name: Build the public site
+        run: python3 scripts/build_site.py _site
+
+      - name: Browser tests (against the files being published)
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          SITE_DIR=_site npx playwright test
+
+      - name: Keep test traces on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+
+      - name: Package the site for GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
