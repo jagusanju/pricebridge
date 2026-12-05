@@ -113,7 +113,9 @@
   function renderRates() {
     const ind = S.local.in;
     const inKg = ind ? ind.g999 * 1000 * (1 + R.gst / 100) : null;
-    const rows = ["in", ...ORDER].filter((cc) => S.local[cc]).map((cc) => {
+    // Countries with their own local market price get a row each; the rest share one "Rest of world" row.
+    const spot = ORDER.filter((cc) => S.local[cc] && S.local[cc].spot);
+    const rows = ["in", ...ORDER].filter((cc) => S.local[cc] && !S.local[cc].spot).map((cc) => {
       const g = S.local[cc];
       const kg = g.g999 * 1000;
       const kgInr = kg * rawRate(g.cur);
@@ -123,7 +125,12 @@
         <td>${money(g.cur, kg)}${cc === "in" ? "" : `<br><small class="muted">${inr(kgInr)}</small>`}</td>
         <td>${money(g.cur, g.g999 * 10)}${cc === "in" ? "" : `<br><small class="muted">${inr(g.g999 * 10 * rawRate(g.cur))}</small>`}</td>
         <td>${cc === "in" ? "Base (+3% GST = " + inr(inKg) + "/kg)" : vs}</td></tr>`;
-    }).join("");
+    }).join("") + (spot.length ? (() => {
+      const g = S.local[spot[0]], kgInr = g.g999 * 1000 * rawRate(g.cur);
+      const vs = !inKg ? "" : kgInr < inKg ? `<span class="is-good">${((inKg - kgInr) / inKg * 100).toFixed(1)}% cheaper</span>` : `<span class="is-bad">${((kgInr - inKg) / inKg * 100).toFixed(1)}% dearer</span>`;
+      return `<tr class="row-world"><td>🌍 Rest of world <small class="muted">(international price)</small><div class="world-flags">${spot.map((cc) => `<span title="${NAME[cc]}">${FLAG[cc]}</span>`).join(" ")}</div></td>
+        <td>${inr(kgInr)}</td><td>${inr(g.g999 * 10 * rawRate(g.cur))}</td><td>${vs}</td></tr>`;
+    })() : "");
     $("#ratesTable").innerHTML = `<thead><tr><th>Country</th><th>Per kg</th><th>Per 10 g</th><th>vs India</th></tr></thead><tbody>${rows}</tbody>`;
     $("#ratesNote").innerHTML = `Rupee amounts at today's mid-market exchange rate, before local VAT, dealer premium and making charges. ${S.spotUsdOz ? `International silver price: $${S.spotUsdOz.toFixed(2)}/oz.` : ""} Sources: ${S.local.in ? `<a href="${esc(safeUrl(S.local.in.src))}" target="_blank" rel="noopener">IBJA (India)</a>, ` : ""}<a href="https://gold-api.com/" target="_blank" rel="noopener">international price</a>.`;
   }
@@ -180,7 +187,8 @@
         <div class="row"><span>GST (3% on silver${ind.making ? ", 5% on making" : ""})</span><span>+ ${inr(ind.gst)}</span></div>
       </div>
       <div class="gres__label">Buy abroad &amp; bring it home <small>tap a country for details</small></div>
-      ${rows.map(item).join("")}
+      ${rows.slice(0, 5).map(item).join("")}
+      ${rows.length > 5 ? `<details class="gres-more"><summary>Show all ${rows.length} countries</summary>${rows.slice(5).map(item).join("")}</details>` : ""}
       ${ind.total - best.landed <= 0 ? `<div class="note"><span>💡</span><span>With VAT and customs duty, buying in India works out cheaper for this amount.${best.cu.eligible ? "" : " Short trips pay the high baggage rate on silver."}</span></div>` : ""}`;
   }
 

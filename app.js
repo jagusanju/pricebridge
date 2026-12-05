@@ -10,6 +10,7 @@
   const CMAP = Object.fromEntries(COUNTRIES.map((c) => [c.code, c]));
   const INDIA = { code: "in", name: "India", short: "India", flag: "🇮🇳", cur: "INR", sym: "₹" };
   const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   // Translation (i18n.js): the English phrase is the key (with {name} placeholders) and the fallback.
   // Values passed in must already be escaped; the Hindi phrases are fixed text from i18n.js.
   const L = window.PB_I18N || { tr: (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)), lang: () => "en", set() {}, apply() {} };
@@ -48,6 +49,7 @@
     customs: store.get("customs", false),
     refund: store.get("refund", true),
     category: "all",
+    shown: 15,                              // cards drawn; "Show more" adds PAGE more
     query: "",
     sort: store.get("sort", "savings"),
     variant: {},
@@ -67,6 +69,9 @@
     const fee = state.pay === "custom" ? Number(savedFee) : payInfo(state.pay).fee;
     state.forexFee = isFinite(fee) && fee >= 0 && fee <= 20 ? fee : 0;
   }
+
+  const PAGE = 15;
+  const catInfo = (id) => D.categories.find((c) => c.id === id) || D.categories[0];
 
   // ---------- Formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -251,7 +256,7 @@
     const list = PRODUCTS.filter((p) => {
       if (state.category === "watching") { if (!p.variants.some((v) => state.watch[wkey(p, v)])) return false; }
       else if (state.category === "drops") { if (!hasDrop(p)) return false; }
-      else if (state.category !== "all" && p.category !== state.category) return false;
+      else if (state.category !== "all" && !(catInfo(state.category).cats || []).includes(p.category)) return false;
       return !q || `${p.brand} ${p.name} ${p.category} ${p.variants.map((v) => v.label).join(" ")}`.toLowerCase().includes(q);
     }).map((p) => calc(p));
     const sav = (r) => (r.t && !r.p.importBan ? r.diff : -Infinity);
@@ -265,15 +270,14 @@
     return list.sort(sorters[state.sort] || sorters.savings);
   }
 
+  // Product card: photo, name, sizes, India price, the best landed price abroad, the saving and one
+  // button. Watch, compare, trip basket, warnings and sources live in the full breakdown.
   function cardHTML(r, i) {
     const { p, v, t } = r;
     const vi = r.vi;
-    const inCompare = state.compare.includes(p.id);
-    const watched = !!state.watch[wkey(p, v)];
     const drop = watchDrop(r);
     const abroadWins = t && !p.importBan && r.diff > 0 && Math.abs(r.diffPct) >= 1;
     const indiaWins = t && r.diff < 0 && Math.abs(r.diffPct) >= 1;
-    const warns = t ? compatFor(p, t.cc).filter((x) => x.level !== "ok").length : 0;
     return `
     <article class="card${drop ? " card--drop" : ""}" style="animation-delay:${Math.min(i, 12) * 30}ms" data-id="${esc(p.id)}">
       ${mediaHTML(p)}
@@ -282,41 +286,27 @@
         <div class="card__title">
           <div class="card__brand">${esc(p.brand)}</div>
           <h3 class="card__name">${esc(p.name)}</h3>
-          ${badgeHTML([v.p.in, t && t.e])}
-        </div>
-        <div class="card__tools">
-          <button class="mini-btn${watched ? " is-on" : ""}" data-action="watch" aria-pressed="${watched}" aria-label="${watched ? tr("Stop watching") : tr("Watch price")}" title="${tr("Watch price")}">${I.heart}</button>
-          <button class="mini-btn${inCompare ? " is-on" : ""}" data-action="compare" aria-pressed="${inCompare}" aria-label="${inCompare ? tr("Remove from comparison") : tr("Add to comparison")}" title="${tr("Compare")}">${inCompare ? I.check : I.plus}</button>
         </div>
       </div>
       ${p.variants.length > 1 ? `<div class="variants" role="group" aria-label="${tr("Variant")}">
         ${p.variants.map((x, j) => `<button class="variant" data-action="variant" data-v="${j}" aria-pressed="${j === vi}">${esc(x.label)}</button>`).join("")}
-      </div>` : `<div class="variants"><span class="variant" aria-pressed="true">${esc(v.label)}</span></div>`}
+      </div>` : ""}
       <div class="prices">
         <div class="price ${indiaWins ? "is-winner" : ""}">
-          ${indiaWins ? `<span class="crown">${tr("Best")}</span>` : ""}
           <div class="price__flag">🇮🇳 ${tr("India")}</div>
           <div class="price__val">${inr(r.inr)}</div>
-          <div class="price__sub">${r.cb ? tr("after {amt} bank cashback", { amt: inr(r.cb) }) : tr("incl. {n}% GST", { n: p.gst })}</div>
-          ${dropHTML(v.p.in, "INR")}${offerHintHTML(r)}
+          ${r.cb ? `<div class="price__sub">${tr("after {amt} bank cashback", { amt: inr(r.cb) })}</div>` : ""}
+          ${dropHTML(v.p.in, "INR")}
         </div>
         <div class="price ${abroadWins ? "is-winner" : ""}">
-          ${abroadWins ? `<span class="crown">${tr("Best")}</span>` : ""}
           ${t ? `<div class="price__flag">${t.c.flag} ${esc(t.c.short)}</div>
           <div class="price__val">${inr(t.landed)}</div>
-          <div class="price__sub">${esc(money(t.c.cur, t.netLocal))}${suffix(t)}${t.duty ? ` ${tr("+ duty")}` : ""}</div>
           ${dropHTML(t.e, t.c.cur)}`
           : `<div class="price__flag">${state.country === "best" ? `🌍 ${tr("Abroad")}` : `${CMAP[state.country].flag} ${esc(CMAP[state.country].short)}`}</div><div class="price__val price__val--na">—</div><div class="price__sub">${tr("Not compared here")}</div>`}
         </div>
       </div>
       ${verdictHTML(r)}
-      ${state.country !== "best" && r.best && t && r.best.cc !== t.cc && r.best.landed < t.landed - 500
-        ? `<div class="hint">🌍 ${tr("Even cheaper in {where}: {amt}", { where: `${r.best.c.flag} ${esc(r.best.c.short)}`, amt: inr(r.best.landed) })}</div>` : ""}
-      ${warns ? `<div class="hint hint--warn">⚠️ ${tr(warns > 1 ? "{n} things to know before buying in {where}" : "{n} thing to know before buying in {where}", { n: warns, where: esc(t.c.short) })}</div>` : ""}
-      <div class="card__foot">
-        <button class="btn btn--block" data-action="detail">${I.chart} ${tr("Full breakdown")}</button>
-        <button class="btn btn--icon" data-action="basket" title="${tr("Add to trip basket")}" aria-label="${tr("Add to trip basket")}" ${t && !p.importBan ? "" : "disabled"}>${I.bag}</button>
-      </div>
+      <button class="btn btn--block card__more" data-action="detail">${I.chart} ${tr("Full breakdown")}</button>
     </article>`;
   }
 
@@ -368,10 +358,14 @@
       $("#grid").innerHTML = `<div class="abroad-intro"><b>🌐 ${tr("Not sold officially in India.")}</b> ${state.customs ? tr("These are compared country against country — ranked by total cost in rupees, with local tax, tourist VAT refunds, your forex fee and Indian customs duty. Tap a country to open its store.") : tr("These are compared country against country — ranked by total cost in rupees, with local tax, tourist VAT refunds and your forex fee. Tap a country to open its store.")}</div>`
         + list.map(abroadCardHTML).join("");
       $("#empty").hidden = !!list.length;
+      $("#moreBtn").hidden = true;
       return;
     }
     const items = visibleProducts();
-    $("#grid").innerHTML = items.map(cardHTML).join("");
+    $("#grid").innerHTML = items.slice(0, state.shown).map(cardHTML).join("");
+    const left = items.length - state.shown;
+    $("#moreBtn").hidden = left <= 0;
+    $("#moreBtn").textContent = left > 0 ? tr("Show more ({n} left)", { n: left }) : "";
     const empty = !items.length;
     $("#empty").hidden = !empty;
     if (empty && state.category === "watching") {
@@ -406,10 +400,7 @@
     const cheaper = rs.filter((r) => r.diff > 0).length;
     const avg = rs.length ? rs.reduce((s, r) => s + r.diffPct, 0) / rs.length : 0;
     const where = state.country === "best" ? tr("abroad") : tr("in {where}", { where: esc(CMAP[state.country].short) });
-    $("#stats").innerHTML = `
-      <div class="stat">${tr("{n} products", { n: `<b>${PRODUCTS.length}</b>` })}</div>
-      <div class="stat">${tr("{n} cheaper {where}", { n: `<b>${cheaper}/${rs.length}</b>`, where })}</div>
-      <div class="stat">${tr("Avg. saving {where}", { where })} <b>${avg.toFixed(1)}%</b></div>`;
+    $("#stats").innerHTML = `· ${tr("{n} cheaper {where}", { n: `<b>${cheaper}/${rs.length}</b>`, where })} · ${tr("Avg. saving {where}", { where })} <b>${avg.toFixed(1)}%</b>`;
   }
 
   function renderChips() {
@@ -417,10 +408,17 @@
     counts.notinindia = ABROAD.length;
     counts.watching = PRODUCTS.filter((p) => p.variants.some((v) => state.watch[wkey(p, v)])).length;
     counts.drops = PRODUCTS.filter(hasDrop).length;
-    $("#chips").innerHTML = D.categories.map((c) => `
+    const n = (c) => (c.id === "all" ? PRODUCTS.length : c.cats ? c.cats.reduce((t, k) => t + (counts[k] || 0), 0) : counts[c.id] || 0);
+    $("#chips").innerHTML = D.categories.filter((c) => !c.more).map((c) => `
       <button class="chip" role="tab" data-cat="${c.id}" aria-selected="${state.category === c.id}">
-        ${esc(c.label)}<span>${c.id === "all" ? PRODUCTS.length : counts[c.id] || 0}</span>
+        ${esc(c.label)}<span>${n(c)}</span>
       </button>`).join("");
+    const more = D.categories.filter((c) => c.more);
+    const inMore = more.some((c) => c.id === state.category);
+    $("#moreSelect").innerHTML = `<option value="">${tr("More…")}</option>` +
+      more.map((c) => `<option value="${esc(c.id)}">${esc(c.label)} (${n(c)})</option>`).join("");
+    $("#moreSelect").value = inMore ? state.category : "";
+    $("#moreSelect").classList.toggle("is-on", inMore);
   }
 
   // Countries are grouped by region: region tabs on top, that region's countries below (they wrap — no sideways scroll)
@@ -469,7 +467,21 @@
       </tbody>`;
   }
 
+  // One line under the filter bar that says what the prices assume (the full settings are folded away)
+  function renderSettingsSummary() {
+    const where = state.country === "best" ? `🌍 ${tr("cheapest country")}` : `${CMAP[state.country].flag} ${esc(CMAP[state.country].short)}`;
+    const bits = [
+      tr("Comparing with {where}", { where }),
+      `${esc(payInfo(state.pay).label)} ${state.forexFee}%`,
+      state.refund ? tr("tourist refunds on") : tr("tourist refunds off"),
+      state.customs ? tr("customs duty on") : tr("customs duty off"),
+    ];
+    if (state.bank) bits.push(tr("bank offers on"));
+    $("#settingsSum").innerHTML = `${bits.join(" · ")} <span class="settings-sum__edit">${tr("Change")}</span>`;
+  }
+
   function renderAll() {
+    renderSettingsSummary();
     renderRate();
     renderCountryChips();
     renderStats();
@@ -533,6 +545,7 @@
         <div class="sheet__actions">
           <button class="icon-btn" data-act="share" aria-label="${tr("Share this comparison")}" title="${tr("Share")}">${I.share}</button>
           <button class="icon-btn${watched ? " is-on" : ""}" data-act="watch" aria-label="${tr("Watch price")}" title="${tr("Watch price")}">${I.heart}</button>
+          <button class="icon-btn${state.compare.includes(p.id) ? " is-on" : ""}" data-act="compare" aria-pressed="${state.compare.includes(p.id)}" aria-label="${state.compare.includes(p.id) ? tr("Remove from comparison") : tr("Add to comparison")}" title="${tr("Compare")}">${state.compare.includes(p.id) ? I.check : I.plus}</button>
           <button class="icon-btn" data-close aria-label="${tr("Close")}">${I.close}</button>
         </div>
       </div>
@@ -963,11 +976,11 @@
 
     const so = $("#sortSelect");
     so.value = state.sort;
-    so.addEventListener("change", () => { state.sort = so.value; store.set("sort", so.value); renderGrid(); });
+    so.addEventListener("change", () => { state.sort = so.value; store.set("sort", so.value); state.shown = PAGE; renderGrid(); });
 
     const si = $("#search");
     let st;
-    si.addEventListener("input", () => { clearTimeout(st); st = setTimeout(() => { state.query = si.value; renderGrid(); }, 120); });
+    si.addEventListener("input", () => { clearTimeout(st); st = setTimeout(() => { state.query = si.value; state.shown = PAGE; renderGrid(); }, 120); });
     document.addEventListener("keydown", (e) => {
       if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); si.focus(); }
     });
@@ -977,6 +990,7 @@
       if (!b) return;
       state.country = b.dataset.cc;
       store.set("country", state.country);
+      state.shown = PAGE;
       renderAll();
     });
     $("#regionTabs").addEventListener("click", (e) => {
@@ -986,6 +1000,7 @@
         uiRegion = null;
         state.country = "best";
         store.set("country", state.country);
+        state.shown = PAGE;
         return renderAll();
       }
       uiRegion = uiRegion === b.dataset.region && state.country === "best" ? null : b.dataset.region;  // tap again to close
@@ -996,9 +1011,34 @@
       const b = e.target.closest(".chip");
       if (!b) return;
       state.category = b.dataset.cat;
+      state.shown = PAGE;
       renderChips();
       renderGrid();
     });
+    $("#moreSelect").addEventListener("change", (e) => {
+      state.category = e.target.value || "all";
+      state.shown = PAGE;
+      renderChips();
+      renderGrid();
+    });
+    $("#moreBtn").addEventListener("click", () => {
+      const before = state.shown;
+      state.shown += PAGE;
+      renderGrid();
+      const next = $$("#grid .card")[before];            // keep reading where the new cards start
+      if (next) next.querySelector("button, [tabindex]")?.focus({ preventScroll: true });
+    });
+
+    // Settings: folded away behind one button; the summary line opens it too
+    const panel = $("#settingsPanel"), sbtn = $("#settingsBtn");
+    const toggleSettings = (open = panel.hidden) => {
+      panel.hidden = !open;
+      sbtn.setAttribute("aria-expanded", String(open));
+      sbtn.classList.toggle("is-on", open);
+      if (open) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    sbtn.addEventListener("click", () => toggleSettings());
+    $("#settingsSum").addEventListener("click", () => toggleSettings(true));
 
     $("#grid").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-action]");
@@ -1016,7 +1056,7 @@
     // Detail sheet
     const dd = $("#detailDialog");
     dd.addEventListener("click", (e) => {
-      if (e.target === dd || e.target.closest("[data-close]")) return dd.close();
+      if (e.target === dd || e.target.closest("[data-close]")) { clearHash(); return dd.close(); }   // clear the link now, not on the later "close" event
       const b = e.target.closest("[data-act]");
       if (!b || !detail) return;
       const p = PRODUCTS.find((x) => x.id === detail.id);
@@ -1028,6 +1068,7 @@
       else if (act === "nativeshare") navigator.share(shareInfo(p)).catch(() => {});
       else if (act === "watch") { toggleWatch(p, variantIndex(p)); openDetail(p.id, detail.cc); renderChips(); state.category === "watching" ? renderGrid() : updateCard(p.id); }
       else if (act === "basket") addToBasket(p, variantIndex(p), detail.cc);
+      else if (act === "compare") { toggleCompare(p.id); openDetail(p.id, detail.cc); }
     });
     dd.addEventListener("close", () => { detail = null; clearHash(); });
 

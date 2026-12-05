@@ -48,6 +48,7 @@ test.describe("forex card guide", () => {
 
   test("the main page links to the forex guide", async ({ page }) => {
     await page.goto("/");
+    await page.click("#settingsBtn");
     await page.click('.control--pay a[href="forex.html"]');
     await expect(page).toHaveURL(/forex\.html$/);
     await expect(page.locator("h1")).toContainText("Forex cards");

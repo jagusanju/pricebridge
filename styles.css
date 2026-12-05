@@ -265,7 +265,7 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
   padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 600;
 }
 .verdict--us { background: var(--good-soft); color: var(--good); }
-.verdict--in { background: var(--bad-soft); color: var(--bad); }
+.verdict--in { background: var(--bg-soft); color: var(--text-2); }   /* India cheaper is good news, not a warning */
 .verdict--even { background: var(--bg-soft); color: var(--text-2); }
 .verdict--ban { background: color-mix(in srgb, #e5484d 14%, transparent); color: #e5484d; font-weight: 600; }
 .note--ban { border-color: color-mix(in srgb, #e5484d 45%, transparent); background: color-mix(in srgb, #e5484d 9%, transparent); }
@@ -641,3 +641,79 @@ a.btn { text-decoration: none; text-align: center; justify-content: center; }
 .scene-tabs { margin: 8px 0 4px; }
 .media--look .celeb__icon { font-size: 40px; opacity: .85; }
 .celeb__imgnote { font-size: 11.5px; color: var(--text-3); margin-top: -4px; }
+
+/* Gold / silver: grouped "Rest of world" row, top-5 calculator results */
+.row-world td { background: var(--bg-soft); }
+.world-flags { margin-top: 4px; font-size: 15px; letter-spacing: 2px; line-height: 1.4; }
+.gres-more > summary { cursor: pointer; padding: 10px 2px; font-size: 13px; font-weight: 600; color: var(--accent); list-style: none; }
+.gres-more > summary::-webkit-details-marker { display: none; }
+.gres-more[open] > summary { color: var(--text-3); }
+
+/* ============ Calmer main page (UI review, Dec 2026) ============ */
+/* compact hero: one line of title, then straight to the products */
+.hero--compact { padding: 20px 0 4px; }
+.hero__title { font-size: clamp(22px, 3.6vw, 36px); line-height: 1.15; margin: 14px 0 0; }
+.hero--compact .freshness { margin-top: 8px; flex-wrap: wrap; gap: 4px 8px; }
+.freshness__stats b { color: var(--text-2); font-weight: 700; }
+
+/* one sticky bar: search, ~8 categories, More, sort, Settings */
+.filterbar {
+  position: sticky; top: 64px; z-index: 30; margin-top: 14px;
+  background: var(--glass); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.filterbar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 10px; padding-bottom: 10px; }
+.search--bar { flex: 1 1 260px; margin: 0; max-width: none; box-shadow: none; border-radius: 12px; padding: 0 10px; }
+.search--bar input { padding: 9px 6px; font-size: 15px; }
+.filterbar .chips { order: 3; flex: 1 1 100%; }   /* categories get their own row, so none are cut off */
+.filterbar .chip { padding: 7px 12px; font-size: 13px; }
+.filterbar__end { display: flex; align-items: center; gap: 8px; flex: none; }
+.filterbar select { width: auto; height: 38px; font-size: 13px; }
+.more-select.is-on { border-color: var(--text); color: var(--text); font-weight: 600; }
+.settings-btn { height: 38px; white-space: nowrap; }
+.settings-btn.is-on { background: var(--text); color: var(--bg); border-color: var(--text); }
+@media (max-width: 760px) {
+  .search--bar { flex: 1 1 100%; }
+  .filterbar__end { margin-left: auto; }
+}
+@media (max-width: 520px) {
+  .filterbar__end { width: 100%; }
+  .filterbar__end select { flex: 1; min-width: 0; }
+}
+
+/* settings: one summary line, the full panel folded away */
+.settings-sum {
+  display: block; width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
+  padding: 12px 2px 2px; font-size: 13px; color: var(--text-3);
+}
+.settings-sum__edit { color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-left: 4px; }
+.settings-panel { margin: 10px 0 4px; }
+.settings-panel[hidden] { display: none; }
+.settings-panel .country-bar { margin-top: 0; }
+
+/* cards: photo, name, sizes, two prices, saving, one button */
+.card__more { margin-top: auto; flex: none; }   /* stays button-sized at the bottom of the card */
+.card .variants { margin-top: -2px; }
+.price.is-winner { background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); }
+
+/* "Show more" under the grid */
+.more-wrap { display: flex; justify-content: center; margin: 24px 0 8px; }
+.more-btn { min-width: 220px; }
+.more-btn[hidden] { display: none; }
+/* phones: keep the top short so products start on the first screen */
+@media (max-width: 600px) {
+  .hero--compact { padding-top: 12px; }
+  .hero--compact .section-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; max-width: 100%; }
+  .hero--compact .section-tabs::-webkit-scrollbar { display: none; }
+  .hero--compact .section-tabs a { flex: none; padding: 7px 12px; font-size: 13px; }
+  .hero__title { font-size: 21px; margin-top: 10px; }
+  .hero--compact .freshness { font-size: 12px; margin-top: 4px; }
+  .freshness__stats { display: none; }
+  .filterbar { margin-top: 8px; }
+  .filterbar__inner { padding-top: 8px; padding-bottom: 8px; gap: 6px; }
+  .search--bar input { padding: 7px 6px; }
+  .search--bar kbd { display: none; }
+  .filterbar select, .settings-btn { height: 34px; }
+  .filterbar .chip { padding: 5px 10px; }
+  .settings-sum { padding-top: 8px; font-size: 12px; }
+}

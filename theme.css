@@ -97,7 +97,7 @@ body::after {
 .season-greeting { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--text-2); margin: 0 0 10px; }
 
 /* ---------- 2. Christmas ---------- */
-:root[data-season="christmas"] {
+:root[data-season="christmas"] .topbar {   /* festive colours only in the header */
   --bg: #fbf7f1;
   --bg-elev: #ffffff;
   --bg-soft: #f4eee5;
@@ -118,7 +118,7 @@ body::after {
   --ring: linear-gradient(135deg, #c8233a, #c9962c, #1d7a4c);
   --dots: rgba(200, 35, 58, .07);
 }
-:root[data-season="christmas"][data-theme="dark"] {
+:root[data-season="christmas"][data-theme="dark"] .topbar {
   --bg: #0a1310;
   --bg-elev: #111d18;
   --bg-soft: #172620;
@@ -139,16 +139,7 @@ body::after {
   --ring: linear-gradient(135deg, #f0485e, #e8b34b, #3fbf7f);
   --dots: rgba(232, 179, 75, .07);
 }
-:root[data-season="christmas"] .hero::before {
-  background:
-    radial-gradient(40% 50% at 28% 40%, rgba(200, 35, 58, .20), transparent 70%),
-    radial-gradient(35% 45% at 72% 30%, rgba(29, 122, 76, .20), transparent 70%),
-    radial-gradient(30% 40% at 50% 72%, rgba(201, 150, 44, .18), transparent 70%);
-}
 :root[data-season="christmas"] .brand__logo { background: linear-gradient(135deg, #c8233a, #1d7a4c); box-shadow: 0 6px 18px rgba(200, 35, 58, .35); position: relative; overflow: visible; }
-:root[data-season="christmas"] .eyebrow { border-color: color-mix(in srgb, var(--gold) 45%, var(--border)); }
-:root[data-season="christmas"] .search:focus-within { box-shadow: 0 0 0 4px rgba(201, 150, 44, .18), var(--shadow); border-color: var(--gold); }
-:root[data-season="christmas"] .card:hover { box-shadow: 0 18px 40px -16px rgba(201, 150, 44, .45), var(--shadow-lg); }
 
 /* Santa hat on the logo */
 .xmas-hat { position: absolute; width: 30px; height: 24px; top: -15px; left: 9px; transform: rotate(14deg); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
@@ -172,14 +163,14 @@ body::after {
 @keyframes twinkle { 0% { filter: brightness(.85) saturate(.9); } 50% { filter: brightness(1.25) drop-shadow(0 0 4px rgba(255, 220, 120, .7)); } 100% { filter: brightness(1) drop-shadow(0 0 2px rgba(255, 255, 255, .4)); } }
 
 /* snowfall */
-.snow { position: fixed; inset: 0; z-index: 35; pointer-events: none; overflow: hidden; }
+.snow { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }   /* lives inside the top bar */
 .snow i {
   position: absolute; top: -12px; border-radius: 50%; background: #fff;
   box-shadow: 0 0 4px rgba(255, 255, 255, .8);
   animation-name: snowfall; animation-timing-function: linear; animation-iteration-count: infinite;
 }
 :root[data-season="christmas"]:not([data-theme="dark"]) .snow i { background: #cfe3f5; box-shadow: 0 0 3px rgba(120, 160, 200, .6); }
-@keyframes snowfall { to { transform: translate3d(var(--drift, 0), 105vh, 0); } }
+@keyframes snowfall { to { transform: translate3d(var(--drift, 0), 90px, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   .snow { display: none; }
@@ -187,7 +178,7 @@ body::after {
 }
 
 /* ---------- 3. Diwali ---------- */
-:root[data-season="diwali"] {
+:root[data-season="diwali"] .topbar {   /* festive colours only in the header */
   --bg: #fff8ef;
   --bg-elev: #ffffff;
   --bg-soft: #fbeedd;
@@ -208,7 +199,7 @@ body::after {
   --ring: linear-gradient(135deg, #f76707, #e0a100, #b5179e);
   --dots: rgba(217, 72, 15, .08);
 }
-:root[data-season="diwali"][data-theme="dark"] {
+:root[data-season="diwali"][data-theme="dark"] .topbar {
   --bg: #120a16;
   --bg-elev: #1c1220;
   --bg-soft: #251829;
@@ -229,24 +220,8 @@ body::after {
   --ring: linear-gradient(135deg, #ff922b, #ffd43b, #ff4fa3);
   --dots: rgba(255, 201, 77, .07);
 }
-:root[data-season="diwali"] .hero::before {
-  background:
-    radial-gradient(40% 50% at 28% 40%, rgba(247, 103, 7, .22), transparent 70%),
-    radial-gradient(35% 45% at 72% 30%, rgba(181, 23, 158, .16), transparent 70%),
-    radial-gradient(30% 40% at 50% 72%, rgba(255, 201, 77, .22), transparent 70%);
-}
 :root[data-season="diwali"] .brand__logo { background: linear-gradient(135deg, #f76707, #b5179e); box-shadow: 0 6px 18px rgba(247, 103, 7, .4); position: relative; overflow: visible; }
-:root[data-season="diwali"] .eyebrow { border-color: color-mix(in srgb, var(--gold) 50%, var(--border)); }
-:root[data-season="diwali"] .search:focus-within { box-shadow: 0 0 0 4px rgba(224, 161, 0, .2), var(--shadow); border-color: var(--gold); }
-:root[data-season="diwali"] .card:hover { box-shadow: 0 18px 40px -16px rgba(255, 170, 0, .5), var(--shadow-lg); }
 /* rangoli-style dots behind the hero */
-:root[data-season="diwali"] body::after {
-  background-image:
-    radial-gradient(var(--dots) 1.4px, transparent 1.6px),
-    radial-gradient(color-mix(in srgb, var(--gold) 22%, transparent) 1.2px, transparent 1.4px);
-  background-size: 22px 22px, 22px 22px;
-  background-position: 0 0, 11px 11px;
-}
 
 /* diya on the logo */
 .diya-badge { position: absolute; width: 22px; height: 20px; top: -13px; right: -9px; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255, 170, 0, .7)); }
@@ -277,7 +252,7 @@ body::after {
 @keyframes glow { from { box-shadow: 0 0 6px 2px rgba(255, 183, 3, .4); } to { box-shadow: 0 0 14px 5px rgba(255, 183, 3, .7); } }
 
 /* golden sparkles rising like diya embers */
-.sparkles { position: fixed; inset: 0; z-index: 35; pointer-events: none; overflow: hidden; }
+.sparkles { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }   /* lives inside the top bar */
 .sparkles i {
   position: absolute; bottom: -12px; border-radius: 50%;
   background: radial-gradient(circle, #fff6c2 0 30%, #ffc233 60%, transparent 70%);
@@ -289,10 +264,13 @@ body::after {
   0% { transform: translate3d(0, 0, 0) scale(.6); opacity: 0; }
   10% { opacity: var(--op, .8); }
   80% { opacity: var(--op, .8); }
-  100% { transform: translate3d(var(--drift, 0), -105vh, 0) scale(1.1); opacity: 0; }
+  100% { transform: translate3d(var(--drift, 0), -90px, 0) scale(1.1); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sparkles { display: none; }
   .diya-flame, .toran span, .toran span::after { animation: none; }
 }
+
+/* header content sits above the falling snow / rising sparkles */
+.topbar__inner { position: relative; z-index: 1; }

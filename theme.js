@@ -75,7 +75,7 @@
   function particles(kind) {
     var layer = document.createElement("div");
     layer.id = "pb-fx"; layer.className = kind; layer.setAttribute("aria-hidden", "true");
-    var n = window.innerWidth < 600 ? 22 : 42, html = "";
+    var n = window.innerWidth < 600 ? 12 : 24, html = "";
     for (var i = 0; i < n; i++) {
       var size = kind === "snow" ? 3 + Math.random() * 5 : 2 + Math.random() * 4, left = Math.random() * 100,
           dur = kind === "snow" ? 9 + Math.random() * 12 : 7 + Math.random() * 9, delay = -Math.random() * 20,
@@ -84,7 +84,7 @@
         "s;animation-delay:" + delay.toFixed(1) + "s;--drift:" + drift + "px;--op:" + op + ";opacity:" + op + '"></i>';
     }
     layer.innerHTML = html;
-    document.body.appendChild(layer);
+    (document.querySelector(".topbar") || document.body).appendChild(layer);   // festive effects stay in the header
   }
 
   function decorate() {

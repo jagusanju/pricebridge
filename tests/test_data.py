@@ -112,12 +112,12 @@ class PricesData(unittest.TestCase):
                 self.fail(f"{p['id']} is priced by hand only and has no image in catalog.json")
 
     def test_every_catalog_category_is_on_the_site(self):
-        cats = {c["id"] for c in self.D["categories"]}
+        cats = {k for c in self.D["categories"] for k in c.get("cats", [])}
         for p in self.catalog["products"]:
             self.assertIn(p["category"], cats, f"{p['id']}: category {p['category']!r} has no chip in data.js")
 
     def test_categories_exist(self):
-        cats = {c["id"] for c in self.D["categories"]}
+        cats = {k for c in self.D["categories"] for k in c.get("cats", [])}
         for p in self.P["products"]:
             self.assertIn(p["category"], cats, f"{p['id']} has unknown category {p['category']}")
 
@@ -168,6 +168,35 @@ class SiteConfig(unittest.TestCase):
         self.assertNotIn("update_prices.py", loop)
         self.assertIn("security_check.py", loop)       # the combined result is checked again before pushing
         self.assertIn("unittest", loop)
+
+    def test_product_pages_use_the_same_landed_cost_as_the_site(self):
+        """update_prices.py works out "cheapest abroad" for /p/<id>/ pages with its own copy of the tax
+        rules; it must match data.js and the site's defaults, or the two would name different countries."""
+        for c in self.D["countries"]:
+            if c.get("goldOnly"):
+                continue
+            included, vat, refund, sales = u.TAX_RULES[c["code"]]
+            self.assertEqual(included, c["taxIncluded"], c["code"])
+            self.assertEqual(vat, c.get("vat", 0), c["code"])
+            want = (c["refund"]["share"], c["refund"]["fee"], c["refund"]["min"]) if c.get("refund") else None
+            self.assertEqual(refund, want, c["code"])
+            if not c["taxIncluded"]:
+                self.assertEqual(sales, "province" if c.get("salesTax") == "province" else "state", c["code"])
+        app = read_text(os.path.join(ROOT, "app.js"))
+        state = re.search(r'stateCode: store\.get\("state", "(\w+)"\)', app).group(1)
+        prov = re.search(r'provCode: store\.get\("prov", "(\w+)"\)', app).group(1)
+        self.assertEqual(u.DEFAULT_SALES_TAX["state"], next(x["rate"] for x in self.D["usStates"] if x["code"] == state))
+        self.assertEqual(u.DEFAULT_SALES_TAX["province"], next(x["rate"] for x in self.D["caProvinces"] if x["code"] == prov))
+        self.assertEqual(u.DEFAULT_CARD_FEE, self.D["paymentMethods"][0]["fee"])   # a new visitor's default
+
+    def test_landed_cost_example(self):
+        fx = {"INR": 90.0, "AED": 3.6725, "USD": 1.0}
+        # Dubai: AED 4,000 incl. 5% VAT, 87% of the VAT back minus AED 3.60, then a 4.13% card fee
+        vat = 4000 * 5 / 105
+        want = (4000 - (vat * 0.87 - 3.6)) / 3.6725 * 90 * 1.0413
+        self.assertAlmostEqual(u.landed_inr("ae", 4000, fx), want, places=6)
+        # US: $1,000 plus California sales tax, no refund
+        self.assertAlmostEqual(u.landed_inr("us", 1000, fx), 1000 * 1.0885 * 90 * 1.0413, places=6)
 
     def test_payment_methods(self):
         pm = self.D["paymentMethods"]

@@ -214,26 +214,26 @@ window.PRICE_DATA = {
     { code: "WA", name: "Washington", rate: 9.38 }
   ],
 
+  /*
+   * Category filters. `cats` lists the product categories (catalog.json "category") each one shows;
+   * `more: true` puts it in the "More" menu instead of the chip row (keep the chip row to ~8).
+   */
   categories: [
     { id: "all", label: "All" },
-    { id: "watching", label: "♥ Watching" },
-    { id: "drops", label: "🔻 Price drops" },
-    { id: "notinindia", label: "🌐 Not sold in India" },
-    { id: "phone", label: "Phones" },
-    { id: "tablet", label: "Tablets" },
-    { id: "laptop", label: "Laptops" },
-    { id: "desktop", label: "Desktops" },
-    { id: "camera", label: "Cameras" },
-    { id: "mic", label: "Microphones" },
-    { id: "drone", label: "Drones" },
-    { id: "travel", label: "Travel gear" },
-    { id: "tv", label: "Smart TVs" },
-    { id: "wearable", label: "Watches & glasses" },
-    { id: "watch", label: "Watches" },
-    { id: "perfume", label: "Perfume" },
-    { id: "audio", label: "Audio" },
-    { id: "gaming", label: "Gaming" },
-    { id: "home", label: "Dyson & home" },
-    { id: "accessory", label: "Accessories" }
+    { id: "phone", label: "Phones", cats: ["phone"] },
+    { id: "tablet", label: "Tablets", cats: ["tablet"] },
+    { id: "computer", label: "Computers", cats: ["laptop", "desktop"] },
+    { id: "watch", label: "Watches & wearables", cats: ["watch", "wearable"] },
+    { id: "audio", label: "Audio", cats: ["audio", "mic"] },
+    { id: "camera", label: "Cameras & drones", cats: ["camera", "drone"] },
+    { id: "perfume", label: "Perfume", cats: ["perfume"] },
+    { id: "tv", label: "Smart TVs", cats: ["tv"], more: true },
+    { id: "gaming", label: "Gaming", cats: ["gaming"], more: true },
+    { id: "home", label: "Dyson & home", cats: ["home"], more: true },
+    { id: "travel", label: "Travel & accessories", cats: ["travel", "accessory"], more: true },
+    { id: "drops", label: "🔻 Price drops", more: true },
+    { id: "watching", label: "♥ Watching", more: true },
+    { id: "notinindia", label: "🌐 Not sold in India", more: true }
   ]
+
 };

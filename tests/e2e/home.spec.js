@@ -1,22 +1,24 @@
 // Main page (index.html): product grid, filters, variant switching, detail view, sharing,
 // compare, watchlist, trip basket and themes.
-const { test, expect, inr, rupees, openHome } = require("./helpers");
+const { test, expect, inr, rupees, openHome, showAll, openSettings } = require("./helpers");
 
 const card = (page, id) => page.locator(`#grid .card[data-id="${id}"]`);
 
 test.describe("home page", () => {
   test("loads the product grid with prices @mobile", async ({ page }) => {
     await openHome(page);
-    const count = await page.locator("#grid .card").count();
-    expect(count).toBeGreaterThanOrEqual(40);
+    await expect(page.locator("#grid .card")).toHaveCount(15);                  // first page of cards
+    await expect(page.locator("#moreBtn")).toBeVisible();
     await expect(page.locator("#freshness")).toContainText("Prices checked");
     await expect(page.locator("#stats")).not.toBeEmpty();
+    await expect(page.locator("#settingsSum")).toContainText("cheapest country");   // what the prices assume
+    await openSettings(page);
     await expect(page.locator("#regionTabs .rtab")).toHaveCount(6);
     await expect(page.locator("#rulesTable tr").first()).toBeVisible();
   });
 
   test("every card shows the India price from prices.js", async ({ page }) => {
-    await openHome(page);
+    await openHome(page, "/", { all: true });
     const expected = await page.evaluate(() =>
       Object.fromEntries(window.PRICES.products.filter((p) => !p.notInIndia).map((p) => [p.id, p.variants[0].p.in.a])));
     const shown = await page.locator("#grid .card").evaluateAll((cards) =>
@@ -26,7 +28,7 @@ test.describe("home page", () => {
   });
 
   test("every card compares against a country abroad", async ({ page }) => {
-    await openHome(page);
+    await openHome(page, "/", { all: true });
     const missing = await page.locator("#grid .card").evaluateAll((cards) =>
       cards.filter((c) => c.querySelectorAll(".price__val")[1]?.classList.contains("price__val--na")).map((c) => c.dataset.id));
     expect(missing).toEqual([]);
@@ -68,16 +70,22 @@ test.describe("home page", () => {
 
   test("category chips filter the grid", async ({ page }) => {
     await openHome(page);
-    await page.click('#chips .chip[data-cat="laptop"]');
-    await expect(page.locator('#chips .chip[data-cat="laptop"]')).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#chips .chip")).toHaveCount(8);                  // a short row, the rest under "More"
+    await page.click('#chips .chip[data-cat="computer"]');
+    await expect(page.locator('#chips .chip[data-cat="computer"]')).toHaveAttribute("aria-selected", "true");
     const cats = await page.evaluate(() => Object.fromEntries(window.PRICES.products.map((p) => [p.id, p.category])));
     const ids = await page.locator("#grid .card").evaluateAll((cs) => cs.map((c) => c.dataset.id));
     expect(ids.length).toBeGreaterThan(0);
-    for (const id of ids) expect(cats[id], id).toBe("laptop");
+    for (const id of ids) expect(["laptop", "desktop"], id).toContain(cats[id]);   // merged group
+    await page.selectOption("#moreSelect", "tv");                                 // the "More" menu
+    const tvs = await page.locator("#grid .card").evaluateAll((cs) => cs.map((c) => c.dataset.id));
+    expect(tvs.length).toBeGreaterThan(0);
+    for (const id of tvs) expect(cats[id], id).toBe("tv");
   });
 
   test("picking a country compares every card with that country @mobile", async ({ page }) => {
     await openHome(page);
+    await openSettings(page);
     await page.click('#regionTabs .rtab[data-region="europe"]');
     await page.click('#countryChips .cchip[data-cc="de"]');
     await expect(page.locator('#countryChips .cchip[data-cc="de"]')).toHaveAttribute("aria-selected", "true");
@@ -99,9 +107,11 @@ test.describe("home page", () => {
   });
 
   test("card fee and customs settings change the abroad cost", async ({ page }) => {
-    await openHome(page);
+    await openHome(page, "/", { all: true });
+    await openSettings(page);
     await page.click('#regionTabs .rtab[data-region="americas"]');
     await page.click('#countryChips .cchip[data-cc="us"]');
+    await showAll(page);                                                          // a new country starts the grid from the top
     const abroad = () => card(page, "macbook-air").locator(".price__val").nth(1).textContent().then(rupees);
     await page.fill("#forexInput", "0");
     const base = await abroad();
@@ -117,7 +127,7 @@ test.describe("home page", () => {
   });
 
   test("detail view opens, switches variant and closes @mobile", async ({ page }) => {
-    await openHome(page);
+    await openHome(page, "/", { all: true });
     await card(page, "iphone-17").locator('[data-action="detail"]').click();
     const dlg = page.locator("#detailDialog");
     await expect(dlg).toBeVisible();
@@ -150,7 +160,7 @@ test.describe("home page", () => {
 
   test("share button offers a link to the product page", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await openHome(page);
+    await openHome(page, "/", { all: true });
     await card(page, "iphone-17").locator('[data-action="detail"]').click();
     await page.locator('#detailBody [data-act="share"]').click();
     const bar = page.locator("#shareBar");
@@ -162,7 +172,12 @@ test.describe("home page", () => {
   test("compare tray and compare table", async ({ page }) => {
     await openHome(page);
     const ids = await page.locator("#grid .card").evaluateAll((cs) => cs.slice(0, 2).map((c) => c.dataset.id));
-    for (const id of ids) await card(page, id).locator('[data-action="compare"]').click();
+    for (const id of ids) {                                                       // "Compare" lives in the breakdown
+      await card(page, id).locator('[data-action="detail"]').click();
+      await page.locator('#detailBody [data-act="compare"]').click();
+      await expect(page.locator('#detailBody [data-act="compare"]')).toHaveAttribute("aria-pressed", "true");
+      await page.locator("#detailBody [data-close]").click();
+    }
     await expect(page.locator("#tray")).toBeVisible();
     await expect(page.locator("#trayCount")).toHaveText("(2)");
     await page.click("#trayCompare");
@@ -171,18 +186,19 @@ test.describe("home page", () => {
   });
 
   test("watchlist keeps watched products after reload", async ({ page }) => {
-    await openHome(page);
-    await card(page, "airtag").locator('[data-action="watch"]').click();
-    await expect(card(page, "airtag").locator('[data-action="watch"]')).toHaveAttribute("aria-pressed", "true");
-    await page.reload();
-    await page.click('#chips .chip[data-cat="watching"]');
+    await page.goto("/#p=airtag");                                                // "Watch" lives in the breakdown
+    await page.locator('#detailBody [data-act="watch"]').click();
+    await expect(page.locator('#detailBody [data-act="watch"]')).toHaveClass(/is-on/);
+    await page.goto("/");
+    await page.selectOption("#moreSelect", "watching");
     await expect(page.locator("#grid .card")).toHaveCount(1);
     await expect(card(page, "airtag")).toBeVisible();
   });
 
   test("trip basket adds items and shows a total", async ({ page }) => {
-    await openHome(page);
-    await card(page, "airpods-pro-3").locator('[data-action="basket"]').click();
+    await page.goto("/#p=airpods-pro-3");                                         // "Add to trip basket" lives in the breakdown
+    await page.locator('#detailBody [data-act="basket"]').click();
+    await page.locator("#detailBody [data-close]").click();
     await expect(page.locator("#basketCount")).toHaveText("1");
     await page.click("#basketBtn");
     await expect(page.locator("#basketDialog")).toBeVisible();
@@ -192,9 +208,57 @@ test.describe("home page", () => {
 
   test("not-sold-in-India products compare countries with each other", async ({ page }) => {
     await openHome(page);
-    await page.click('#chips .chip[data-cat="notinindia"]');
+    await page.selectOption("#moreSelect", "notinindia");
     await expect(page.locator(".abroad-intro")).toBeVisible();
     expect(await page.locator("#grid .card--abroad").count()).toBeGreaterThan(0);
+  });
+
+  test("each card shows just the essentials, with one button @mobile", async ({ page }) => {
+    await openHome(page);
+    const c = page.locator("#grid .card").first();
+    await expect(c.locator(".media")).toHaveCount(1);                             // the product photo stays
+    await expect(c.locator(".card__name")).toBeVisible();
+    await expect(c.locator(".price__val")).toHaveCount(2);                        // India + best landed price
+    await expect(c.locator(".verdict")).toBeVisible();
+    await expect(c.locator("button:not(.variant)")).toHaveCount(1);              // just "Full breakdown"
+    await expect(c.locator(".badge, .hint, .mini-btn")).toHaveCount(0);
+    await expect(c).not.toContainText("incl. 18% GST");
+  });
+
+  test("Show more adds cards, and a new filter starts again from the top", async ({ page }) => {
+    await openHome(page);
+    const total = await page.evaluate(() => window.PRICES.products.filter((p) => !p.notInIndia).length);
+    await page.click("#moreBtn");
+    await expect(page.locator("#grid .card")).toHaveCount(Math.min(30, total));
+    await showAll(page);
+    await expect(page.locator("#grid .card")).toHaveCount(total);
+    await expect(page.locator("#moreBtn")).toBeHidden();
+    await page.click('#chips .chip[data-cat="phone"]');
+    await page.click('#chips .chip[data-cat="all"]');
+    await expect(page.locator("#grid .card")).toHaveCount(15);
+  });
+
+  test("the filter bar stays on screen while scrolling @mobile", async ({ page }) => {
+    await openHome(page);
+    await page.evaluate(() => window.scrollTo(0, 2500));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+    const top = await page.locator("#filterbar").evaluate((el) => el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(top).toBeLessThan(120);                                                // stuck just under the top bar
+    await expect(page.locator("#search")).toBeInViewport();
+  });
+
+  test("festive effects stay in the header", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("pb:season", JSON.stringify("christmas")));
+    await openHome(page);
+    const fx = page.locator("#pb-fx");
+    if (await fx.count()) {                                                       // effects are skipped for reduced motion
+      expect(await fx.evaluate((el) => el.closest(".topbar") !== null)).toBe(true);
+    }
+    const pageAccent = await page.evaluate(() => getComputedStyle(document.querySelector("#grid")).getPropertyValue("--accent").trim());
+    const barAccent = await page.evaluate(() => getComputedStyle(document.querySelector(".topbar")).getPropertyValue("--accent").trim());
+    expect(barAccent).toBe("#c8233a");                                           // festive red in the header…
+    expect(pageAccent).not.toBe("#c8233a");                                      // …everyday colours around the prices
   });
 
   test("dark mode and theme picker", async ({ page }) => {

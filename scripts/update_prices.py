@@ -829,6 +829,33 @@ def update_history(products, stamp, gold=None, silver=None):
     return hist
 
 
+# ---------------------------------------------------------------- landed cost (same rules as the site)
+# Mirrors data.js (countries, the default US state / Canadian province, the default way of paying) so the
+# product pages name the same cheapest country as the homepage. tests/test_data.py keeps the two in sync.
+# cc: (price includes tax, VAT %, tourist refund (share of VAT, fee, minimum spend) or None, sales tax added)
+TAX_RULES = {
+    "us": (False, 0, None, "state"), "ae": (True, 5, (0.87, 3.6, 250), None), "sg": (True, 9, (0.95, 0, 100), None),
+    "uk": (True, 20, None, None), "th": (True, 7, (0.76, 0, 2000), None), "au": (True, 10, (1, 0, 300), None),
+    "nz": (True, 15, None, None), "ca": (False, 0, None, "province"), "jp": (True, 10, (1, 0, 5500), None),
+    "fr": (True, 20, (0.72, 0, 100.01), None), "de": (True, 19, (0.75, 0, 50.01), None), "it": (True, 22, (0.75, 0, 70.01), None),
+    "es": (True, 21, (0.75, 0, 0), None), "hk": (True, 0, None, None), "my": (True, 0, None, None),
+    "vn": (True, 10, (0.85, 0, 2000000), None), "kr": (True, 10, (0.75, 0, 15000), None), "sa": (True, 15, (0.8, 0, 500), None),
+}
+DEFAULT_SALES_TAX = {"state": 8.85, "province": 13}   # California, Ontario: the site's defaults
+DEFAULT_CARD_FEE = 4.13                               # credit/debit card: 3.5% markup + 18% GST, the site's default
+
+
+def landed_inr(cc, local, fx):
+    """Rupees to buy at `local` price in country cc: local tax, tourist refund and card fee, like app.js calcCountry."""
+    included, vat, refund, sales = TAX_RULES[cc]
+    if included:
+        vat_part, gross = local * vat / (100 + vat), local
+    else:
+        vat_part, gross = 0, local * (1 + DEFAULT_SALES_TAX[sales] / 100)
+    back = max(0, vat_part * refund[0] - refund[1]) if refund and gross >= refund[2] else 0
+    return (gross - back) / fx[CURRENCY[cc]] * fx["INR"] * (1 + DEFAULT_CARD_FEE / 100)
+
+
 # ---------------------------------------------------------------- SEO pages
 def money(cc, a):
     sym = {"INR": "₹", "USD": "$", "AED": "AED ", "SGD": "S$", "GBP": "£", "THB": "฿", "AUD": "A$", "NZD": "NZ$", "CAD": "CA$", "JPY": "¥", "EUR": "€", "HKD": "HK$", "MYR": "RM", "VND": "₫", "KRW": "₩", "SAR": "SAR ", "QAR": "QAR ", "OMR": "OMR "}[CURRENCY[cc]]
@@ -857,7 +884,7 @@ def write_pages(products, fx, stamp):
             if cc not in v["p"]:
                 continue
             a = v["p"][cc]["a"]
-            approx = a / fx[CURRENCY[cc]] * fx["INR"] if fx else None
+            approx = (a if cc == "in" else landed_inr(cc, a, fx)) if fx else None
             rows.append((cc, a, approx))
             if cc != "in" and approx and (best is None or approx < best[2]):
                 best = (cc, a, approx)
@@ -866,11 +893,11 @@ def write_pages(products, fx, stamp):
         if p.get("notInIndia"):
             title = f"{p['name']} isn't sold in India - cheapest country to buy it | PriceBridge"
             desc = (f"{p['name']} isn't sold officially in India. "
-                    + (f"Cheapest: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (≈ {money('in', best[2])}). " if best else "")
+                    + (f"Cheapest: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (about {money('in', best[2])} with tax, tourist refund and card fee). " if best else "")
                     + "Compare the US, Dubai, Singapore, the UK, Thailand, Australia, New Zealand, Canada, Japan, Europe, Hong Kong, Malaysia, Vietnam, South Korea and Saudi Arabia with tax, tourist refunds and Indian customs duty.")
         elif best:
             desc = (f"{p['name']} {v['label']} costs {money('in', in_price)} in India. "
-                    f"Cheapest abroad: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (≈ {money('in', best[2])} before tax and duty). "
+                    f"Cheapest abroad: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (about {money('in', best[2])} with local tax, tourist refund and a {DEFAULT_CARD_FEE}% card fee). "
                     f"Compare with GST, sales tax, tourist refunds and customs duty.")
         else:
             desc = f"{p['name']} price in India and abroad, with all taxes and customs duty."
@@ -879,7 +906,7 @@ def write_pages(products, fx, stamp):
                     "Can you bring one from abroad? No - India bans importing drones, so customs usually detains or seizes them. "
                     "Prices abroad for reference.")
         table = "".join(
-            f"<tr><td>{e(COUNTRY_NAME[cc])}</td><td>{e(money(cc, a))}</td><td>{e(money('in', x)) if x and cc != 'in' else '—'}</td></tr>"
+            f"<tr><td>{e(COUNTRY_NAME[cc])}{' ★' if best and cc == best[0] else ''}</td><td>{e(money(cc, a))}</td><td>{e(money('in', x)) if x and cc != 'in' else '—'}</td></tr>"
             for cc, a, x in rows)
         ld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "brand": {"@type": "Brand", "name": p["brand"]},
               "image": p.get("image"), "description": desc,
@@ -910,9 +937,9 @@ img{{max-width:100%;border-radius:16px;background:#f5f5f7}}small{{color:#8a90a6}
 <h1>{e(p['name'])} price: India vs abroad</h1>
 {f'<img src="{e(p["image"])}" alt="{e(p["name"])}" width="800" height="420">' if p.get('image') else ''}
 <p>{e(desc)}</p>
-<table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>≈ in rupees</th></tr>{table}</table>
+<table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>You pay, in rupees</th></tr>{table}</table>
 <p><a class="btn" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
-<p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. Foreign prices include local VAT/GST except the US, where sales tax is added at checkout. Rupee amounts use the mid-market exchange rate.</small></p>
+<p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
 </main></body></html>
 """
         d = os.path.join(ROOT, "p", p["id"])

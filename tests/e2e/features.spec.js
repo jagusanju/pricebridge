@@ -1,5 +1,5 @@
 // Payment method, Indian bank offers, price-drop badges and the Hindi language switch.
-const { test, expect, inr, rupees, openHome } = require("./helpers");
+const { test, expect, inr, rupees, openHome, openSettings } = require("./helpers");
 
 const card = (page, id) => page.locator(`#grid .card[data-id="${id}"]`);
 const ID = "iphone-17";
@@ -22,7 +22,9 @@ const addOffer = (banks = ["American Express", "Axis Bank", "ICICI Bank"]) => (d
 
 test.describe("how you pay abroad", () => {
   test("a new visitor starts with the usual card fee, and other methods change the cost @mobile", async ({ page }) => {
-    await openHome(page);
+    await openHome(page, "/", { all: true });
+    await expect(page.locator("#settingsSum")).toContainText("4.13%");
+    await openSettings(page);
     await expect(page.locator("#payMethod")).toHaveValue("card");
     await expect(page.locator("#forexInput")).toHaveValue("4.13");
     await expect(page.locator("#payHint")).toContainText("3.5%");
@@ -35,9 +37,11 @@ test.describe("how you pay abroad", () => {
 
   test("typing your own % switches to 'My own %' and is remembered", async ({ page }) => {
     await openHome(page);
+    await openSettings(page);
     await page.fill("#forexInput", "1.5");
     await expect(page.locator("#payMethod")).toHaveValue("custom");
     await page.reload();
+    await openSettings(page);
     await expect(page.locator("#payMethod")).toHaveValue("custom");
     await expect(page.locator("#forexInput")).toHaveValue("1.5");
     await page.selectOption("#payMethod", "cash");
@@ -45,7 +49,8 @@ test.describe("how you pay abroad", () => {
   });
 
   test("the breakdown names the payment method and shows paying tips", async ({ page }) => {
-    await openHome(page);
+    await openHome(page, "/", { all: true });
+    await openSettings(page);
     await page.selectOption("#payMethod", "forexcard");
     await card(page, ID).locator('[data-action="detail"]').click();
     await expect(page.locator("#detailBody")).toContainText("prepaid forex card");
@@ -56,14 +61,18 @@ test.describe("how you pay abroad", () => {
 test.describe("Indian bank offers", () => {
   test("the cashback is shown, and counted when switched on @mobile", async ({ page }) => {
     await withPriceData(page, addOffer());
-    await openHome(page);
+    await openHome(page, "/", { all: true });
     const c = card(page, ID);
     const list = await page.evaluate((id) => window.PRICES.products.find((p) => p.id === id).variants[0].p.in.a, ID);
-    await expect(c.locator(".price__offer")).toContainText(`${inr(1000)} off with bank cards`);
     await expect(c.locator(".price__val").first()).toHaveText(inr(list));
     const saving = await c.locator(".verdict").textContent();
+    await c.locator('[data-action="detail"]').click();                                  // the offer is listed in the breakdown
+    await expect(page.locator("#detailBody")).toContainText("Instant cashback with American Express, Axis Bank, ICICI Bank cards");
+    await page.locator("#detailBody [data-close]").click();
 
+    await openSettings(page);
     await page.locator("label.switch:has(#bankToggle)").click();
+    await expect(page.locator("#settingsSum")).toContainText("bank offers on");
     await expect(c.locator(".price__val").first()).toHaveText(inr(list - 1000));
     await expect(c.locator(".price__sub").first()).toContainText("bank cashback");
     await expect(c.locator(".verdict")).not.toHaveText(saving);
@@ -75,13 +84,16 @@ test.describe("Indian bank offers", () => {
     await expect(page.locator("#detailDialog")).toBeHidden();
 
     await page.reload();                                      // the choice is remembered
+    await openHome(page, "/", { all: true });
+    await openSettings(page);
     await expect(page.locator("#bankToggle")).toBeChecked();
     await expect(card(page, ID).locator(".price__val").first()).toHaveText(inr(list - 1000));
   });
 
   test("bank names from the store can't inject HTML", async ({ page }) => {
     await withPriceData(page, addOffer(['<img src=x data-x="1" onerror="window.__pwned=1">', "Axis Bank"]));
-    await openHome(page);
+    await openHome(page, "/", { all: true });
+    await openSettings(page);
     await page.locator("label.switch:has(#bankToggle)").click();
     await card(page, ID).locator('[data-action="detail"]').click();
     await expect(page.locator("#detailBody")).toContainText("<img src=x");     // shown as text
@@ -97,10 +109,10 @@ test.describe("price drops", () => {
       const e = product(data).variants[0].p.in;
       e.lo = { d: 30, was: e.a + 5000 };
     });
-    await openHome(page);
+    await openHome(page, "/", { all: true });
     await expect(card(page, ID).locator(".price__drop")).toContainText("Lowest in 30 days");
-    await expect(page.locator('#chips .chip[data-cat="drops"] span')).toHaveText("1");
-    await page.click('#chips .chip[data-cat="drops"]');
+    await expect(page.locator('#moreSelect option[value="drops"]')).toHaveText(/\(1\)/);
+    await page.selectOption("#moreSelect", "drops");
     await expect(page.locator("#grid .card")).toHaveCount(1);
     await expect(page.locator("#grid .card")).toHaveAttribute("data-id", ID);
   });
@@ -110,7 +122,7 @@ test.describe("price drops", () => {
       for (const p of data.products) for (const v of p.variants) for (const e of Object.values(v.p)) delete e.lo;
     });
     await openHome(page);
-    await page.click('#chips .chip[data-cat="drops"]');
+    await page.selectOption("#moreSelect", "drops");
     await expect(page.locator("#empty")).toBeVisible();
     await expect(page.locator("#emptyTitle")).toHaveText("No price drops right now");
   });
@@ -133,6 +145,7 @@ test.describe("Hindi", () => {
     await expect(page.locator("#detailBody")).toContainText("सबसे सस्ता कहाँ?");
     await page.locator("#detailBody [data-close]").click();
     await expect(page.locator("#detailDialog")).toBeHidden();
+    await expect(page).not.toHaveURL(/#p=/);
 
     await page.reload();                                                   // remembered
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");

@@ -118,7 +118,10 @@
   function renderRates() {
     const ind = G.local.in;
     const in24 = ind ? ind.k24 * (1 + R.gstGold / 100) : null;
-    const rows = ["in", ...ORDER].filter((cc) => G.local[cc]).map((cc) => {
+    // Countries with their own local market price get a row each; the rest all use the international
+    // price, so they share one "Rest of world" row instead of repeating the same number.
+    const spot = ORDER.filter((cc) => G.local[cc] && G.local[cc].spot);
+    const rows = ["in", ...ORDER].filter((cc) => G.local[cc] && !G.local[cc].spot).map((cc) => {
       const g = G.local[cc];
       const r24 = g.k24 * rawRate(g.cur);
       const r22 = g.k22 * rawRate(g.cur);
@@ -128,7 +131,12 @@
         <td>${money(g.cur, g.k24)}${cc === "in" ? "" : `<br><small class="muted">${inr(r24)}</small>`}</td>
         <td>${money(g.cur, g.k22)}${cc === "in" ? "" : `<br><small class="muted">${inr(r22)}</small>`}</td>
         <td>${cc === "in" ? "Base (+3% GST = " + inr(in24) + ")" : vs}</td></tr>`;
-    }).join("");
+    }).join("") + (spot.length ? (() => {
+      const g = G.local[spot[0]], r24 = g.k24 * rawRate(g.cur), r22 = g.k22 * rawRate(g.cur);
+      const vs = !in24 ? "" : r24 < in24 ? `<span class="is-good">${((in24 - r24) / in24 * 100).toFixed(1)}% cheaper</span>` : `<span class="is-bad">${((r24 - in24) / in24 * 100).toFixed(1)}% dearer</span>`;
+      return `<tr class="row-world"><td>🌍 Rest of world <small class="muted">(international price)</small><div class="world-flags">${spot.map((cc) => `<span title="${NAME[cc]}">${FLAG[cc]}</span>`).join(" ")}</div></td>
+        <td>${inr(r24)}</td><td>${inr(r22)}</td><td>${vs}</td></tr>`;
+    })() : "");
     $("#ratesTable").innerHTML = `<thead><tr><th>Country</th><th>24K (999)</th><th>22K (916)</th><th>24K vs India</th></tr></thead><tbody>${rows}</tbody>`;
     $("#ratesNote").innerHTML = `Rupee amounts at today's mid-market exchange rate, before local taxes and making charges. ${G.spotUsdOz ? `International gold price: $${G.spotUsdOz.toLocaleString("en-US")}/oz.` : ""} Sources: ${["in", "ae", "th"].filter((c) => G.local[c]).map((c) => `<a href="${esc(safeUrl(G.local[c].src))}" target="_blank" rel="noopener">${NAME[c]}</a>`).join(", ")}, <a href="https://gold-api.com/" target="_blank" rel="noopener">international price</a>.`;
   }
@@ -184,7 +192,8 @@
         <div class="row"><span>GST (3% on gold${ind.making ? ", 5% on making" : ""})</span><span>+ ${inr(ind.gst)}</span></div>
       </div>
       <div class="gres__label">Buy abroad &amp; bring it home <small>tap a country for details</small></div>
-      ${rows.map(item).join("")}
+      ${rows.slice(0, 5).map(item).join("")}
+      ${rows.length > 5 ? `<details class="gres-more"><summary>Show all ${rows.length} countries</summary>${rows.slice(5).map(item).join("")}</details>` : ""}
       ${best && ind.total - best.landed <= 0 ? `<div class="note"><span>💡</span><span>With customs duty, buying in India works out cheaper for this amount. ${cu.eligible ? "" : "Short trips pay the high baggage rate — the saving usually only works within the duty-free allowance."}</span></div>` : ""}`;
   }
 

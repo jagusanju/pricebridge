@@ -6,8 +6,17 @@ for (const metal of ["gold", "silver"]) {
     test(`rates table and calculator render @mobile`, async ({ page }) => {
       await page.goto(`/${metal}.html`);
       await expect(page.locator("#ratesTable tbody tr").first()).toBeVisible();
-      expect(await page.locator("#ratesTable tbody tr").count()).toBeGreaterThanOrEqual(19);
+      // countries that only use the international price share one "Rest of world" row
+      const world = page.locator("#ratesTable tr.row-world");
+      await expect(world).toHaveCount(1);
+      expect(await world.locator(".world-flags span").count()).toBeGreaterThanOrEqual(15);
+      expect(await page.locator("#ratesTable tbody tr").count()).toBeLessThanOrEqual(6);
       await expect(page.locator("#results")).toContainText("Buy in India");
+      // top 5 countries shown, the rest behind "Show all"
+      await expect(page.locator("#results > .gres:not(.gres--india)")).toHaveCount(5);
+      const more = page.locator("#results .gres-more");
+      await expect(more.locator("> summary")).toContainText("Show all");
+      await more.locator("> summary").click();
       expect(await page.locator("#results .gres:not(.gres--india)").count()).toBeGreaterThan(5);
       await expect(page.locator("#customsBox")).toContainText("customs");
     });

@@ -26,9 +26,21 @@ const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "IN
 const inr = (n) => fmtINR.format(Math.round(n));
 const rupees = (text) => Number(String(text).replace(/[^\d]/g, ""));
 
-async function openHome(page, path = "/") {
+// Open the main page. The grid shows the first cards and a "Show more" button; pass { all: true }
+// to keep clicking it until every card is on the page (for tests that need a particular product).
+async function openHome(page, path = "/", { all = false } = {}) {
   await page.goto(path);
   await expect(page.locator("#grid .card").first()).toBeVisible();
+  if (all) await showAll(page);
+}
+async function showAll(page) {
+  const more = page.locator("#moreBtn");
+  while (await more.isVisible()) await more.click();
+}
+// The calculation settings (country, card fee, refunds, customs, bank offers) are folded away.
+async function openSettings(page) {
+  if (await page.locator("#settingsPanel").isHidden()) await page.click("#settingsBtn");
+  await expect(page.locator("#settingsPanel")).toBeVisible();
 }
 
 // A tiny PNG encoder: width x height, white background, a dark "product" in the given rectangle.
@@ -55,4 +67,4 @@ function png(width, height, [x0, y0, x1, y1]) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 }
 
-module.exports = { test, expect, inr, rupees, openHome, png };
+module.exports = { test, expect, inr, rupees, openHome, showAll, openSettings, png };
