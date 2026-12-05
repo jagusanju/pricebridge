@@ -25,6 +25,12 @@
       greeting: "🎄 Happy holidays from PriceBridge — safe travels and happy shopping!"
     }
   ];
+  // Clickjacking protection: GitHub Pages can't send X-Frame-Options / frame-ancestors,
+  // so refuse to run inside another site's frame.
+  if (window.top !== window.self) {
+    document.documentElement.style.display = "none";   // stays hidden if the frame blocks the break-out
+    try { window.top.location.replace(window.self.location.href); } catch (e) { /* sandboxed frame */ }
+  }
   var root = document.documentElement;
   var get = function (k, d) { try { var v = localStorage.getItem("pb:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
   var set = function (k, v) { try { localStorage.setItem("pb:" + k, JSON.stringify(v)); } catch (e) { /* private mode */ } };

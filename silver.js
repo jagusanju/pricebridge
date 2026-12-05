@@ -36,6 +36,8 @@
   const f0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
   const money = (cur, n) => (cur === "INR" ? inr(n) : SYM[cur] + (cur === "JPY" || cur === "KRW" || cur === "VND" ? f0 : f2).format(n));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fxOk = (n) => typeof n === "number" && isFinite(n) && n > 0 && n < 1e7;   // third-party rates: numbers only
+  const safeUrl = (u, fallback = "#") => { try { const x = new URL(u, location.href); return x.protocol === "https:" ? x.href : fallback; } catch { return fallback; } };
   const wt = (g) => (g >= 1000 ? `${+(g / 1000).toFixed(3)} kg` : `${g} g`);
   function ago(iso) {
     if (!iso) return "unknown";
@@ -123,7 +125,7 @@
         <td>${cc === "in" ? "Base (+3% GST = " + inr(inKg) + "/kg)" : vs}</td></tr>`;
     }).join("");
     $("#ratesTable").innerHTML = `<thead><tr><th>Country</th><th>Per kg</th><th>Per 10 g</th><th>vs India</th></tr></thead><tbody>${rows}</tbody>`;
-    $("#ratesNote").innerHTML = `Rupee amounts at today's mid-market exchange rate, before local VAT, dealer premium and making charges. ${S.spotUsdOz ? `International silver price: $${S.spotUsdOz.toFixed(2)}/oz.` : ""} Sources: ${S.local.in ? `<a href="${esc(S.local.in.src)}" target="_blank" rel="noopener">IBJA (India)</a>, ` : ""}<a href="https://gold-api.com/" target="_blank" rel="noopener">international price</a>.`;
+    $("#ratesNote").innerHTML = `Rupee amounts at today's mid-market exchange rate, before local VAT, dealer premium and making charges. ${S.spotUsdOz ? `International silver price: $${S.spotUsdOz.toFixed(2)}/oz.` : ""} Sources: ${S.local.in ? `<a href="${esc(safeUrl(S.local.in.src))}" target="_blank" rel="noopener">IBJA (India)</a>, ` : ""}<a href="https://gold-api.com/" target="_blank" rel="noopener">international price</a>.`;
   }
 
   function renderCustomsBox(type, grams, sample) {
@@ -269,12 +271,12 @@
 
   async function fetchRates() {
     const cached = store.get("fx", null);
-    if (cached && Date.now() - cached.t < 6 * 3600e3) { Object.assign(state.fx, cached.r); renderAll(); }
+    if (cached && cached.r && Date.now() - cached.t < 6 * 3600e3) { Object.assign(state.fx, Object.fromEntries(Object.entries(cached.r).filter(([, n]) => fxOk(n)))); renderAll(); }
     try {
       const json = await (await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" })).json();
       if (json && json.rates && json.rates.INR) {
         const r = {};
-        for (const k of Object.keys(D.fallbackFx)) if (json.rates[k]) r[k] = json.rates[k];
+        for (const k of Object.keys(D.fallbackFx)) if (fxOk(json.rates[k])) r[k] = json.rates[k];
         store.set("fx", { r, t: Date.now() });
         Object.assign(state.fx, r);
         renderAll();

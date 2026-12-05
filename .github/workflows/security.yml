@@ -1,0 +1,32 @@
+name: Security check
+
+# OWASP-based checks (CSP, XSS sinks, unsafe URLs, catalog data, pinned actions, leaked secrets)
+# on every change and weekly. See SECURITY.md.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "30 3 * * 1"   # Mondays 03:30 UTC, catches new rules against old pages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the security check
+        run: python3 scripts/security_check.py
+
+      - name: Check JavaScript syntax
+        run: for f in *.js p/go.js; do node --check "$f"; done

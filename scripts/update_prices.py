@@ -24,6 +24,8 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
+from security_check import validate_catalog
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(ROOT, "catalog.json")
 OUTPUT = os.path.join(ROOT, "prices.js")
@@ -47,11 +49,29 @@ COUNTRY_NAME = {"in": "India", "us": "US", "ae": "Dubai (UAE)", "sg": "Singapore
 _cache = {}
 
 
+# Security headers for the generated static pages (GitHub Pages can't send HTTP headers,
+# so they go in <meta> tags). No inline scripts: the share-link forwarder lives in /p/go.js.
+PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; '
+                 'style-src \'unsafe-inline\'; img-src https: data:; base-uri \'none\'; form-action \'none\'; '
+                 'upgrade-insecure-requests">\n<meta name="referrer" content="strict-origin-when-cross-origin">')
+
+
+def ld_json(obj):
+    """JSON-LD that can't close its <script> tag early (a "</script>" in a name would otherwise inject HTML)."""
+    return (json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("&", "\\u0026"))
+
+
 def now_iso():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+MAX_BYTES = 15_000_000   # refuse absurdly large responses
+
+
 def fetch(url):
+    if not url.startswith("https://"):
+        raise RuntimeError(f"refusing non-HTTPS URL {url}")
     if url in _cache:
         return _cache[url]
     last = None
@@ -62,7 +82,10 @@ def fetch(url):
                 "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
                 "Accept-Language": "en-US,en;q=0.9"})
             with urllib.request.urlopen(req, timeout=40) as r:
-                body = r.read().decode("utf-8", "ignore")
+                body = r.read(MAX_BYTES + 1)
+                if len(body) > MAX_BYTES:
+                    raise RuntimeError("response too large")
+                body = body.decode("utf-8", "ignore")
             _cache[url] = body
             time.sleep(0.7)  # be polite to the stores
             return body
@@ -484,6 +507,7 @@ def write_gold_page(gold, fx, stamp):
     page = f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{PAGE_SECURITY}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/p/gold/">
@@ -576,6 +600,7 @@ def write_silver_page(sv, fx, stamp):
     page = f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{PAGE_SECURITY}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/p/silver/">
@@ -797,17 +822,18 @@ def write_pages(products, fx, stamp):
         page = f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{PAGE_SECURITY}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/p/{p['id']}/">
-<script>if (/(^#|&)v=/.test(location.hash)) location.replace("/#p={p['id']}&" + location.hash.slice(1));</script>
+<script src="/p/go.js"></script>
 <meta property="og:type" content="product"><meta property="og:site_name" content="PriceBridge">
 <meta property="og:title" content="{e(p['name'])} — India vs abroad price">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}/p/{p['id']}/">
 <meta property="og:image" content="{e(p.get('image') or SITE + '/og-image.png')}">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{ld_json(ld)}</script>
 <style>body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}}
 main{{max-width:760px;margin:0 auto;padding:28px 16px}}a.btn{{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}}
 table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0}}td,th{{padding:12px 14px;border-bottom:1px solid #e3e6ef;text-align:left}}
@@ -837,6 +863,9 @@ img{{max-width:100%;border-radius:16px;background:#f5f5f7}}small{{color:#8a90a6}
 
 def main():
     catalog = json.load(open(CATALOG, encoding="utf-8"))
+    bad = validate_catalog(catalog)
+    if bad:   # never publish pages built from unsafe catalog data
+        sys.exit("catalog.json failed the security check:\n  " + "\n  ".join(bad))
     prev = {p["id"]: p for p in load_previous().get("products", [])}
     stamp = now_iso()
     products, problems = [], []

@@ -53,6 +53,10 @@
   }
   const pct = (n) => `${Math.abs(n).toFixed(1)}%`;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Only plain https:// links/images reach the page (blocks javascript:, data: and other schemes in scraped data).
+  const safeUrl = (u, fallback = "#") => { try { const x = new URL(u, location.href); return x.protocol === "https:" || x.origin === location.origin ? x.href : fallback; } catch { return fallback; } };
+  // Exchange rates come from a third-party API: accept only sane positive numbers.
+  const fxOk = (n) => typeof n === "number" && isFinite(n) && n > 0 && n < 1e7;
   const cinfo = (cc) => (cc === "in" ? INDIA : CMAP[cc]);
 
   function ago(iso) {
@@ -155,7 +159,7 @@
   // ---------- Media ----------
   function mediaHTML(p, cls = "media") {
     return `<div class="${cls}">
-      ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+      ${p.image ? `<img src="${esc(safeUrl(p.image, ""))}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-hide-broken>` : ""}
       <div class="media__fallback">${ICONS[p.category] || ICONS.phone}</div>
     </div>`;
   }
@@ -218,7 +222,7 @@
     const indiaWins = t && r.diff < 0 && Math.abs(r.diffPct) >= 1;
     const warns = t ? compatFor(p, t.cc).filter((x) => x.level !== "ok").length : 0;
     return `
-    <article class="card${drop ? " card--drop" : ""}" style="animation-delay:${Math.min(i, 12) * 30}ms" data-id="${p.id}">
+    <article class="card${drop ? " card--drop" : ""}" style="animation-delay:${Math.min(i, 12) * 30}ms" data-id="${esc(p.id)}">
       ${mediaHTML(p)}
       ${drop ? `<div class="drop-flag">🔔 Price drop since you saved it: ${esc(drop)}</div>` : ""}
       <div class="card__head">
@@ -270,7 +274,7 @@
     const warns = compatFor(p, best ? best.cc : "us").filter((x) => x.level !== "ok").length;
     const ref = p.inRef && best ? p.inRef.a - best.landed : null;
     return `
-    <article class="card card--abroad" style="animation-delay:${Math.min(i, 12) * 30}ms" data-id="${p.id}">
+    <article class="card card--abroad" style="animation-delay:${Math.min(i, 12) * 30}ms" data-id="${esc(p.id)}">
       ${mediaHTML(p)}
       <div class="card__head">
         <div class="card__title">
@@ -286,7 +290,7 @@
       <div class="rank-list">
         ${all.map((x, j) => {
           const d = x.landed - best.landed;
-          return `<a class="rank" href="${esc(x.e.s || "#")}" target="_blank" rel="noopener">
+          return `<a class="rank" href="${esc(safeUrl(x.e.s))}" target="_blank" rel="noopener">
             <span class="rank__n">${j + 1}</span>
             <span class="rank__c">${x.c.flag} ${esc(x.c.short)}${x.e.m ? " <small>(manual)</small>" : ""}</span>
             <span class="rank__local">${esc(money(x.c.cur, x.netLocal))}${x.refund ? " after refund" : x.c.taxIncluded ? " incl. tax" : " + tax"}</span>
@@ -447,7 +451,7 @@
     if (!e || !e.s) return "";
     const h = host(e.s) + (/\/(in|ae|sg|uk|th(-en)?)(\/|$)/.exec(new URL(e.s).pathname)?.[0]?.replace(/\/$/, "") || "");
     const when = e.m ? " · entered by hand" : e.c ? ` · ${ago(e.c)}${e.stale ? " (last known)" : ""}` : "";
-    return `<div class="row"><span>${esc(label)}</span><span><a href="${esc(e.s)}" target="_blank" rel="noopener">${esc(h)} ↗</a>${esc(when)}</span></div>`;
+    return `<div class="row"><span>${esc(label)}</span><span><a href="${esc(safeUrl(e.s))}" target="_blank" rel="noopener">${esc(h)} ↗</a>${esc(when)}</span></div>`;
   }
 
   function detailHTML(p, cc) {
@@ -538,7 +542,7 @@
 
       ${(p.offers && p.offers.length) ? `<div class="breakdown">
         <div class="breakdown__title">🏷️ Offers in India</div>
-        ${p.offers.map((o) => `<div class="row"><span>${esc(o.text)}</span><span>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(host(o.url))} ↗</a>` : ""}</span></div>`).join("")}
+        ${p.offers.map((o) => `<div class="row"><span>${esc(o.text)}</span><span>${o.url ? `<a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">${esc(host(o.url))} ↗</a>` : ""}</span></div>`).join("")}
       </div>` : ""}
 
       <div class="breakdown">
@@ -779,12 +783,12 @@
   // ---------- Live exchange rates ----------
   async function fetchRates() {
     const cached = store.get("fx", null);
-    if (cached && Date.now() - cached.t < 6 * 3600e3) applyRates(cached.r);
+    if (cached && cached.r && Date.now() - cached.t < 6 * 3600e3) applyRates(Object.fromEntries(Object.entries(cached.r).filter(([, n]) => fxOk(n))));
     try {
       const json = await (await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" })).json();
       if (json && json.rates && json.rates.INR) {
         const r = {};
-        for (const k of Object.keys(D.fallbackFx)) if (json.rates[k]) r[k] = json.rates[k];
+        for (const k of Object.keys(D.fallbackFx)) if (fxOk(json.rates[k])) r[k] = json.rates[k];
         store.set("fx", { r, t: Date.now() });
         applyRates(r);
       }
@@ -942,6 +946,8 @@
     });
 
     window.addEventListener("hashchange", readHash);
+    // Hide product photos that fail to load (replaces an inline onerror=, which the CSP forbids)
+    document.addEventListener("error", (e) => { if (e.target instanceof HTMLImageElement && e.target.hasAttribute("data-hide-broken")) e.target.remove(); }, true);
 
     const gen = P.generatedAt ? new Date(P.generatedAt) : null;
     $("#updated").textContent = gen ? gen.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
