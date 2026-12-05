@@ -16,7 +16,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_FILES = [
     "index.html", "gold.html", "silver.html",
-    "app.js", "data.js", "prices.js", "gold.js", "silver.js", "theme.js",
+    "app.js", "data.js", "prices.js", "gold.js", "silver.js", "theme.js", "i18n.js",
     "styles.css", "theme.css",
     "history.json", "og-image.png", "robots.txt", "sitemap.xml", "CNAME",
 ]

@@ -10,6 +10,24 @@
   const CMAP = Object.fromEntries(COUNTRIES.map((c) => [c.code, c]));
   const INDIA = { code: "in", name: "India", short: "India", flag: "🇮🇳", cur: "INR", sym: "₹" };
   const $ = (s, el = document) => el.querySelector(s);
+  // Translation (i18n.js): the English phrase is the key (with {name} placeholders) and the fallback.
+  // Values passed in must already be escaped; the Hindi phrases are fixed text from i18n.js.
+  const L = window.PB_I18N || { tr: (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)), lang: () => "en", set() {}, apply() {} };
+  const tr = L.tr;
+
+  // Country, tax, category and payment names are shown in the visitor's language: keep the English
+  // originals and swap the displayed text when the language changes.
+  function applyLangData() {
+    const swap = (o, keys) => {
+      o._en = o._en || Object.fromEntries(keys.filter((k) => typeof o[k] === "string").map((k) => [k, o[k]]));
+      for (const k of Object.keys(o._en)) o[k] = tr(o._en[k]);
+    };
+    for (const c of D.countries) swap(c, ["name", "short", "taxName", "taxText"]);
+    swap(INDIA, ["name", "short"]);
+    for (const c of D.categories) swap(c, ["label"]);
+    for (const m of D.paymentMethods) swap(m, ["label", "hint"]);
+  }
+  applyLangData();
 
   // ---------- Safe storage ----------
   const store = {
@@ -24,7 +42,9 @@
     country: store.get("country", "best"),
     stateCode: store.get("state", "CA"),
     provCode: store.get("prov", "ON"),
-    forexFee: store.get("forex", 0),
+    pay: null,
+    forexFee: 0,
+    bank: store.get("bank", false),
     customs: store.get("customs", false),
     refund: store.get("refund", true),
     category: "all",
@@ -38,6 +58,15 @@
     history: null
   };
   if (state.country !== "best" && !CMAP[state.country]) state.country = "best";
+  // How you pay abroad: a preset (card, forex card, cash…) or your own % (older visits saved only the %)
+  const PAY = D.paymentMethods;
+  const payInfo = (id) => PAY.find((m) => m.id === id) || PAY[0];
+  {
+    const savedFee = store.get("forex", null);
+    state.pay = PAY.some((m) => m.id === store.get("pay", null)) ? store.get("pay", null) : savedFee === null ? PAY[0].id : "custom";
+    const fee = state.pay === "custom" ? Number(savedFee) : payInfo(state.pay).fee;
+    state.forexFee = isFinite(fee) && fee >= 0 && fee <= 20 ? fee : 0;
+  }
 
   // ---------- Formatting ----------
   const fmtINR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -60,11 +89,11 @@
   const cinfo = (cc) => (cc === "in" ? INDIA : CMAP[cc]);
 
   function ago(iso) {
-    if (!iso) return "unknown";
+    if (!iso) return tr("unknown");
     const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-    if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`;
-    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-    return `${Math.round(s / 86400)} d ago`;
+    if (s < 3600) return tr("{n} min ago", { n: Math.max(1, Math.round(s / 60)) });
+    if (s < 86400) return tr("{n} h ago", { n: Math.round(s / 3600) });
+    return tr("{n} d ago", { n: Math.round(s / 86400) });
   }
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 
@@ -127,15 +156,21 @@
 
   function variantIndex(p) { return Math.min(state.variant[p.id] ?? 0, p.variants.length - 1); }
 
+  // Instant cashback with Indian bank cards on the official store (read by the price bot), when switched on
+  const cashbackOk = (p, list) => !!(p.cb && fxOk(p.cb.a) && p.cb.a < list / 2 && list >= (p.cb.min || 0));
+  const bankCut = (p, list) => (state.bank && cashbackOk(p, list) ? p.cb.a : 0);
+
   function calc(p, vi = variantIndex(p), cc = state.country) {
     const v = p.variants[vi];
-    const inrPrice = v.p.in.a;
-    const inBase = inrPrice / (1 + p.gst / 100);
+    const inList = v.p.in.a;
+    const cb = bankCut(p, inList);
+    const inrPrice = inList - cb;
+    const inBase = inList / (1 + p.gst / 100);
     const all = COUNTRIES.map((c) => calcCountry(p, v, c.code)).filter(Boolean).sort((a, b) => a.landed - b.landed);
     const best = all[0] || null;
     const t = cc === "best" ? best : all.find((x) => x.cc === cc) || null;
     const diff = t ? inrPrice - t.landed : null;
-    return { p, v, vi, inr: inrPrice, inBase, gstAmt: inrPrice - inBase, all, best, t, diff, diffPct: t ? (diff / inrPrice) * 100 : null };
+    return { p, v, vi, inr: inrPrice, inList, cb, inBase, gstAmt: inList - inBase, all, best, t, diff, diffPct: t ? (diff / inrPrice) * 100 : null };
   }
 
   // ---------- Freshness badges ----------
@@ -143,12 +178,24 @@
   function badgeHTML(entries) {
     const es = entries.filter(Boolean);
     const live = es.filter((e) => e.c && !e.m);
-    if (!live.length) return `<span class="badge badge--manual" title="Entered by hand — not checked automatically">Manual price</span>`;
+    if (!live.length) return `<span class="badge badge--manual" title="${tr("Entered by hand — not checked automatically")}">${tr("Manual price")}</span>`;
     const t = live.map((e) => e.c).sort()[0];
     if (live.some((e) => e.stale) || Date.now() - new Date(t) > OLD)
-      return `<span class="badge badge--stale" title="Last successful check">Checked ${ago(t)}</span>`;
-    if (live.length < es.length) return `<span class="badge badge--partial" title="One price is entered by hand">Partly live · ${ago(t)}</span>`;
-    return `<span class="badge badge--live" title="Read from the official stores">Live · ${ago(t)}</span>`;
+      return `<span class="badge badge--stale" title="${tr("Last successful check")}">${tr("Checked {when}", { when: ago(t) })}</span>`;
+    if (live.length < es.length) return `<span class="badge badge--partial" title="${tr("One price is entered by hand")}">${tr("Partly live · {when}", { when: ago(t) })}</span>`;
+    return `<span class="badge badge--live" title="${tr("Read from the official stores")}">${tr("Live · {when}", { when: ago(t) })}</span>`;
+  }
+
+  // ---------- Price drops (flagged by the price bot from history.json) ----------
+  function dropHTML(e, cur) {
+    const lo = e && e.lo;
+    if (!lo || typeof lo.was !== "number" || !isFinite(lo.was) || !(lo.d > 0 && lo.d < 1000) || !(lo.was > e.a)) return "";
+    return `<div class="price__drop" title="${tr("Was {was} in the last {n} days", { was: esc(money(cur, lo.was)), n: Math.round(lo.d) })}">🔻 ${tr("Lowest in {n} days", { n: Math.round(lo.d) })}</div>`;
+  }
+  const hasDrop = (p) => p.variants.some((v) => Object.values(v.p).some((e) => e && e.lo));
+  function offerHintHTML(r) {
+    if (r.cb || !cashbackOk(r.p, r.inList)) return "";
+    return `<div class="price__offer" title="${tr("Instant cashback with {banks} cards on the official store", { banks: esc(r.p.cb.banks.join(", ")) })}">💳 ${tr("{amt} off with bank cards", { amt: inr(r.p.cb.a) })}</div>`;
   }
 
   // ---------- Compatibility ----------
@@ -170,27 +217,30 @@
     const w = state.watch[wkey(r.p, r.v)];
     if (!w) return null;
     const drops = [];
-    if (r.inr < w.inr - 1) drops.push(`India ↓ ${inr(w.inr - r.inr)}`);
-    if (r.best && w.best && r.best.landed < w.best * 0.99) drops.push(`Abroad ↓ ${inr(w.best - r.best.landed)}`);
+    if (r.inList < w.inr - 1) drops.push(`${tr("India")} ↓ ${inr(w.inr - r.inList)}`);
+    if (r.best && w.best && r.best.landed < w.best * 0.99) drops.push(`${tr("Abroad")} ↓ ${inr(w.best - r.best.landed)}`);
     return drops.length ? drops.join(" · ") : null;
   }
   function toggleWatch(p, vi) {
     const r = calc(p, vi);
     const k = wkey(p, r.v);
-    if (state.watch[k]) { delete state.watch[k]; toast("Removed from your watchlist"); }
-    else { state.watch[k] = { inr: r.inr, best: r.best ? r.best.landed : null, t: Date.now() }; toast("Watching — we'll flag any price drop when you come back"); }
+    if (state.watch[k]) { delete state.watch[k]; toast(tr("Removed from your watchlist")); }
+    else { state.watch[k] = { inr: r.inList, best: r.best ? r.best.landed : null, t: Date.now() }; toast(tr("Watching — we'll flag any price drop when you come back")); }
     store.set("watch", state.watch);
   }
 
+  // " after refund" / " incl. tax" / " + tax" after a price abroad
+  const suffix = (x) => ` ${x.refund ? tr("after refund") : x.c.taxIncluded ? tr("incl. tax") : tr("+ tax")}`;
+
   // ---------- Verdict ----------
-  const BAN_TEXT = "India bans importing drones (DGFT, Feb 2022) — customs usually detains or seizes a drone bought abroad. Prices abroad are shown for reference only.";
+  const BAN_TEXT = () => tr("India bans importing drones (DGFT, Feb 2022) — customs usually detains or seizes a drone bought abroad. Prices abroad are shown for reference only.");
   function verdictHTML(r) {
-    if (r.p.importBan) return `<div class="verdict verdict--ban"><span>⛔ Can't bring into India — import banned</span></div>`;
-    if (!r.t) return `<div class="verdict verdict--even"><span>No ${esc(state.country === "best" ? "foreign" : CMAP[state.country].short)} price to compare</span></div>`;
-    const where = r.t.c.short;
-    if (Math.abs(r.diffPct) < 1) return `<div class="verdict verdict--even"><span>About the same as in ${esc(where)}</span></div>`;
-    if (r.diff > 0) return `<div class="verdict verdict--us"><span>Save ${inr(r.diff)} buying in ${esc(where)}</span><span class="verdict__pct">${pct(r.diffPct)}</span></div>`;
-    return `<div class="verdict verdict--in"><span>India is ${inr(-r.diff)} cheaper</span><span class="verdict__pct">${pct(-r.diffPct)}</span></div>`;
+    if (r.p.importBan) return `<div class="verdict verdict--ban"><span>⛔ ${tr("Can't bring into India — import banned")}</span></div>`;
+    if (!r.t) return `<div class="verdict verdict--even"><span>${state.country === "best" ? tr("No foreign price to compare") : tr("No {where} price to compare", { where: esc(CMAP[state.country].short) })}</span></div>`;
+    const where = esc(r.t.c.short);
+    if (Math.abs(r.diffPct) < 1) return `<div class="verdict verdict--even"><span>${tr("About the same as in {where}", { where })}</span></div>`;
+    if (r.diff > 0) return `<div class="verdict verdict--us"><span>${tr("Save {amt} buying in {where}", { amt: inr(r.diff), where })}</span><span class="verdict__pct">${pct(r.diffPct)}</span></div>`;
+    return `<div class="verdict verdict--in"><span>${tr("India is {amt} cheaper", { amt: inr(-r.diff) })}</span><span class="verdict__pct">${pct(-r.diffPct)}</span></div>`;
   }
 
   // ---------- Grid ----------
@@ -198,6 +248,7 @@
     const q = state.query.trim().toLowerCase();
     const list = PRODUCTS.filter((p) => {
       if (state.category === "watching") { if (!p.variants.some((v) => state.watch[wkey(p, v)])) return false; }
+      else if (state.category === "drops") { if (!hasDrop(p)) return false; }
       else if (state.category !== "all" && p.category !== state.category) return false;
       return !q || `${p.brand} ${p.name} ${p.category} ${p.variants.map((v) => v.label).join(" ")}`.toLowerCase().includes(q);
     }).map((p) => calc(p));
@@ -224,7 +275,7 @@
     return `
     <article class="card${drop ? " card--drop" : ""}" style="animation-delay:${Math.min(i, 12) * 30}ms" data-id="${esc(p.id)}">
       ${mediaHTML(p)}
-      ${drop ? `<div class="drop-flag">🔔 Price drop since you saved it: ${esc(drop)}</div>` : ""}
+      ${drop ? `<div class="drop-flag">🔔 ${tr("Price drop since you saved it:")} ${esc(drop)}</div>` : ""}
       <div class="card__head">
         <div class="card__title">
           <div class="card__brand">${esc(p.brand)}</div>
@@ -232,35 +283,37 @@
           ${badgeHTML([v.p.in, t && t.e])}
         </div>
         <div class="card__tools">
-          <button class="mini-btn${watched ? " is-on" : ""}" data-action="watch" aria-pressed="${watched}" aria-label="${watched ? "Stop watching" : "Watch price"}" title="Watch price">${I.heart}</button>
-          <button class="mini-btn${inCompare ? " is-on" : ""}" data-action="compare" aria-pressed="${inCompare}" aria-label="${inCompare ? "Remove from" : "Add to"} comparison" title="Compare">${inCompare ? I.check : I.plus}</button>
+          <button class="mini-btn${watched ? " is-on" : ""}" data-action="watch" aria-pressed="${watched}" aria-label="${watched ? tr("Stop watching") : tr("Watch price")}" title="${tr("Watch price")}">${I.heart}</button>
+          <button class="mini-btn${inCompare ? " is-on" : ""}" data-action="compare" aria-pressed="${inCompare}" aria-label="${inCompare ? tr("Remove from comparison") : tr("Add to comparison")}" title="${tr("Compare")}">${inCompare ? I.check : I.plus}</button>
         </div>
       </div>
-      ${p.variants.length > 1 ? `<div class="variants" role="group" aria-label="Variant">
+      ${p.variants.length > 1 ? `<div class="variants" role="group" aria-label="${tr("Variant")}">
         ${p.variants.map((x, j) => `<button class="variant" data-action="variant" data-v="${j}" aria-pressed="${j === vi}">${esc(x.label)}</button>`).join("")}
       </div>` : `<div class="variants"><span class="variant" aria-pressed="true">${esc(v.label)}</span></div>`}
       <div class="prices">
         <div class="price ${indiaWins ? "is-winner" : ""}">
-          ${indiaWins ? '<span class="crown">Best</span>' : ""}
-          <div class="price__flag">🇮🇳 India</div>
+          ${indiaWins ? `<span class="crown">${tr("Best")}</span>` : ""}
+          <div class="price__flag">🇮🇳 ${tr("India")}</div>
           <div class="price__val">${inr(r.inr)}</div>
-          <div class="price__sub">incl. ${p.gst}% GST</div>
+          <div class="price__sub">${r.cb ? tr("after {amt} bank cashback", { amt: inr(r.cb) }) : tr("incl. {n}% GST", { n: p.gst })}</div>
+          ${dropHTML(v.p.in, "INR")}${offerHintHTML(r)}
         </div>
         <div class="price ${abroadWins ? "is-winner" : ""}">
-          ${abroadWins ? '<span class="crown">Best</span>' : ""}
+          ${abroadWins ? `<span class="crown">${tr("Best")}</span>` : ""}
           ${t ? `<div class="price__flag">${t.c.flag} ${esc(t.c.short)}</div>
           <div class="price__val">${inr(t.landed)}</div>
-          <div class="price__sub">${esc(money(t.c.cur, t.netLocal))}${t.refund ? " after refund" : t.c.taxIncluded ? " incl. tax" : " + tax"}${t.duty ? " + duty" : ""}</div>`
-          : `<div class="price__flag">${state.country === "best" ? "🌍 Abroad" : `${CMAP[state.country].flag} ${esc(CMAP[state.country].short)}`}</div><div class="price__val price__val--na">—</div><div class="price__sub">Not compared here</div>`}
+          <div class="price__sub">${esc(money(t.c.cur, t.netLocal))}${suffix(t)}${t.duty ? ` ${tr("+ duty")}` : ""}</div>
+          ${dropHTML(t.e, t.c.cur)}`
+          : `<div class="price__flag">${state.country === "best" ? `🌍 ${tr("Abroad")}` : `${CMAP[state.country].flag} ${esc(CMAP[state.country].short)}`}</div><div class="price__val price__val--na">—</div><div class="price__sub">${tr("Not compared here")}</div>`}
         </div>
       </div>
       ${verdictHTML(r)}
       ${state.country !== "best" && r.best && t && r.best.cc !== t.cc && r.best.landed < t.landed - 500
-        ? `<div class="hint">🌍 Even cheaper in ${r.best.c.flag} ${esc(r.best.c.short)}: ${inr(r.best.landed)}</div>` : ""}
-      ${warns ? `<div class="hint hint--warn">⚠️ ${warns} thing${warns > 1 ? "s" : ""} to know before buying in ${esc(t.c.short)}</div>` : ""}
+        ? `<div class="hint">🌍 ${tr("Even cheaper in {where}: {amt}", { where: `${r.best.c.flag} ${esc(r.best.c.short)}`, amt: inr(r.best.landed) })}</div>` : ""}
+      ${warns ? `<div class="hint hint--warn">⚠️ ${tr(warns > 1 ? "{n} things to know before buying in {where}" : "{n} thing to know before buying in {where}", { n: warns, where: esc(t.c.short) })}</div>` : ""}
       <div class="card__foot">
-        <button class="btn btn--block" data-action="detail">${I.chart} Full breakdown</button>
-        <button class="btn btn--icon" data-action="basket" title="Add to trip basket" aria-label="Add to trip basket" ${t && !p.importBan ? "" : "disabled"}>${I.bag}</button>
+        <button class="btn btn--block" data-action="detail">${I.chart} ${tr("Full breakdown")}</button>
+        <button class="btn btn--icon" data-action="basket" title="${tr("Add to trip basket")}" aria-label="${tr("Add to trip basket")}" ${t && !p.importBan ? "" : "disabled"}>${I.bag}</button>
       </div>
     </article>`;
   }
@@ -283,24 +336,24 @@
           ${badgeHTML(all.map((x) => x.e))}
         </div>
       </div>
-      ${p.variants.length > 1 ? `<div class="variants" role="group" aria-label="Variant">
+      ${p.variants.length > 1 ? `<div class="variants" role="group" aria-label="${tr("Variant")}">
         ${p.variants.map((x, j) => `<button class="variant" data-action="variant" data-v="${j}" aria-pressed="${j === vi}">${esc(x.label)}</button>`).join("")}
       </div>` : `<div class="variants"><span class="variant" aria-pressed="true">${esc(v.label)}</span></div>`}
-      ${best ? `<div class="verdict verdict--us"><span>Cheapest in ${best.c.flag} ${esc(best.c.short)}: ${inr(best.landed)}</span></div>` : ""}
+      ${best ? `<div class="verdict verdict--us"><span>${tr("Cheapest in {where}: {amt}", { where: `${best.c.flag} ${esc(best.c.short)}`, amt: inr(best.landed) })}</span></div>` : ""}
       <div class="rank-list">
         ${all.map((x, j) => {
           const d = x.landed - best.landed;
           return `<a class="rank" href="${esc(safeUrl(x.e.s))}" target="_blank" rel="noopener">
             <span class="rank__n">${j + 1}</span>
-            <span class="rank__c">${x.c.flag} ${esc(x.c.short)}${x.e.m ? " <small>(manual)</small>" : ""}</span>
-            <span class="rank__local">${esc(money(x.c.cur, x.netLocal))}${x.refund ? " after refund" : x.c.taxIncluded ? " incl. tax" : " + tax"}</span>
+            <span class="rank__c">${x.c.flag} ${esc(x.c.short)}${x.e.m ? ` <small>${tr("(manual)")}</small>` : ""}</span>
+            <span class="rank__local">${esc(money(x.c.cur, x.netLocal))}${suffix(x)}</span>
             <span class="rank__inr">${inr(x.landed)}</span>
-            <span class="rank__d ${j ? "is-bad" : "is-good"}">${j ? "+" + inr(d) : "Cheapest"}</span>
+            <span class="rank__d ${j ? "is-bad" : "is-good"}">${j ? "+" + inr(d) : tr("Cheapest")}</span>
           </a>`;
         }).join("")}
       </div>
-      ${p.inRef ? `<div class="hint">🇮🇳 Grey import in India: about ${inr(p.inRef.a)}${ref > 0 ? ` — ${inr(ref)} more than ${esc(best.c.short)}` : ""}. ${esc(p.inRef.text || "")}</div>` : ""}
-      ${state.customs && best && best.duty ? `<div class="hint">🧳 Includes about ${inr(best.duty)} Indian customs duty above the ${inr(D.customs.allowanceInr)} allowance.</div>` : ""}
+      ${p.inRef ? `<div class="hint">🇮🇳 ${tr("Grey import in India: about {amt}", { amt: inr(p.inRef.a) })}${ref > 0 ? ` — ${tr("{amt} more than {where}", { amt: inr(ref), where: esc(best.c.short) })}` : ""}. ${esc(p.inRef.text || "")}</div>` : ""}
+      ${state.customs && best && best.duty ? `<div class="hint">🧳 ${tr("Includes about {amt} Indian customs duty above the {allow} allowance.", { amt: inr(best.duty), allow: inr(D.customs.allowanceInr) })}</div>` : ""}
       ${p.note ? `<div class="hint">💡 ${esc(p.note)}</div>` : ""}
       ${warns ? `<div class="hint hint--warn">⚠️ ${(compatFor(p, best.cc).filter((x) => x.level !== "ok").map((x) => esc(x.text))).join(" ")}</div>` : ""}
     </article>`;
@@ -310,7 +363,7 @@
     if (state.category === "notinindia") {
       const q = state.query.trim().toLowerCase();
       const list = ABROAD.filter((p) => !q || `${p.brand} ${p.name} ${p.category}`.toLowerCase().includes(q));
-      $("#grid").innerHTML = `<div class="abroad-intro"><b>🌐 Not sold officially in India.</b> These are compared country against country — ranked by total cost in rupees, with local tax, tourist VAT refunds, your card's forex fee${state.customs ? " and Indian customs duty" : ""}. Tap a country to open its store.</div>`
+      $("#grid").innerHTML = `<div class="abroad-intro"><b>🌐 ${tr("Not sold officially in India.")}</b> ${state.customs ? tr("These are compared country against country — ranked by total cost in rupees, with local tax, tourist VAT refunds, your forex fee and Indian customs duty. Tap a country to open its store.") : tr("These are compared country against country — ranked by total cost in rupees, with local tax, tourist VAT refunds and your forex fee. Tap a country to open its store.")}</div>`
         + list.map(abroadCardHTML).join("");
       $("#empty").hidden = !!list.length;
       return;
@@ -320,11 +373,14 @@
     const empty = !items.length;
     $("#empty").hidden = !empty;
     if (empty && state.category === "watching") {
-      $("#emptyTitle").textContent = "Nothing on your watchlist yet";
-      $("#emptyText").textContent = "Tap ♥ on any product to watch its price — we'll flag drops when you come back.";
+      $("#emptyTitle").textContent = tr("Nothing on your watchlist yet");
+      $("#emptyText").textContent = tr("Tap ♥ on any product to watch its price — we'll flag drops when you come back.");
+    } else if (empty && state.category === "drops") {
+      $("#emptyTitle").textContent = tr("No price drops right now");
+      $("#emptyText").textContent = tr("Products show up here when a store price falls to its lowest in the last 30 days.");
     } else {
-      $("#emptyTitle").textContent = "No products found";
-      $("#emptyText").textContent = "Try a different search or category.";
+      $("#emptyTitle").textContent = tr("No products found");
+      $("#emptyText").textContent = tr("Try a different search or category.");
     }
   }
 
@@ -347,17 +403,18 @@
     const rs = PRODUCTS.filter((p) => !p.importBan).map((p) => calc(p, 0)).filter((r) => r.t);
     const cheaper = rs.filter((r) => r.diff > 0).length;
     const avg = rs.length ? rs.reduce((s, r) => s + r.diffPct, 0) / rs.length : 0;
-    const where = state.country === "best" ? "abroad" : `in ${CMAP[state.country].short}`;
+    const where = state.country === "best" ? tr("abroad") : tr("in {where}", { where: esc(CMAP[state.country].short) });
     $("#stats").innerHTML = `
-      <div class="stat"><b>${PRODUCTS.length}</b> products</div>
-      <div class="stat"><b>${cheaper}/${rs.length}</b> cheaper ${esc(where)}</div>
-      <div class="stat">Avg. saving ${esc(where)} <b>${avg.toFixed(1)}%</b></div>`;
+      <div class="stat">${tr("{n} products", { n: `<b>${PRODUCTS.length}</b>` })}</div>
+      <div class="stat">${tr("{n} cheaper {where}", { n: `<b>${cheaper}/${rs.length}</b>`, where })}</div>
+      <div class="stat">${tr("Avg. saving {where}", { where })} <b>${avg.toFixed(1)}%</b></div>`;
   }
 
   function renderChips() {
     const counts = PRODUCTS.reduce((m, p) => ((m[p.category] = (m[p.category] || 0) + 1), m), {});
     counts.notinindia = ABROAD.length;
     counts.watching = PRODUCTS.filter((p) => p.variants.some((v) => state.watch[wkey(p, v)])).length;
+    counts.drops = PRODUCTS.filter(hasDrop).length;
     $("#chips").innerHTML = D.categories.map((c) => `
       <button class="chip" role="tab" data-cat="${c.id}" aria-selected="${state.category === c.id}">
         ${esc(c.label)}<span>${c.id === "all" ? PRODUCTS.length : counts[c.id] || 0}</span>
@@ -373,11 +430,11 @@
   function renderCountryChips() {
     const sel = state.country === "best" ? null : CMAP[state.country];
     $("#regionTabs").innerHTML = `
-      <button class="rtab rtab--best" role="tab" data-region="best" aria-selected="${!sel}"><span aria-hidden="true">🌍</span> Cheapest</button>` +
+      <button class="rtab rtab--best" role="tab" data-region="best" aria-selected="${!sel}"><span aria-hidden="true">🌍</span> ${tr("Cheapest")}</button>` +
       REGIONS.map((r) => {
         const n = COUNTRIES.filter((c) => c.region === r.id).length;
         const pick = sel && sel.region === r.id ? `<span class="rtab__pick" aria-hidden="true">${sel.flag}</span>` : `<span class="rtab__n">${n}</span>`;
-        return `<button class="rtab" role="tab" data-region="${r.id}" aria-selected="${uiRegion === r.id}" aria-expanded="${uiRegion === r.id}">${esc(r.label)}${pick}</button>`;
+        return `<button class="rtab" role="tab" data-region="${r.id}" aria-selected="${uiRegion === r.id}" aria-expanded="${uiRegion === r.id}">${esc(tr(r.label))}${pick}</button>`;
       }).join("");
     const list = uiRegion ? COUNTRIES.filter((c) => c.region === uiRegion) : [];
     $("#countryChips").hidden = !list.length;
@@ -395,17 +452,17 @@
     const unit = cur === "VND" ? 10000 : cur === "KRW" ? 1000 : 1;  // "₫10,000 = ₹35.12" reads better than "₫1 = ₹0.0035"
     $("#rateText").innerHTML = `${esc(money(cur, unit))} = <strong>₹${(r * unit).toFixed(cur === "THB" || cur === "JPY" ? 3 : 2)}</strong>`;
     $("#rateDot").classList.toggle("is-live", state.fxLive);
-    $("#ratePill").title = state.fxLive ? "Live mid-market rate" : "Rate from the last price update";
+    $("#ratePill").title = state.fxLive ? tr("Live mid-market rate") : tr("Rate from the last price update");
   }
 
   function renderRules() {
     $("#rulesTable").innerHTML = `
-      <thead><tr><th>Country</th><th>Tax in shop price</th><th>Tourist refund</th><th>Notes</th></tr></thead>
+      <thead><tr><th>${tr("Country")}</th><th>${tr("Tax in shop price")}</th><th>${tr("Tourist refund")}</th><th>${tr("Notes")}</th></tr></thead>
       <tbody>
-        <tr><td>🇮🇳 India</td><td>18% GST included</td><td>—</td><td>MRP always includes GST</td></tr>
+        <tr><td>🇮🇳 ${tr("India")}</td><td>${tr("18% GST included")}</td><td>—</td><td>${tr("MRP always includes GST")}</td></tr>
         ${COUNTRIES.map((c) => `<tr><td>${c.flag} ${esc(c.name)}</td>
-          <td>${c.taxIncluded ? (c.taxText ? esc(c.taxText) : `${c.vat}% ${c.taxName} included`) : c.salesTax === "province" ? "GST/HST added at checkout (5–15% by province)" : "Sales tax added at checkout (0–10% by state)"}</td>
-          <td>${c.refund ? `✅ ~${Math.round((c.vat / (100 + c.vat)) * c.refund.share * 100 * 10) / 10}% of price` : "❌ None"}</td>
+          <td>${c.taxIncluded ? (c.taxText ? esc(c.taxText) : tr("{n}% {tax} included", { n: c.vat, tax: esc(c.taxName) })) : c.salesTax === "province" ? tr("GST/HST added at checkout (5–15% by province)") : tr("Sales tax added at checkout (0–10% by state)")}</td>
+          <td>${c.refund ? `✅ ${tr("~{n}% of price", { n: Math.round((c.vat / (100 + c.vat)) * c.refund.share * 100 * 10) / 10 })}` : `❌ ${tr("None")}`}</td>
           <td>${esc(c.refundNote)}</td></tr>`).join("")}
       </tbody>`;
   }
@@ -427,21 +484,21 @@
     return state.history;
   }
   function sparkSVG(series, cur) {
-    if (!series || series.length < 2) return `<div class="spark__empty">Not enough history yet — we record a price every day, so this chart fills in over time.</div>`;
+    if (!series || series.length < 2) return `<div class="spark__empty">${tr("Not enough history yet — we record a price every day, so this chart fills in over time.")}</div>`;
     const W = 320, H = 70, pad = 4;
     const vals = series.map((x) => x[1]);
     const min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
     const pts = series.map((x, i) => `${(pad + (i * (W - 2 * pad)) / (series.length - 1)).toFixed(1)},${(H - pad - ((x[1] - min) * (H - 2 * pad)) / span).toFixed(1)}`).join(" ");
     const last = series[series.length - 1], first = series[0];
     const change = last[1] - first[1];
-    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Price history"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-      <div class="spark__meta"><span>${esc(first[0])}</span><span>Low ${esc(money(cur, min))} · High ${esc(money(cur, max))}</span><span class="${change < 0 ? "is-good" : change > 0 ? "is-bad" : ""}">${change === 0 ? "No change" : (change < 0 ? "↓ " : "↑ ") + esc(money(cur, Math.abs(change)))}</span></div>`;
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${tr("Price history")}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="spark__meta"><span>${esc(first[0])}</span><span>${tr("Low {lo} · High {hi}", { lo: esc(money(cur, min)), hi: esc(money(cur, max)) })}</span><span class="${change < 0 ? "is-good" : change > 0 ? "is-bad" : ""}">${change === 0 ? tr("No change") : (change < 0 ? "↓ " : "↑ ") + esc(money(cur, Math.abs(change)))}</span></div>`;
   }
   async function fillHistory(p, v, cc) {
     const h = await loadHistory();
     const el = $("#historyBox");
     if (!el || el.dataset.key !== `${p.id}|${v.label}|${cc}`) return;
-    const rows = [["in", "🇮🇳 India"], [cc, `${CMAP[cc].flag} ${CMAP[cc].short}`]];
+    const rows = [["in", `🇮🇳 ${tr("India")}`], [cc, `${CMAP[cc].flag} ${CMAP[cc].short}`]];
     el.innerHTML = rows.map(([c, name]) => `<div class="spark__row"><div class="spark__label">${esc(name)}</div>${sparkSVG(h[`${p.id}|${v.label}|${c}`], cinfo(c).cur)}</div>`).join("");
   }
 
@@ -450,7 +507,7 @@
   function srcRow(label, e) {
     if (!e || !e.s) return "";
     const h = host(e.s) + (/\/(in|ae|sg|uk|th(-en)?)(\/|$)/.exec(new URL(e.s).pathname)?.[0]?.replace(/\/$/, "") || "");
-    const when = e.m ? " · entered by hand" : e.c ? ` · ${ago(e.c)}${e.stale ? " (last known)" : ""}` : "";
+    const when = e.m ? ` · ${tr("entered by hand")}` : e.c ? ` · ${ago(e.c)}${e.stale ? ` ${tr("(last known)")}` : ""}` : "";
     return `<div class="row"><span>${esc(label)}</span><span><a href="${esc(safeUrl(e.s))}" target="_blank" rel="noopener">${esc(h)} ↗</a>${esc(when)}</span></div>`;
   }
 
@@ -472,9 +529,9 @@
           <h2 id="detailTitle">${esc(p.name)}</h2>
         </div>
         <div class="sheet__actions">
-          <button class="icon-btn" data-act="share" aria-label="Share this comparison" title="Share">${I.share}</button>
-          <button class="icon-btn${watched ? " is-on" : ""}" data-act="watch" aria-label="Watch price" title="Watch price">${I.heart}</button>
-          <button class="icon-btn" data-close aria-label="Close">${I.close}</button>
+          <button class="icon-btn" data-act="share" aria-label="${tr("Share this comparison")}" title="${tr("Share")}">${I.share}</button>
+          <button class="icon-btn${watched ? " is-on" : ""}" data-act="watch" aria-label="${tr("Watch price")}" title="${tr("Watch price")}">${I.heart}</button>
+          <button class="icon-btn" data-close aria-label="${tr("Close")}">${I.close}</button>
         </div>
       </div>
       <div class="sharebar" id="shareBar" hidden></div>
@@ -484,83 +541,87 @@
       </div>` : ""}
 
       <div class="breakdown breakdown--rank">
-        <div class="breakdown__title">🌍 Where is it cheapest? <small>landed cost in ₹ · tap a country</small></div>
+        <div class="breakdown__title">🌍 ${tr("Where is it cheapest?")} <small>${tr("landed cost in ₹ · tap a country")}</small></div>
         ${rank.map((x, i) => {
           const ci = cinfo(x.cc);
           const sel = t && x.cc === t.cc;
           const d = x.cc === "in" ? "" : r.inr - x.landed;
           return `<button class="rank${sel ? " is-sel" : ""}${x.cc === "in" ? " is-india" : ""}" data-act="cc" data-cc="${x.cc}" ${x.cc === "in" ? "disabled" : ""}>
             <span class="rank__n">${i + 1}</span>
-            <span class="rank__c">${ci.flag} ${esc(ci.short)}${x.manual ? ' <small>(manual)</small>' : ""}</span>
+            <span class="rank__c">${ci.flag} ${esc(ci.short)}${x.manual ? ` <small>${tr("(manual)")}</small>` : ""}</span>
             <span class="rank__local">${esc(money(x.cur, x.local))}</span>
             <span class="rank__inr">${inr(x.landed)}</span>
-            <span class="rank__d ${d > 0 ? "is-good" : d < 0 ? "is-bad" : ""}">${x.cc === "in" ? "India" : (d > 0 ? "−" : "+") + inr(Math.abs(d))}</span>
+            <span class="rank__d ${d > 0 ? "is-good" : d < 0 ? "is-bad" : ""}">${x.cc === "in" ? tr("India") : (d > 0 ? "−" : "+") + inr(Math.abs(d))}</span>
           </button>`;
         }).join("")}
       </div>
 
-      ${p.importBan ? `<div class="note note--ban"><span>⛔</span><span><b>Can't bring it home:</b> ${esc(BAN_TEXT)}</span></div>` : ""}
+      ${p.importBan ? `<div class="note note--ban"><span>⛔</span><span><b>${tr("Can't bring it home:")}</b> ${esc(BAN_TEXT())}</span></div>` : ""}
       ${t ? `
       <div class="big-verdict ${tone}">
-        <strong>${Math.abs(r.diffPct) < 1 ? "≈ Same" : inr(Math.abs(r.diff))}</strong>
-        <span>${Math.abs(r.diffPct) < 1 ? "No meaningful difference" : r.diff > 0 ? `cheaper in ${esc(t.c.name)} (${pct(r.diffPct)})` : `cheaper in India (${pct(-r.diffPct)})`}</span>
+        <strong>${Math.abs(r.diffPct) < 1 ? tr("≈ Same") : inr(Math.abs(r.diff))}</strong>
+        <span>${Math.abs(r.diffPct) < 1 ? tr("No meaningful difference") : r.diff > 0 ? tr("cheaper in {where} ({pct})", { where: esc(t.c.name), pct: pct(r.diffPct) }) : tr("cheaper in India ({pct})", { pct: pct(-r.diffPct) })}</span>
       </div>
 
       <div class="breakdown">
-        <div class="breakdown__title">${t.c.flag} Buying in ${esc(t.c.name)} <small>${t.c.taxIncluded ? "" : esc(salesPlace(t.c).name || "")}</small></div>
-        <div class="row"><span>${p.basis === "store" ? "Store price" : "List price"}${t.c.taxIncluded ? (t.c.taxText ? ` (${esc(t.c.taxText)})` : ` (incl. ${t.c.vat}% ${t.c.taxName})`) : " (pre-tax)"}</span><span>${esc(money(t.c.cur, t.local))}</span></div>
+        <div class="breakdown__title">${t.c.flag} ${tr("Buying in {where}", { where: esc(t.c.name) })} <small>${t.c.taxIncluded ? "" : esc(salesPlace(t.c).name || "")}</small></div>
+        <div class="row"><span>${p.basis === "store" ? tr("Store price") : tr("List price")}${t.c.taxIncluded ? (t.c.taxText ? ` (${esc(t.c.taxText)})` : ` (${tr("incl. {n}% {tax}", { n: t.c.vat, tax: esc(t.c.taxName) })})`) : ` (${tr("pre-tax")})`}</span><span>${esc(money(t.c.cur, t.local))}</span></div>
         ${t.c.taxIncluded
-          ? !t.c.vat ? "" : `<div class="row row--muted"><span>…of which ${t.c.taxName}</span><span>${esc(money(t.c.cur, t.vatPart))}</span></div>`
-          : `<div class="row"><span>${esc(t.c.salesTax === "province" ? "GST/HST" : "Sales tax")} (${salesRate(t.c)}%)</span><span>+ ${esc(money(t.c.cur, t.tax))}</span></div>`}
-        ${t.refund ? `<div class="row"><span>Tourist ${t.c.taxName} refund</span><span class="is-good">− ${esc(money(t.c.cur, t.refund))}</span></div>` : ""}
-        ${t.refundBlocked ? `<div class="row row--muted"><span>Below the minimum spend for a tourist refund</span><span></span></div>` : ""}
-        <div class="row"><span>You pay</span><span>${esc(money(t.c.cur, t.netLocal))}</span></div>
-        <div class="row row--muted"><span>Rate ${esc(money(t.c.cur, 1))} = ₹${(state.fx.INR / state.fx[t.c.cur]).toFixed(2)}${state.forexFee ? ` + ${state.forexFee}% card fee` : ""}</span><span>× ${t.rate.toFixed(2)}</span></div>
-        <div class="row"><span>In rupees</span><span>${inr(t.netInr)}</span></div>
-        ${state.customs ? `<div class="row"><span>Customs duty (${D.customs.dutyRate}% above ${inr(D.customs.allowanceInr)})</span><span>+ ${inr(t.duty)}</span></div>` : ""}
-        <div class="row row--total"><span>${state.customs ? "Landed cost in India" : "Total cost"}</span><span>${inr(t.landed)}</span></div>
-      </div>` : `<div class="note"><span>ℹ️</span><span>No foreign price to compare for this variant.</span></div>`}
+          ? !t.c.vat ? "" : `<div class="row row--muted"><span>${tr("…of which {tax}", { tax: esc(t.c.taxName) })}</span><span>${esc(money(t.c.cur, t.vatPart))}</span></div>`
+          : `<div class="row"><span>${t.c.salesTax === "province" ? "GST/HST" : tr("Sales tax")} (${salesRate(t.c)}%)</span><span>+ ${esc(money(t.c.cur, t.tax))}</span></div>`}
+        ${t.refund ? `<div class="row"><span>${tr("Tourist {tax} refund", { tax: esc(t.c.taxName) })}</span><span class="is-good">− ${esc(money(t.c.cur, t.refund))}</span></div>` : ""}
+        ${t.refundBlocked ? `<div class="row row--muted"><span>${tr("Below the minimum spend for a tourist refund")}</span><span></span></div>` : ""}
+        <div class="row"><span>${tr("You pay")}</span><span>${esc(money(t.c.cur, t.netLocal))}</span></div>
+        <div class="row row--muted"><span>${tr("Rate")} ${esc(money(t.c.cur, 1))} = ₹${(state.fx.INR / state.fx[t.c.cur]).toFixed(2)}${state.forexFee ? ` + ${state.forexFee}% (${esc(payInfo(state.pay).label.toLowerCase())})` : ""}</span><span>× ${t.rate.toFixed(2)}</span></div>
+        <div class="row"><span>${tr("In rupees")}</span><span>${inr(t.netInr)}</span></div>
+        ${state.customs ? `<div class="row"><span>${tr("Customs duty ({n}% above {allow})", { n: D.customs.dutyRate, allow: inr(D.customs.allowanceInr) })}</span><span>+ ${inr(t.duty)}</span></div>` : ""}
+        <div class="row row--total"><span>${state.customs ? tr("Landed cost in India") : tr("Total cost")}</span><span>${inr(t.landed)}</span></div>
+      </div>` : `<div class="note"><span>ℹ️</span><span>${tr("No foreign price to compare for this variant.")}</span></div>`}
 
       <div class="breakdown">
-        <div class="breakdown__title">🇮🇳 Buying in India <small>${p.basis === "store" ? "store price" : "MRP"} incl. GST</small></div>
-        <div class="row"><span>Base price (excl. GST)</span><span>${inr(r.inBase)}</span></div>
+        <div class="breakdown__title">🇮🇳 ${tr("Buying in India")} <small>${p.basis === "store" ? tr("store price incl. GST") : tr("MRP incl. GST")}</small></div>
+        <div class="row"><span>${tr("Base price (excl. GST)")}</span><span>${inr(r.inBase)}</span></div>
         <div class="row"><span>GST (${p.gst}%)</span><span>+ ${inr(r.gstAmt)}</span></div>
-        <div class="row row--total"><span>${p.basis === "store" ? "Store price" : "MRP"}</span><span>${inr(r.inr)}</span></div>
-        ${r.v.p.in.sale ? `<div class="row"><span>💳 On sale right now (official store)</span><span class="is-good">${inr(r.v.p.in.sale)}</span></div>` : ""}
-        ${r.v.p.in.l ? `<div class="row row--muted"><span>MRP</span><span>${inr(r.v.p.in.l)}</span></div>` : ""}
+        <div class="row ${r.cb ? "" : "row--total"}"><span>${p.basis === "store" ? tr("Store price") : tr("MRP")}</span><span>${inr(r.inList)}</span></div>
+        ${cashbackOk(p, r.inList) ? `<div class="row"><span>💳 ${tr("Instant cashback with {banks} cards", { banks: esc(p.cb.banks.join(", ")) })}${r.cb ? "" : ` <small>${tr("(switch on “Count Indian bank offers” to use it)")}</small>`}</span><span class="is-good">− ${inr(p.cb.a)}</span></div>` : ""}
+        ${r.cb ? `<div class="row row--total"><span>${tr("With bank offer")}</span><span>${inr(r.inr)}</span></div>` : ""}
+        ${r.v.p.in.sale ? `<div class="row"><span>💳 ${tr("On sale right now (official store)")}</span><span class="is-good">${inr(r.v.p.in.sale)}</span></div>` : ""}
+        ${r.v.p.in.l ? `<div class="row row--muted"><span>${tr("MRP")}</span><span>${inr(r.v.p.in.l)}</span></div>` : ""}
       </div>
 
       ${compat.length ? `<div class="breakdown">
-        <div class="breakdown__title">🔌 Will it work in India? <small>${t.c.flag} ${esc(t.c.short)} model</small></div>
+        <div class="breakdown__title">🔌 ${tr("Will it work in India?")} <small>${tr("{where} model", { where: `${t.c.flag} ${esc(t.c.short)}` })}</small></div>
         ${compat.map((x) => `<div class="compat compat--${x.level}"><span>${x.level === "ok" ? "✅" : x.level === "no" ? "⛔" : "⚠️"}</span><span>${esc(x.text)}</span></div>`).join("")}
       </div>` : ""}
 
       ${t ? `<div class="breakdown">
-        <div class="breakdown__title">📈 Price history <small>official store price</small></div>
-        <div class="spark-box" id="historyBox" data-key="${esc(`${p.id}|${r.v.label}|${t.cc}`)}"><div class="spark__empty">Loading…</div></div>
+        <div class="breakdown__title">📈 ${tr("Price history")} <small>${tr("official store price")}</small></div>
+        <div class="spark-box" id="historyBox" data-key="${esc(`${p.id}|${r.v.label}|${t.cc}`)}"><div class="spark__empty">${tr("Loading…")}</div></div>
       </div>` : ""}
 
       ${(p.offers && p.offers.length) ? `<div class="breakdown">
-        <div class="breakdown__title">🏷️ Offers in India</div>
+        <div class="breakdown__title">🏷️ ${tr("Offers in India")}</div>
         ${p.offers.map((o) => `<div class="row"><span>${esc(o.text)}</span><span>${o.url ? `<a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">${esc(host(o.url))} ↗</a>` : ""}</span></div>`).join("")}
       </div>` : ""}
 
       <div class="breakdown">
-        <div class="breakdown__title">🔗 Price sources ${badgeHTML([r.v.p.in, t && t.e])}</div>
-        ${srcRow("India price", r.v.p.in)}
-        ${t ? srcRow(`${t.c.short} price`, t.e) : ""}
-        ${p.basis === "store" ? `<div class="row row--muted"><span>Compared on the current selling price at each official store</span><span></span></div>` : ""}
-        ${t && t.e.l ? `<div class="row row--muted"><span>${esc(t.c.short)} list price</span><span>${esc(money(t.c.cur, t.e.l))}</span></div>` : ""}
-        ${t && t.e.sale ? `<div class="row row--muted"><span>${esc(t.c.short)} sale price right now</span><span>${esc(money(t.c.cur, t.e.sale))}</span></div>` : ""}
-        ${t && t.e.oos ? `<div class="row row--muted"><span>⚠️ Currently out of stock in ${esc(t.c.short)}</span><span></span></div>` : ""}
-        ${(t && t.e.m) || r.v.p.in.m ? `<div class="row row--muted"><span>Prices marked “entered by hand” aren't checked automatically — confirm with the store before buying.</span><span></span></div>` : ""}
+        <div class="breakdown__title">🔗 ${tr("Price sources")} ${badgeHTML([r.v.p.in, t && t.e])}</div>
+        ${srcRow(tr("India price"), r.v.p.in)}
+        ${t ? srcRow(tr("{where} price", { where: t.c.short }), t.e) : ""}
+        ${p.basis === "store" ? `<div class="row row--muted"><span>${tr("Compared on the current selling price at each official store")}</span><span></span></div>` : ""}
+        ${t && t.e.l ? `<div class="row row--muted"><span>${tr("{where} list price", { where: esc(t.c.short) })}</span><span>${esc(money(t.c.cur, t.e.l))}</span></div>` : ""}
+        ${t && t.e.sale ? `<div class="row row--muted"><span>${tr("{where} sale price right now", { where: esc(t.c.short) })}</span><span>${esc(money(t.c.cur, t.e.sale))}</span></div>` : ""}
+        ${t && t.e.oos ? `<div class="row row--muted"><span>⚠️ ${tr("Currently out of stock in {where}", { where: esc(t.c.short) })}</span><span></span></div>` : ""}
+        ${(t && t.e.m) || r.v.p.in.m ? `<div class="row row--muted"><span>${tr("Prices marked “entered by hand” aren't checked automatically — confirm with the store before buying.")}</span><span></span></div>` : ""}
       </div>
 
+      ${cashbackOk(p, r.inList) ? `<div class="note"><span>💳</span><span><b>${tr("Bank offer:")}</b> ${tr("{amt} instant cashback on the official store with {banks} cards (orders of {min}+; limits per card apply). Read {when} from {link} — offers change often, so check before you buy.", { amt: inr(p.cb.a), banks: esc(p.cb.banks.join(", ")), min: inr(p.cb.min || 0), when: ago(p.cb.c), link: `<a href="${esc(safeUrl(p.cb.s))}" target="_blank" rel="noopener">${esc(host(p.cb.s))} ↗</a>` })}</span></div>` : ""}
       ${t ? `<div class="note note--refund"><span>🧾</span><span>${esc(t.c.refundNote)}</span></div>` : ""}
-      ${p.note ? `<div class="note"><span>💡</span><span><b>Good to know:</b> ${esc(p.note)}</span></div>` : ""}
-      ${t && !p.importBan && !state.customs && t.netInr > D.customs.allowanceInr ? `<div class="note"><span>🧳</span><span><b>Carrying it home?</b> This is above the ${inr(D.customs.allowanceInr)} duty-free allowance — with customs duty it would cost about ${inr(t.netInr + ((t.netInr - D.customs.allowanceInr) * D.customs.dutyRate) / 100)}.</span></div>` : ""}
+      ${t ? `<div class="note"><span>💱</span><span><b>${tr("Paying abroad:")}</b> ${esc(tr(D.payTips))}</span></div>` : ""}
+      ${p.note ? `<div class="note"><span>💡</span><span><b>${tr("Good to know:")}</b> ${esc(p.note)}</span></div>` : ""}
+      ${t && !p.importBan && !state.customs && t.netInr > D.customs.allowanceInr ? `<div class="note"><span>🧳</span><span><b>${tr("Carrying it home?")}</b> ${tr("This is above the {allow} duty-free allowance — with customs duty it would cost about {amt}.", { allow: inr(D.customs.allowanceInr), amt: inr(t.netInr + ((t.netInr - D.customs.allowanceInr) * D.customs.dutyRate) / 100) })}</span></div>` : ""}
 
-      ${t && !p.importBan ? `<div class="sheet__cta"><button class="btn btn--primary btn--block" data-act="basket">${I.bag} Add to trip basket (${t.c.flag} ${esc(t.c.short)})</button></div>` : ""}
+      ${t && !p.importBan ? `<div class="sheet__cta"><button class="btn btn--primary btn--block" data-act="basket">${I.bag} ${tr("Add to trip basket")} (${t.c.flag} ${esc(t.c.short)})</button></div>` : ""}
     `;
   }
 
@@ -616,8 +677,8 @@
   }
   async function copyShare(p) {
     const { url, text } = shareInfo(p);
-    try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Link copied — paste it in WhatsApp or anywhere"); }
-    catch { prompt("Copy this link:", url); }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); toast(tr("Link copied — paste it in WhatsApp or anywhere")); }
+    catch { prompt(tr("Copy this link:"), url); }
   }
   async function share(p) {
     const info = shareInfo(p);
@@ -635,9 +696,9 @@
       <a class="sharebar__btn sharebar__btn--wa" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
       <a class="sharebar__btn" href="https://t.me/share/url?url=${encodeURIComponent(info.url)}&text=${encodeURIComponent(info.text)}" target="_blank" rel="noopener">Telegram</a>
       <a class="sharebar__btn" href="https://x.com/intent/post?text=${msg}" target="_blank" rel="noopener">X</a>
-      <a class="sharebar__btn" href="mailto:?subject=${encodeURIComponent(info.title)}&body=${msg}">Email</a>
-      <button class="sharebar__btn" type="button" data-act="copylink">Copy link</button>
-      ${navigator.share ? `<button class="sharebar__btn" type="button" data-act="nativeshare">More…</button>` : ""}`;
+      <a class="sharebar__btn" href="mailto:?subject=${encodeURIComponent(info.title)}&body=${msg}">${tr("Email")}</a>
+      <button class="sharebar__btn" type="button" data-act="copylink">${tr("Copy link")}</button>
+      ${navigator.share ? `<button class="sharebar__btn" type="button" data-act="nativeshare">${tr("More…")}</button>` : ""}`;
     bar.hidden = false;
   }
 
@@ -646,7 +707,7 @@
     const i = state.compare.indexOf(id);
     if (i >= 0) state.compare.splice(i, 1);
     else {
-      if (state.compare.length >= 4) return toast("You can compare up to 4 products");
+      if (state.compare.length >= 4) return toast(tr("You can compare up to 4 products"));
       state.compare.push(id);
     }
     renderGrid();
@@ -657,11 +718,11 @@
     $("#trayCount").textContent = `(${state.compare.length})`;
     $("#trayItems").innerHTML = state.compare.map((id) => {
       const p = PRODUCTS.find((x) => x.id === id);
-      return `<span class="tray__item">${esc(p.name)}<button data-remove="${id}" aria-label="Remove ${esc(p.name)}">×</button></span>`;
+      return `<span class="tray__item">${esc(p.name)}<button data-remove="${id}" aria-label="${tr("Remove")} ${esc(p.name)}">×</button></span>`;
     }).join("");
   }
   function openCompare() {
-    if (state.compare.length < 2) return toast("Add at least 2 products to compare");
+    if (state.compare.length < 2) return toast(tr("Add at least 2 products to compare"));
     const rows = state.compare.map((id) => calc(PRODUCTS.find((x) => x.id === id)));
     const cell = (r, cc) => {
       const x = r.all.find((a) => a.cc === cc);
@@ -672,17 +733,17 @@
     $("#compareBody").innerHTML = `
       <div class="grabber"></div>
       <div class="sheet__head">
-        <div><h2 id="compareTitle">Side-by-side comparison</h2>
-        <div class="price__sub">Landed cost in ₹${state.refund ? " · with tourist refunds" : ""}${state.customs ? " · incl. customs" : ""} · ★ cheapest</div></div>
-        <div class="sheet__actions"><button class="icon-btn" data-close aria-label="Close">${I.close}</button></div>
+        <div><h2 id="compareTitle">${tr("Side-by-side comparison")}</h2>
+        <div class="price__sub">${tr("Landed cost in ₹")}${state.refund ? ` · ${tr("with tourist refunds")}` : ""}${state.customs ? ` · ${tr("incl. customs")}` : ""} · ★ ${tr("cheapest")}</div></div>
+        <div class="sheet__actions"><button class="icon-btn" data-close aria-label="${tr("Close")}">${I.close}</button></div>
       </div>
       <div class="table-wrap">
         <table class="cmp">
           <thead><tr><th></th>${rows.map((r) => `<th>${esc(r.p.name)}<br><small style="font-weight:500;color:var(--text-3)">${esc(r.v.label)}</small></th>`).join("")}</tr></thead>
           <tbody>
-            <tr class="strong"><td>🇮🇳 India</td>${rows.map((r) => `<td>${inr(r.inr)}</td>`).join("")}</tr>
+            <tr class="strong"><td>🇮🇳 ${tr("India")}</td>${rows.map((r) => `<td>${inr(r.inr)}</td>`).join("")}</tr>
             ${COUNTRIES.map((c) => `<tr><td>${c.flag} ${esc(c.short)}</td>${rows.map((r) => cell(r, c.code)).join("")}</tr>`).join("")}
-            <tr class="strong"><td>Best saving</td>${rows.map((r) => r.best ? `<td class="${r.inr - r.best.landed > 0 ? "is-good" : "is-bad"}">${r.inr - r.best.landed > 0 ? "" : "−"}${inr(Math.abs(r.inr - r.best.landed))}<br><small>${r.best.c.flag} ${esc(r.best.c.short)}</small></td>` : "<td>—</td>").join("")}</tr>
+            <tr class="strong"><td>${tr("Best saving")}</td>${rows.map((r) => r.best ? `<td class="${r.inr - r.best.landed > 0 ? "is-good" : "is-bad"}">${r.inr - r.best.landed > 0 ? "" : "−"}${inr(Math.abs(r.inr - r.best.landed))}<br><small>${r.best.c.flag} ${esc(r.best.c.short)}</small></td>` : "<td>—</td>").join("")}</tr>
           </tbody>
         </table>
       </div>`;
@@ -692,12 +753,12 @@
   // ---------- Trip basket ----------
   function addToBasket(p, vi, cc) {
     const r = calc(p, vi, cc);
-    if (!r.t) return toast("No foreign price to add");
-    if (p.importBan) return toast("Drones can't be brought into India — not added");
+    if (!r.t) return toast(tr("No foreign price to add"));
+    if (p.importBan) return toast(tr("Drones can't be brought into India — not added"));
     state.basket.push({ id: p.id, label: r.v.label, cc: r.t.cc });
     store.set("basket", state.basket);
     renderBasketCount();
-    toast(`Added ${p.name} (${r.t.c.flag} ${r.t.c.short}) to your trip basket`);
+    toast(tr("Added {name} ({where}) to your trip basket", { name: p.name, where: `${r.t.c.flag} ${r.t.c.short}` }));
   }
   function renderBasketCount() {
     const n = state.basket.length;
@@ -715,7 +776,7 @@
       state.customs = false; // basket applies customs to the whole trip, not per item
       const x = calcCountry(p, v, b.cc);
       state.customs = saveCustoms;
-      return x ? { i, b, p, v, x, inrPrice: v.p.in.a } : null;
+      return x ? { i, b, p, v, x, inrPrice: v.p.in.a - bankCut(p, v.p.in.a) } : null;
     }).filter(Boolean);
   }
   function basketHTML() {
@@ -730,38 +791,38 @@
     return `
       <div class="grabber"></div>
       <div class="sheet__head">
-        <div><h2 id="basketTitle">🧳 Trip basket</h2><div class="price__sub">Everything you plan to bring home — duty is worked out on the total</div></div>
-        <div class="sheet__actions"><button class="icon-btn" data-close aria-label="Close">${I.close}</button></div>
+        <div><h2 id="basketTitle">🧳 ${tr("Trip basket")}</h2><div class="price__sub">${tr("Everything you plan to bring home — duty is worked out on the total")}</div></div>
+        <div class="sheet__actions"><button class="icon-btn" data-close aria-label="${tr("Close")}">${I.close}</button></div>
       </div>
-      ${!lines.length ? `<div class="empty"><div class="empty__icon">🛍️</div><h3>Your basket is empty</h3><p>Use the bag button on any product to add it with the country you'd buy it in.</p></div>` : `
+      ${!lines.length ? `<div class="empty"><div class="empty__icon">🛍️</div><h3>${tr("Your basket is empty")}</h3><p>${tr("Use the bag button on any product to add it with the country you'd buy it in.")}</p></div>` : `
       <div class="basket">
         ${lines.map((l) => `
           <div class="bline">
             <div class="bline__main">
               <div class="bline__name">${esc(l.p.name)} <small>${esc(l.v.label)}</small></div>
-              <select class="bline__cc" data-bi="${l.i}" aria-label="Country for ${esc(l.p.name)}">
+              <select class="bline__cc" data-bi="${l.i}" aria-label="${tr("Country for")} ${esc(l.p.name)}">
                 ${COUNTRIES.filter((c) => l.v.p[c.code]).map((c) => `<option value="${c.code}" ${c.code === l.b.cc ? "selected" : ""}>${c.flag} ${esc(c.short)} — ${esc(money(c.cur, l.v.p[c.code].a))}</option>`).join("")}
               </select>
             </div>
-            <div class="bline__price"><b>${inr(l.x.netInr)}</b><small>India ${inr(l.inrPrice)}</small></div>
-            <button class="mini-btn" data-bremove="${l.i}" aria-label="Remove">${I.close}</button>
+            <div class="bline__price"><b>${inr(l.x.netInr)}</b><small>${tr("India")} ${inr(l.inrPrice)}</small></div>
+            <button class="mini-btn" data-bremove="${l.i}" aria-label="${tr("Remove")}">${I.close}</button>
           </div>`).join("")}
       </div>
       <div class="breakdown">
-        <div class="row"><span>Adults travelling (each gets ${inr(D.customs.allowanceInr)} duty-free)</span>
-          <span class="stepper"><button data-trav="-1" aria-label="Fewer travellers">−</button><b>${state.travellers}</b><button data-trav="1" aria-label="More travellers">+</button></span></div>
-        <div class="row"><span>Bought abroad (after tax${state.refund ? " & refunds" : ""})</span><span>${inr(abroad)}</span></div>
-        <div class="row row--muted"><span>Duty-free allowance</span><span>− ${inr(Math.min(abroad, allowance))}</span></div>
-        <div class="row"><span>Customs duty (${D.customs.dutyRate}% on ${inr(dutiable)})</span><span>+ ${inr(duty)}</span></div>
-        <div class="row row--total"><span>Total landed cost</span><span>${inr(total)}</span></div>
-        <div class="row"><span>Same items bought in India</span><span>${inr(india)}</span></div>
+        <div class="row"><span>${tr("Adults travelling (each gets {allow} duty-free)", { allow: inr(D.customs.allowanceInr) })}</span>
+          <span class="stepper"><button data-trav="-1" aria-label="${tr("Fewer travellers")}">−</button><b>${state.travellers}</b><button data-trav="1" aria-label="${tr("More travellers")}">+</button></span></div>
+        <div class="row"><span>${state.refund ? tr("Bought abroad (after tax & refunds)") : tr("Bought abroad (after tax)")}</span><span>${inr(abroad)}</span></div>
+        <div class="row row--muted"><span>${tr("Duty-free allowance")}</span><span>− ${inr(Math.min(abroad, allowance))}</span></div>
+        <div class="row"><span>${tr("Customs duty ({n}% on {amt})", { n: D.customs.dutyRate, amt: inr(dutiable) })}</span><span>+ ${inr(duty)}</span></div>
+        <div class="row row--total"><span>${tr("Total landed cost")}</span><span>${inr(total)}</span></div>
+        <div class="row"><span>${state.bank ? tr("Same items bought in India (with bank offers)") : tr("Same items bought in India")}</span><span>${inr(india)}</span></div>
       </div>
       <div class="big-verdict ${save > 0 ? "verdict--us" : "verdict--in"}">
         <strong>${inr(Math.abs(save))}</strong>
-        <span>${save > 0 ? "saved by buying abroad" : "cheaper to buy everything in India"}</span>
+        <span>${save > 0 ? tr("saved by buying abroad") : tr("cheaper to buy everything in India")}</span>
       </div>
-      <div class="note"><span>ℹ️</span><span>Each adult's allowance only covers goods in their own baggage, and one person's allowance can't be pooled. Declare items above the allowance at the red channel. Laptops and phones in use are usually treated as personal effects — rules are simplified here.</span></div>
-      <div class="sheet__cta"><button class="btn btn--ghost btn--block" data-bclear>Empty basket</button></div>`}
+      <div class="note"><span>ℹ️</span><span>${tr("Each adult's allowance only covers goods in their own baggage, and one person's allowance can't be pooled. Declare items above the allowance at the red channel. Laptops and phones in use are usually treated as personal effects — rules are simplified here.")}</span></div>
+      <div class="sheet__cta"><button class="btn btn--ghost btn--block" data-bclear>${tr("Empty basket")}</button></div>`}
     `;
   }
   function openBasket() {
@@ -820,7 +881,39 @@
       const d = watchDrop(calc(p, vi));
       if (d) drops.push(`${p.name}: ${d}`);
     }
-    if (drops.length) setTimeout(() => toast(`🔔 Price drop on ${drops.length} watched item${drops.length > 1 ? "s" : ""} — ${drops[0]}`), 900);
+    if (drops.length) setTimeout(() => toast(`🔔 ${tr(drops.length > 1 ? "Price drop on {n} watched items" : "Price drop on {n} watched item", { n: drops.length })} — ${drops[0]}`), 900);
+  }
+
+  // ---------- Payment method picker ----------
+  function syncPay() {
+    const pm = $("#payMethod");
+    pm.innerHTML = PAY.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}${m.fee === null ? "" : ` — ${m.fee}%`}</option>`).join("");
+    pm.value = state.pay;
+    $("#forexInput").value = state.forexFee;
+    $("#payHint").textContent = payInfo(state.pay).hint;
+  }
+
+  // ---------- Language (English / हिन्दी) ----------
+  function renderLang() {
+    const hi = L.lang() === "hi";
+    const b = $("#langToggle");
+    b.textContent = hi ? "EN" : "हि";
+    b.setAttribute("aria-label", hi ? "Switch to English" : "हिन्दी में देखें");
+    b.title = hi ? "English" : "हिन्दी";
+  }
+  function switchLang() {
+    L.set(L.lang() === "hi" ? "en" : "hi");
+    L.apply(document);
+    applyLangData();
+    renderLang();
+    syncPay();
+    renderChips();
+    renderRules();
+    renderAll();
+    renderFreshness();
+    if (detail && $("#detailDialog").open) openDetail(detail.id, detail.cc);
+    if ($("#basketDialog").open) openBasket();
+    if ($("#compareDialog").open) openCompare();
   }
 
   // ---------- Events ----------
@@ -834,9 +927,29 @@
     ps.value = state.provCode;
     ps.addEventListener("change", () => { state.provCode = ps.value; store.set("prov", ps.value); renderAll(); });
 
+    const pm = $("#payMethod");
     const fi = $("#forexInput");
-    fi.value = state.forexFee;
-    fi.addEventListener("input", () => { state.forexFee = Math.max(0, parseFloat(fi.value) || 0); store.set("forex", state.forexFee); renderAll(); });
+    syncPay();
+    pm.addEventListener("change", () => {
+      state.pay = pm.value;
+      if (payInfo(state.pay).fee !== null) state.forexFee = payInfo(state.pay).fee;
+      store.set("pay", state.pay); store.set("forex", state.forexFee);
+      syncPay(); renderAll();
+    });
+    fi.addEventListener("input", () => {
+      state.forexFee = Math.min(20, Math.max(0, parseFloat(fi.value) || 0));
+      state.pay = "custom";
+      pm.value = "custom"; $("#payHint").textContent = payInfo("custom").hint;
+      store.set("pay", state.pay); store.set("forex", state.forexFee);
+      renderAll();
+    });
+
+    renderLang();
+    $("#langToggle").addEventListener("click", switchLang);
+
+    const bt = $("#bankToggle");
+    bt.checked = state.bank;
+    bt.addEventListener("change", () => { state.bank = bt.checked; store.set("bank", bt.checked); renderAll(); });
 
     const ct = $("#customsToggle");
     ct.checked = state.customs;
@@ -949,12 +1062,15 @@
     // Hide product photos that fail to load (replaces an inline onerror=, which the CSP forbids)
     document.addEventListener("error", (e) => { if (e.target instanceof HTMLImageElement && e.target.hasAttribute("data-hide-broken")) e.target.remove(); }, true);
 
-    const gen = P.generatedAt ? new Date(P.generatedAt) : null;
-    $("#updated").textContent = gen ? gen.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
-    $("#freshness").innerHTML = gen
-      ? `<span class="rate-pill__dot ${Date.now() - gen < 2 * 86400e3 ? "is-live" : ""}"></span> Prices checked ${ago(P.generatedAt)} from official stores in ${COUNTRIES.length + 1} countries`
-      : "Price data not loaded — run scripts/update_prices.py";
     $("#year").textContent = new Date().getFullYear();
+    renderFreshness();
+  }
+  function renderFreshness() {
+    const gen = P.generatedAt ? new Date(P.generatedAt) : null;
+    $("#updated").textContent = gen ? gen.toLocaleString(L.lang() === "hi" ? "hi-IN" : "en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
+    $("#freshness").innerHTML = gen
+      ? `<span class="rate-pill__dot ${Date.now() - gen < 2 * 86400e3 ? "is-live" : ""}"></span> ${tr("Prices checked {when} from official stores in {n} countries", { when: ago(P.generatedAt), n: COUNTRIES.length + 1 })}`
+      : tr("Price data not loaded — run scripts/update_prices.py");
   }
 
   // ---------- Init ----------

@@ -291,6 +291,71 @@ PARSERS = {"apple_metrics": apple_metrics, "apple_pricekey": apple_pricekey,
            "apple_product": apple_product, "samsung": samsung}
 
 
+# ================================================================ Indian bank offers
+APPLE_CB_MIN = 10001   # Apple India: instant cashback needs a transaction of ₹10,001 or more
+APPLE_PART_RE = re.compile(r'"(?:spn|partNumber|btrOrFdPartNumber)"?[:=]"?(M[A-Z0-9]{4}HN/A)')
+
+
+def apple_part(page, prices):
+    """A part number for this product from its Apple India page, preferring one whose offer link has an India price we use."""
+    for ca, spn in re.findall(r'affordabilityData/overlay\?ca=([\d.]+)[^"\\]*?spn=(M[A-Z0-9]{4}HN/A)', page):
+        if float(ca) in prices:
+            return spn
+    m = APPLE_PART_RE.search(page) or re.search(r'spn=(M[A-Z0-9]{4}HN/A)', page)
+    return m.group(1) if m else None
+
+
+def apple_cashback(page, amount):
+    """Apple India's instant bank cashback for this product: {"a": ₹, "banks": [...], "min": ₹} or None.
+
+    Read from the same offer data apple.com/in shows under "Explore No Cost EMI and instant cashback".
+    """
+    part = apple_part(page, {amount})
+    if not part or amount < APPLE_CB_MIN:
+        return None
+    data = json.loads(fetch("https://www.apple.com/in/shop/financing/affordabilityData/overlay"
+                            f"?ca={amount:.2f}&ece=true&fae=true&spn={part}"))
+    banks = {}
+    for group in data["body"]["content"]["bankData"]["creditDebitBankList"]:
+        for b in group.get("bankDetails", []):
+            for o in b.get("installmentsOptions", []):
+                m = re.search(r"₹\s*([\d,]+(?:\.\d+)?)", o.get("cashbackSavingsText") or "")
+                if m:
+                    n = float(m.group(1).replace(",", ""))
+                    if 0 < n < amount / 2:   # sanity: a cashback is never half the price
+                        banks[clean(b["name"])] = max(banks.get(clean(b["name"]), 0), n)
+    if not banks:
+        return None
+    top = max(banks.values())
+    return {"a": top, "banks": sorted(k for k, v in banks.items() if v == top), "min": APPLE_CB_MIN}
+
+
+# ================================================================ price drops
+DROP_WINDOW = 30      # days
+DROP_MIN_DAYS = 7     # need at least a week of history before calling anything a "low"
+DROP_MIN_PCT = 1      # ignore wobbles under 1%
+
+
+def mark_drops(products, hist, today):
+    """Flag prices that just fell to their lowest in the last 30 days: e["lo"] = {"d": days, "was": highest}."""
+    start = datetime.fromisoformat(today).toordinal() - DROP_WINDOW
+    for p in products:
+        for v in p["variants"]:
+            for cc, e in v["p"].items():
+                e.pop("lo", None)
+                if e.get("m") or e.get("stale"):
+                    continue
+                series = [x for x in hist.get(f"{p['id']}|{v['label']}|{cc}", [])
+                          if datetime.fromisoformat(x[0]).toordinal() > start]
+                if len(series) < DROP_MIN_DAYS:
+                    continue
+                vals = [x[1] for x in series]
+                hi, lo = max(vals), min(vals)
+                if e["a"] <= lo and hi >= e["a"] * (1 + DROP_MIN_PCT / 100):
+                    first = datetime.fromisoformat(series[0][0]).toordinal()
+                    e["lo"] = {"d": datetime.fromisoformat(today).toordinal() - first + 1, "was": hi}
+
+
 # ================================================================ store-price products (TVs, Sony)
 def _walk(node):
     if isinstance(node, dict):
@@ -761,6 +826,7 @@ def update_history(products, stamp, gold=None, silver=None):
         del series[:-400]
     with open(HISTORY, "w", encoding="utf-8") as f:
         json.dump(hist, f, separators=(",", ":"))
+    return hist
 
 
 # ---------------------------------------------------------------- SEO pages
@@ -882,6 +948,14 @@ def main():
         base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan", "notInIndia", "inRef") if k in p}
         base.update(basis=p.get("basis", "list"), image=image or prev.get(p["id"], {}).get("image") or p.get("image"),
                     variants=variants)
+        if p.get("source", {}).get("type", "").startswith("apple") and "in" in variants[0]["p"]:
+            url = apple_url(p["source"]["path"], "in")
+            try:   # instant bank cashback on apple.com/in (optional: no offer is not a problem)
+                cb = apple_cashback(fetch(url), variants[0]["p"]["in"]["a"])
+                if cb:
+                    base["cb"] = dict(cb, s=url, c=stamp)
+            except Exception as ex:  # noqa: BLE001
+                problems.append(f"{p['id']} [in]: bank offer not read ({ex})")
         products.append(base)
         v0 = variants[0]
         print(f"  ✓ {p['name']} ({v0['label']}): " + "  ".join(
@@ -890,11 +964,12 @@ def main():
     fx = fetch_fx()
     gold = build_gold(fx, load_previous(), stamp, problems)
     silver = build_silver(fx, load_previous(), stamp, problems)
+    hist = update_history(products, stamp, gold, silver)
+    mark_drops(products, hist, stamp[:10])
     out = {"generatedAt": stamp, "fx": fx, "gold": gold, "silver": silver, "products": products, "problems": problems}
     with open(OUTPUT, "w", encoding="utf-8") as f:
         f.write("/* Generated by scripts/update_prices.py - do not edit by hand. Edit catalog.json instead. */\n")
         f.write("window.PRICES = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
-    update_history(products, stamp, gold, silver)
     if fx:
         write_pages(products, fx, stamp)
         write_gold_page(gold, fx, stamp)

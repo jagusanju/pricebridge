@@ -12,6 +12,10 @@ Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple a
 - **Trip basket** — add several items from different countries; customs duty is worked out on the total, with ₹75,000 allowance per adult traveller (Baggage Rules 2026)
 - **"Will it work in India?"** — eSIM-only iPhones, keyboard layouts, plugs, TV voltage/tuners, warranty rules per country
 - **Price history charts** — a daily price point per product, variant and country (`history.json`)
+- **🔻 Price drops** — the price bot flags any store price that has just fallen to its lowest in the last 30 days (`lo` in prices.js, from `history.json`; needs a week of history and a drop of 1%+). Cards show "Lowest in N days" and the "Price drops" chip lists them
+- **How you pay abroad** — credit/debit card (3.5% markup + 18% GST = 4.13%), low-forex card, zero-forex card, prepaid forex card, cash, or your own %; plus tips on DCC and TCS (`paymentMethods` / `payTips` in data.js)
+- **💳 Indian bank offers** — Apple India's instant cashback per product and bank, read every 6 hours from the offer data on apple.com/in (`cb` in prices.js). Shown on each card; the "Count Indian bank offers" switch takes it off the India price
+- **English / हिन्दी** — the हि button switches the page language in place (`i18n.js`: the English phrase is the key, so anything untranslated falls back to English). Product names and store notes stay in English. New UI text in app.js goes through `tr()` and needs a Hindi entry — a test checks this
 - **Watchlist + price-drop alerts** — tap ♥; when you come back, dropped prices are flagged (stored in your browser)
 - **Shareable links** — shared links point at the product's own page (`pricebridge.co.in/p/iphone-18-pro/#v=256GB&c=ae`), so WhatsApp/Telegram previews show the product photo and India price; the page forwards visitors to that exact comparison. Phones use the share sheet; computers get WhatsApp, Telegram, X, Email and Copy link buttons
 - **Official sale prices** — Samsung/LG/Sony sale and MRP prices shown in the breakdown; optional `offers` per product in `catalog.json`

@@ -6,6 +6,20 @@ window.PRICE_DATA = {
   // Fallback exchange rates (units per 1 USD), used only if live rates can't be loaded
   fallbackFx: { INR: 88.5, USD: 1, AED: 3.6725, SGD: 1.30, GBP: 0.76, THB: 34.5, AUD: 1.52, NZD: 1.70, CAD: 1.38, JPY: 150, EUR: 0.86, HKD: 7.8, MYR: 4.3, VND: 26000, KRW: 1400, SAR: 3.75, QAR: 3.64, OMR: 0.385 },
 
+  /*
+   * How you pay abroad: % added on top of the mid-market exchange rate (typical values; banks differ).
+   * Indian cards charge a forex markup plus 18% GST on that markup (3.5% → 4.13%).
+   */
+  paymentMethods: [
+    { id: "card", label: "Credit / debit card", fee: 4.13, hint: "Most Indian cards: 3.5% forex markup + 18% GST on it." },
+    { id: "lowfx", label: "Low-forex credit card", fee: 2.36, hint: "Premium and travel credit cards: about 2% markup + 18% GST." },
+    { id: "zero", label: "Zero-forex card", fee: 0, hint: "Some travel cards charge no markup; you pay about the mid-market rate." },
+    { id: "forexcard", label: "Prepaid forex card", fee: 2, hint: "Loaded at the bank's card rate, typically 1.5–2.5% above the mid-market rate." },
+    { id: "cash", label: "Cash from a money changer", fee: 2, hint: "Typical spread at Indian money changers: about 1.5–3%." },
+    { id: "custom", label: "My own %", fee: null, hint: "Type your card's or exchange's total markup (incl. GST)." }
+  ],
+  payTips: "Always pay in the local currency: if the shop or card machine offers to charge you in rupees (dynamic currency conversion), it usually adds another 3–7%. Forex cards, cash and debit cards count towards the RBI's LRS limit, and above ₹10 lakh a year 20% TCS is collected (you can claim it back against your income tax); international credit-card spends currently don't attract TCS.",
+
   // India customs rules for personal baggage (approximate, for guidance only)
   customs: {
     allowanceInr: 75000,   // duty-free allowance per adult passenger (Baggage Rules 2026, from 2 Feb 2026; was ₹50,000)
@@ -203,6 +217,7 @@ window.PRICE_DATA = {
   categories: [
     { id: "all", label: "All" },
     { id: "watching", label: "♥ Watching" },
+    { id: "drops", label: "🔻 Price drops" },
     { id: "notinindia", label: "🌐 Not sold in India" },
     { id: "phone", label: "Phones" },
     { id: "tablet", label: "Tablets" },

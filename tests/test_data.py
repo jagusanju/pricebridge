@@ -107,6 +107,20 @@ class PricesData(unittest.TestCase):
         for p in self.P["products"]:
             self.assertIn(p["category"], cats, f"{p['id']} has unknown category {p['category']}")
 
+    def test_bank_offers_and_price_drops_are_sane(self):
+        for p in self.P["products"]:
+            cb = p.get("cb")
+            if cb:
+                inr = p["variants"][0]["p"]["in"]["a"]
+                self.assertTrue(0 < cb["a"] < inr / 2, f"{p['id']} cashback {cb['a']} looks wrong")
+                self.assertTrue(cb["banks"] and all(isinstance(b, str) and "<" not in b for b in cb["banks"]), p["id"])
+                self.assertTrue(cb["s"].startswith("https://"), p["id"])
+            for v in p["variants"]:
+                for cc, e in v["p"].items():
+                    lo = e.get("lo")
+                    if lo:
+                        self.assertTrue(lo["was"] > e["a"] and 0 < lo["d"] <= 31, f"{p['id']} {v['label']} {cc}: {lo}")
+
     def test_gold_and_silver(self):
         g, s = self.P["gold"]["local"], self.P["silver"]["local"]
         self.assertGreater(g["in"]["k24"], g["in"]["k22"] > 0)
@@ -130,6 +144,38 @@ class SiteConfig(unittest.TestCase):
         for c in self.D["countries"]:
             if c["code"] in u.CURRENCY:
                 self.assertEqual(c["cur"], u.CURRENCY[c["code"]], c["code"])
+
+    def test_payment_methods(self):
+        pm = self.D["paymentMethods"]
+        self.assertEqual(len({m["id"] for m in pm}), len(pm))
+        self.assertEqual(pm[-1]["id"], "custom")
+        for m in pm:
+            self.assertTrue(m["label"] and m["hint"], m["id"])
+            if m["id"] != "custom":
+                self.assertTrue(0 <= m["fee"] <= 10, f"{m['id']} fee {m['fee']}")
+
+    def test_every_hindi_phrase_has_matching_placeholders(self):
+        """A Hindi phrase must use exactly the {placeholders} of its English key, or values would go missing."""
+        import re
+        src = read_text(os.path.join(ROOT, "i18n.js"))
+        pairs = re.findall(r'^\s*"((?:[^"\\]|\\.)*)":\s*\n?\s*"((?:[^"\\]|\\.)*)"', src, re.M)
+        pairs += re.findall(r'"((?:[^"\\]|\\.)*)":\s*"((?:[^"\\]|\\.)*)"', src)
+        self.assertGreater(len(pairs), 150)
+        for en, hi in pairs:
+            self.assertEqual(sorted(re.findall(r"\{\w+\}", en)), sorted(re.findall(r"\{\w+\}", hi)), en)
+            self.assertNotRegex(hi, r"[<>]", en)
+
+    def test_app_phrases_are_translated(self):
+        """Every phrase app.js passes to tr() has a Hindi translation."""
+        import re
+        app, i18n = read_text(os.path.join(ROOT, "app.js")), read_text(os.path.join(ROOT, "i18n.js"))
+        keys = set(re.findall(r'tr\(\s*"((?:[^"\\]|\\.)*)"', app))
+        for m in re.finditer(r'tr\([^()]*?\?\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"', app):
+            keys |= {m.group(1), m.group(2)}
+        keys |= {c[k] for c in self.D["countries"] for k in ("name", "short") if c.get(k)}
+        keys |= {c["label"] for c in self.D["categories"]} | {m["label"] for m in self.D["paymentMethods"]}
+        missing = sorted(k for k in keys if json.dumps(k, ensure_ascii=False) + ":" not in i18n)
+        self.assertEqual(missing, [])
 
     def test_country_fields(self):
         regions = {"me", "asia", "europe", "americas", "oceania"}

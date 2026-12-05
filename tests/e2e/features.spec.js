@@ -1,0 +1,154 @@
+// Payment method, Indian bank offers, price-drop badges and the Hindi language switch.
+const { test, expect, inr, rupees, openHome } = require("./helpers");
+
+const card = (page, id) => page.locator(`#grid .card[data-id="${id}"]`);
+const ID = "iphone-17";
+
+// Serve prices.js with test data added (a bank offer and a 30-day low), the way the price bot writes them.
+async function withPriceData(page, change) {
+  await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
+    const res = await route.fetch();
+    const text = await res.text();
+    const i = text.indexOf("window.PRICES = ");
+    const data = JSON.parse(text.slice(i + 16).trim().replace(/;$/, ""));
+    change(data);
+    await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
+  });
+}
+const product = (data, id = ID) => data.products.find((p) => p.id === id);
+const addOffer = (banks = ["American Express", "Axis Bank", "ICICI Bank"]) => (data) => {
+  product(data).cb = { a: 1000, banks, min: 10001, s: "https://www.apple.com/in/shop/buy-iphone/iphone-17", c: data.generatedAt };
+};
+
+test.describe("how you pay abroad", () => {
+  test("a new visitor starts with the usual card fee, and other methods change the cost @mobile", async ({ page }) => {
+    await openHome(page);
+    await expect(page.locator("#payMethod")).toHaveValue("card");
+    await expect(page.locator("#forexInput")).toHaveValue("4.13");
+    await expect(page.locator("#payHint")).toContainText("3.5%");
+    const abroad = () => card(page, ID).locator(".price__val").nth(1).textContent().then(rupees);
+    const withCard = await abroad();
+    await page.selectOption("#payMethod", "zero");
+    await expect(page.locator("#forexInput")).toHaveValue("0");
+    await expect.poll(abroad).toBeLessThan(withCard);
+  });
+
+  test("typing your own % switches to 'My own %' and is remembered", async ({ page }) => {
+    await openHome(page);
+    await page.fill("#forexInput", "1.5");
+    await expect(page.locator("#payMethod")).toHaveValue("custom");
+    await page.reload();
+    await expect(page.locator("#payMethod")).toHaveValue("custom");
+    await expect(page.locator("#forexInput")).toHaveValue("1.5");
+    await page.selectOption("#payMethod", "cash");
+    await expect(page.locator("#forexInput")).toHaveValue("2");
+  });
+
+  test("the breakdown names the payment method and shows paying tips", async ({ page }) => {
+    await openHome(page);
+    await page.selectOption("#payMethod", "forexcard");
+    await card(page, ID).locator('[data-action="detail"]').click();
+    await expect(page.locator("#detailBody")).toContainText("prepaid forex card");
+    await expect(page.locator("#detailBody")).toContainText("Always pay in the local currency");
+  });
+});
+
+test.describe("Indian bank offers", () => {
+  test("the cashback is shown, and counted when switched on @mobile", async ({ page }) => {
+    await withPriceData(page, addOffer());
+    await openHome(page);
+    const c = card(page, ID);
+    const list = await page.evaluate((id) => window.PRICES.products.find((p) => p.id === id).variants[0].p.in.a, ID);
+    await expect(c.locator(".price__offer")).toContainText(`${inr(1000)} off with bank cards`);
+    await expect(c.locator(".price__val").first()).toHaveText(inr(list));
+    const saving = await c.locator(".verdict").textContent();
+
+    await page.locator("label.switch:has(#bankToggle)").click();
+    await expect(c.locator(".price__val").first()).toHaveText(inr(list - 1000));
+    await expect(c.locator(".price__sub").first()).toContainText("bank cashback");
+    await expect(c.locator(".verdict")).not.toHaveText(saving);
+
+    await c.locator('[data-action="detail"]').click();
+    await expect(page.locator("#detailBody")).toContainText("With bank offer");
+    await expect(page.locator("#detailBody")).toContainText("American Express, Axis Bank, ICICI Bank");
+    await page.locator("#detailBody [data-close]").click();
+    await expect(page.locator("#detailDialog")).toBeHidden();
+
+    await page.reload();                                      // the choice is remembered
+    await expect(page.locator("#bankToggle")).toBeChecked();
+    await expect(card(page, ID).locator(".price__val").first()).toHaveText(inr(list - 1000));
+  });
+
+  test("bank names from the store can't inject HTML", async ({ page }) => {
+    await withPriceData(page, addOffer(['<img src=x data-x="1" onerror="window.__pwned=1">', "Axis Bank"]));
+    await openHome(page);
+    await page.locator("label.switch:has(#bankToggle)").click();
+    await card(page, ID).locator('[data-action="detail"]').click();
+    await expect(page.locator("#detailBody")).toContainText("<img src=x");     // shown as text
+    await expect(page.locator("#detailBody img[data-x]")).toHaveCount(0);
+    expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
+  });
+});
+
+test.describe("price drops", () => {
+  test("a 30-day low gets a badge and shows under 'Price drops'", async ({ page }) => {
+    await withPriceData(page, (data) => {
+      for (const p of data.products) for (const v of p.variants) for (const e of Object.values(v.p)) delete e.lo;
+      const e = product(data).variants[0].p.in;
+      e.lo = { d: 30, was: e.a + 5000 };
+    });
+    await openHome(page);
+    await expect(card(page, ID).locator(".price__drop")).toContainText("Lowest in 30 days");
+    await expect(page.locator('#chips .chip[data-cat="drops"] span')).toHaveText("1");
+    await page.click('#chips .chip[data-cat="drops"]');
+    await expect(page.locator("#grid .card")).toHaveCount(1);
+    await expect(page.locator("#grid .card")).toHaveAttribute("data-id", ID);
+  });
+
+  test("no drops shows a friendly empty state", async ({ page }) => {
+    await withPriceData(page, (data) => {
+      for (const p of data.products) for (const v of p.variants) for (const e of Object.values(v.p)) delete e.lo;
+    });
+    await openHome(page);
+    await page.click('#chips .chip[data-cat="drops"]');
+    await expect(page.locator("#empty")).toBeVisible();
+    await expect(page.locator("#emptyTitle")).toHaveText("No price drops right now");
+  });
+});
+
+test.describe("Hindi", () => {
+  test("the language button switches the page to Hindi and back, without reloading @mobile", async ({ page }) => {
+    await openHome(page);
+    await page.evaluate(() => { window.__sameDocument = true; });
+    await page.click("#langToggle");
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    await expect(page.locator("h1")).toContainText("विदेश में या भारत में?");
+    await expect(page.locator("#grid .card .price__flag").first()).toContainText("भारत");
+    await expect(page.locator("#freshness")).toContainText("आधिकारिक स्टोर");
+    await expect(page.locator('#chips .chip[data-cat="phone"]')).toContainText("फ़ोन");
+    await expect(page.locator("#search")).toHaveAttribute("placeholder", /खोजें/);
+    expect(await page.evaluate(() => window.__sameDocument)).toBe(true);   // no page reload
+
+    await page.locator("#grid .card [data-action=detail]").first().click();
+    await expect(page.locator("#detailBody")).toContainText("सबसे सस्ता कहाँ?");
+    await page.locator("#detailBody [data-close]").click();
+    await expect(page.locator("#detailDialog")).toBeHidden();
+
+    await page.reload();                                                   // remembered
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    await expect(page.locator("h1")).toContainText("विदेश");
+    await page.click("#langToggle");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h1")).toContainText("abroad or in India?");
+    await expect(page.locator("#grid .card .price__flag").first()).toContainText("India");
+  });
+
+  test("prices stay the same in both languages", async ({ page }) => {
+    await openHome(page);
+    const prices = () => page.locator("#grid .card .price__val").allTextContents();
+    const en = await prices();
+    await page.click("#langToggle");
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    expect(await prices()).toEqual(en);
+  });
+});

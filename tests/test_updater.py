@@ -203,6 +203,80 @@ class BuildStore(unittest.TestCase):
         self.assertEqual(v[0]["p"]["us"]["a"], 549.0)
 
 
+
+class BankOffers(unittest.TestCase):
+    """Apple India instant cashback, read from the offer data behind "Explore No Cost EMI and instant cashback"."""
+    PAGE = ('<a href="/in/shop/financing/affordabilityData/overlay?ca=79900.00&amp;ece=true&amp;fae=true&amp;spn=MAAA4HN/A">x</a>'
+            '<a href="/in/shop/financing/affordabilityData/overlay?ca=99900.00&amp;ece=true&amp;fae=true&amp;spn=MBBB4HN/A">y</a>')
+
+    @staticmethod
+    def overlay(banks):
+        return json.dumps({"body": {"content": {"bankData": {"creditDebitBankList": [{"bankDetails": [
+            {"name": name, "installmentsOptions": [{"cashbackSavingsText": f"Cashback savings: ₹{amt:.2f}"}, {"cashbackSavingsText": None}]}
+            for name, amt in banks]}]}}}})
+
+    def url(self, ca, spn):
+        return f"https://www.apple.com/in/shop/financing/affordabilityData/overlay?ca={ca:.2f}&ece=true&fae=true&spn={spn}"
+
+    def test_reads_the_top_cashback_and_its_banks(self):
+        pages = {self.url(99900, "MBBB4HN/A"): self.overlay([("Axis Bank", 5000), ("American Express", 5000), ("Other Bank", 2000)])}
+        with mock.patch.object(u, "fetch", fake_fetch(pages)):
+            cb = u.apple_cashback(self.PAGE, 99900.0)
+        self.assertEqual(cb, {"a": 5000.0, "banks": ["American Express", "Axis Bank"], "min": 10001})
+
+    def test_uses_the_part_whose_price_matches(self):
+        self.assertEqual(u.apple_part(self.PAGE, {79900.0}), "MAAA4HN/A")
+        self.assertEqual(u.apple_part(self.PAGE, {99900.0}), "MBBB4HN/A")
+
+    def test_no_offer_and_cheap_items(self):
+        with mock.patch.object(u, "fetch", fake_fetch({self.url(99900, "MBBB4HN/A"): self.overlay([])})):
+            self.assertIsNone(u.apple_cashback(self.PAGE, 99900.0))
+        self.assertIsNone(u.apple_cashback(self.PAGE, 9000.0))       # under the ₹10,001 minimum: no request at all
+
+    def test_absurd_cashback_is_ignored(self):
+        pages = {self.url(99900, "MBBB4HN/A"): self.overlay([("Axis Bank", 60000)])}
+        with mock.patch.object(u, "fetch", fake_fetch(pages)):
+            self.assertIsNone(u.apple_cashback(self.PAGE, 99900.0))
+
+
+class PriceDrops(unittest.TestCase):
+    def products(self, a, m=False):
+        e = {"a": a, "c": "2026-12-05T00:00:00+00:00"}
+        if m:
+            e["m"] = True
+        return [{"id": "x", "variants": [{"label": "256GB", "p": {"in": e}}]}]
+
+    def hist(self, values, last="2026-12-05"):
+        end = __import__("datetime").date.fromisoformat(last)
+        days = [(end - __import__("datetime").timedelta(days=len(values) - 1 - i)).isoformat() for i in range(len(values))]
+        return {"x|256GB|in": [[d, v] for d, v in zip(days, values)]}
+
+    def test_flags_a_new_30_day_low(self):
+        ps = self.products(95000)
+        u.mark_drops(ps, self.hist([100000] * 10 + [95000]), "2026-12-05")
+        self.assertEqual(ps[0]["variants"][0]["p"]["in"]["lo"], {"d": 11, "was": 100000})
+
+    def test_no_flag_without_a_real_drop(self):
+        for values in ([100000] * 11, [100000] * 10 + [99500], [95000] * 5 + [100000] * 5 + [97000]):
+            ps = self.products(values[-1])
+            u.mark_drops(ps, self.hist(values), "2026-12-05")
+            self.assertNotIn("lo", ps[0]["variants"][0]["p"]["in"], values)
+
+    def test_needs_a_week_of_history_and_skips_manual_prices(self):
+        ps = self.products(95000)
+        u.mark_drops(ps, self.hist([100000] * 4 + [95000]), "2026-12-05")
+        self.assertNotIn("lo", ps[0]["variants"][0]["p"]["in"])
+        ps = self.products(95000, m=True)
+        u.mark_drops(ps, self.hist([100000] * 10 + [95000]), "2026-12-05")
+        self.assertNotIn("lo", ps[0]["variants"][0]["p"]["in"])
+
+    def test_old_history_is_outside_the_window(self):
+        ps = self.products(95000)
+        h = self.hist([120000] * 5 + [95000] * 40)   # the drop was over 30 days ago
+        u.mark_drops(ps, h, "2026-12-05")
+        self.assertNotIn("lo", ps[0]["variants"][0]["p"]["in"])
+
+
 class GeneratedPages(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
