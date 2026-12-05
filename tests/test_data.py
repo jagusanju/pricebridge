@@ -150,6 +150,16 @@ class SiteConfig(unittest.TestCase):
             if c["code"] in u.CURRENCY:
                 self.assertEqual(c["cur"], u.CURRENCY[c["code"]], c["code"])
 
+    def test_price_bot_does_not_refetch_on_a_rejected_push(self):
+        """A full update takes ~20 min; re-running it after every rejected push used to hit the 45-min limit."""
+        wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
+        self.assertEqual(wf.count("python3 scripts/update_prices.py"), 1)
+        self.assertIn("git rebase origin/main", wf)
+        loop = wf[wf.index("for attempt"):]
+        self.assertNotIn("update_prices.py", loop)
+        self.assertIn("security_check.py", loop)       # the combined result is checked again before pushing
+        self.assertIn("unittest", loop)
+
     def test_payment_methods(self):
         pm = self.D["paymentMethods"]
         self.assertEqual(len({m["id"] for m in pm}), len(pm))

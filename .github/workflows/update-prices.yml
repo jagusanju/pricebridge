@@ -27,16 +27,23 @@ jobs:
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
-          # If someone pushes while the update runs, start again from their latest code (up to 3 tries)
-          for attempt in 1 2 3; do
-            python3 scripts/update_prices.py
-            python3 scripts/security_check.py   # never publish pages that fail the security check
-            python3 -m unittest discover -s tests -p 'test_*.py'   # never commit broken or implausible data
-            git add prices.js history.json sitemap.xml p/
-            git commit -m "Update prices $(date -u +'%Y-%m-%d %H:%M UTC')" || { echo "Nothing to commit"; exit 0; }
+          python3 scripts/update_prices.py
+          python3 scripts/security_check.py   # never publish pages that fail the security check
+          python3 -m unittest discover -s tests -p 'test_*.py'   # never commit broken or implausible data
+          git add prices.js history.json sitemap.xml p/
+          git commit -m "Update prices $(date -u +'%Y-%m-%d %H:%M UTC')" || { echo "Nothing to commit"; exit 0; }
+          # If someone pushed while the update ran, put the new prices on top of their commits (no need to
+          # fetch every price again) and re-check the combined result before publishing.
+          for attempt in 1 2 3 4 5; do
             git push && exit 0
-            echo "Push rejected (new commits on main) - retrying from the latest version"
+            echo "Push rejected (new commits on main) - rebasing the new prices onto them"
             git fetch origin main
-            git reset --hard origin/main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "The generated price files were changed on main meanwhile - not overwriting them"
+              exit 1
+            fi
+            python3 scripts/security_check.py
+            python3 -m unittest discover -s tests -p 'test_*.py'
           done
           exit 1
