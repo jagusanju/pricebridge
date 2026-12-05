@@ -3630,6 +3630,230 @@
         "vn",
         "sa"
       ]
+    },
+    {
+      "id": "tissot-prx-quartz",
+      "name": "Tissot PRX 40mm Quartz (blue)",
+      "brand": "Tissot",
+      "category": "watch",
+      "gst": 18,
+      "basis": "store",
+      "note": "Model T137.410.11.041.00 — steel case and bracelet, blue dial, quartz movement.",
+      "image": "https://www.tissotwatches.com/on/demandware.static/-/Sites-Tissot-Catalogue/default/dw9b840963/product-pictures/739cc440-025b-42e8-a5f9-ae33b31479b2_T137-410-11-041-00_shadow.png",
+      "variants": [
+        {
+          "label": "40mm",
+          "in": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-in/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-us/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-gb/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "sg": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-sg/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-au/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-ca/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "jp": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/ja-jp/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/fr-fr/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/de-de/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/it-it/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/es-es/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "hk": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-hk/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "my": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-my/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "th": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-th/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "kr": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/ko-kr/t1374101104100.html",
+            "sku": "T1374101104100"
+          },
+          "sa": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-sa/t1374101104100.html",
+            "sku": "T1374101104100"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Tissot's 2-year international warranty is honoured at authorised Tissot service centres in India — buy from an official Tissot store or authorised dealer and keep the warranty card/e-warranty."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "A watch works the same everywhere — no voltage, plug or network differences."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Watches count towards your ₹75,000 duty-free allowance — wearing it home doesn't make it duty-free if it's new."
+        }
+      ]
+    },
+    {
+      "id": "tissot-prx-powermatic-80",
+      "name": "Tissot PRX Powermatic 80 (blue)",
+      "brand": "Tissot",
+      "category": "watch",
+      "gst": 18,
+      "basis": "store",
+      "note": "Model T137.407.11.041.00 — automatic movement with an 80-hour power reserve, steel case and bracelet, blue dial.",
+      "image": "https://www.tissotwatches.com/on/demandware.static/-/Sites-Tissot-Catalogue/default/dw95c4331d/product-pictures/63f42767-a9f5-4cdd-b952-8ea7b82b7e0c_T137-407-11-041-00_shadow.png",
+      "variants": [
+        {
+          "label": "40mm",
+          "in": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-in/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-us/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-gb/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "sg": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-sg/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-au/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-ca/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "jp": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/ja-jp/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/fr-fr/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/de-de/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/it-it/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/es-es/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "hk": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-hk/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "my": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-my/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "th": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-th/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "kr": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/ko-kr/t1374071104100.html",
+            "sku": "T1374071104100"
+          },
+          "sa": {
+            "type": "jsonld",
+            "url": "https://www.tissotwatches.com/en-sa/t1374071104100.html",
+            "sku": "T1374071104100"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Tissot's 2-year international warranty is honoured at authorised Tissot service centres in India — buy from an official Tissot store or authorised dealer and keep the warranty card/e-warranty."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "A watch works the same everywhere — no voltage, plug or network differences."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Watches count towards your ₹75,000 duty-free allowance — wearing it home doesn't make it duty-free if it's new."
+        }
+      ]
     }
   ]
 }

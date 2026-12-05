@@ -102,6 +102,11 @@ class PricesData(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)), "duplicate product ids in prices.js")
         self.assertTrue(set(ids) <= cat_ids, f"in prices.js but not catalog.json: {set(ids) - cat_ids}")
 
+    def test_every_catalog_category_is_on_the_site(self):
+        cats = {c["id"] for c in self.D["categories"]}
+        for p in self.catalog["products"]:
+            self.assertIn(p["category"], cats, f"{p['id']}: category {p['category']!r} has no chip in data.js")
+
     def test_categories_exist(self):
         cats = {c["id"] for c in self.D["categories"]}
         for p in self.P["products"]:

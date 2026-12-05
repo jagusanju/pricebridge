@@ -229,6 +229,7 @@ window.PRICE_DATA = {
     { id: "travel", label: "Travel gear" },
     { id: "tv", label: "Smart TVs" },
     { id: "wearable", label: "Watches & glasses" },
+    { id: "watch", label: "Watches" },
     { id: "audio", label: "Audio" },
     { id: "gaming", label: "Gaming" },
     { id: "home", label: "Dyson & home" },
