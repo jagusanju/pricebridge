@@ -82,6 +82,10 @@ test.describe("celebrity style", () => {
     await expect(page.locator("#looks .card")).toHaveCount(south);
     const names = await page.locator("#looks .card .card__brand").allTextContents();
     for (const n of ["Jr NTR", "Allu Arjun", "Samantha Ruth Prabhu"]) expect(names).toContain(n);
+    await page.click('#typeChips .chip[data-type="shoes"]');                 // South Indian stars' shoes too
+    expect(await page.locator("#looks .card").count()).toBeGreaterThanOrEqual(5);
+    await expect(page.locator("#looks .card").first()).toContainText(/shoes|sneakers|sandals|slippers|chappals/i);
+    await page.click('#typeChips .chip[data-type="all"]');
     expect(names).not.toContain("Virat Kohli");
     await page.goto("/celebrities.html#south");                 // shareable link straight to the tab
     await expect(page.locator('#sceneTabs .rtab[data-scene="south"]')).toHaveAttribute("aria-selected", "true");

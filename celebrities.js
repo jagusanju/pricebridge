@@ -28,7 +28,12 @@
     mammootty: { pub: OL, date: "2026-11-18", url: "https://luxe.outlookindia.com/watches-jewellery/watches/operation-mole-star-mammoottys-watch-collection-a-look-at-his-luxury-timepieces" },
     samHermes: { pub: "Pinkvilla", date: "2025-05-31", url: "https://www.pinkvilla.com/fashion/CelebFashion/samantha-ruth-prabhu-styles-rs-2866364-hermes-bag-with-denim-jeans-getting-her-travel-fashion-right-at-airport-1390173" },
     samFendi: { pub: "BollywoodShaadis", date: "2023-09-07", url: "https://www.bollywoodshaadis.com/articles/samantha-ruth-prabhu-opts-for-a-casual-look-at-the-airport-styles-it-with-a-tote-worth-rs-2-lakhs-43993" },
-    rashmika: { pub: "Pinkvilla", date: "2025-03-10", url: "https://www.pinkvilla.com/fashion/CelebFashion/rashmika-mandanna-loves-to-fly-in-luxury-and-this-red-hot-rs-274900-versace-bag-is-proof-1376678" }
+    rashmika: { pub: "Pinkvilla", date: "2025-03-10", url: "https://www.pinkvilla.com/fashion/CelebFashion/rashmika-mandanna-loves-to-fly-in-luxury-and-this-red-hot-rs-274900-versace-bag-is-proof-1376678" },
+    charanShoes: { pub: "BollywoodShaadis", date: "2023-06-04", url: "https://www.bollywoodshaadis.com/articles/ram-charan-flaunts-his-uber-cool-airport-style-statement-dons-quirky-missoni-shoes-worth-rs-33k-41059" },
+    samSandals: { pub: "BollywoodShaadis", date: "2023-05-28", url: "https://www.bollywoodshaadis.com/amp-articles/samantha-ruth-gives-airport-fashion-goals-styles-her-casual-outfit-with-sandals-worth-rs-1-3-lakhs-40880" },
+    southShoes: { pub: "Asianet Newsable", date: "2021-01-02", url: "https://newsable.asianetnews.com/gallery/lifestyle/allu-arjun-to-naga-chaitanya-south-superstars-and-their-luxurious-shoe-collection-ank-qmaivi" },
+    vdSlippers: { pub: "Pinkvilla", date: "2022-07-25", url: "https://www.pinkvilla.com/entertainment/south/exclusive-vijay-deverakonda-wore-slippers-worth-rs-199-liger-trailer-launch-stylist-harmann-reveals-why" },
+    vdChelsea: { pub: "Pinkvilla", date: "2024-12-17", url: "https://www.pinkvilla.com/fashion/CelebFashion/vijay-deverakonda-steps-up-the-style-game-as-he-styles-his-formal-looks-with-a-cool-accessory-1363020" }
   };
   const SOUTH = new Set(["Jr NTR", "Allu Arjun", "Ram Charan", "Vijay Deverakonda", "Naga Chaitanya", "Akhil Akkineni", "Mammootty", "Samantha Ruth Prabhu", "Rashmika Mandanna"]);
   const LOOKS = [
@@ -73,7 +78,15 @@
     // ---- South Indian cinema: bags
     { who: "Samantha Ruth Prabhu", type: "bag", brand: "Hermès", item: "Hermès bag (model not named)", price: "₹28,66,364 (reported)", seen: "Mumbai airport, May 2025", src: S.samHermes },
     { who: "Samantha Ruth Prabhu", type: "bag", brand: "Fendi", item: "White leather tote with tortoiseshell handles", price: "About ₹2.22 lakh (RM 12,500)", seen: "Mumbai airport, September 2023", src: S.samFendi },
-    { who: "Rashmika Mandanna", type: "bag", brand: "Versace", item: "Red Versace bag (model not named)", price: "₹2,74,900 (reported)", seen: "Airport look, 2025", src: S.rashmika }
+    { who: "Rashmika Mandanna", type: "bag", brand: "Versace", item: "Red Versace bag (model not named)", price: "₹2,74,900 (reported)", seen: "Airport look, 2025", src: S.rashmika },
+    // ---- South Indian cinema: shoes
+    { who: "Ram Charan", type: "shoes", brand: "Missoni", item: "Zig-zag knit slip-on shoes", price: "About ₹33,785 (US$410)", seen: "Jaipur airport, June 2023", src: S.charanShoes },
+    { who: "Ram Charan", type: "shoes", brand: "Gucci", item: "Black sneakers", price: "₹72,818 (reported)", seen: "Photo shared online", src: S.charanShoes },
+    { who: "Samantha Ruth Prabhu", type: "shoes", brand: "Louis Vuitton", item: "Pool Pillow sandals (monogram, mink fur)", price: "€1,490 (about ₹1.32 lakh)", seen: "Hyderabad airport, May 2023", src: S.samSandals },
+    { who: "Vijay Deverakonda", type: "shoes", brand: "Gucci", item: "Chappals (worn with a blue kurta)", price: "₹45,000 (reported)", seen: "Reported in 2021", src: S.southShoes },
+    { who: "Vijay Deverakonda", type: "shoes", brand: "Unbranded", item: "Basic rubber slippers", price: "₹199", seen: "Liger trailer launch, Mumbai, 2022", src: S.vdSlippers },
+    { who: "Vijay Deverakonda", type: "shoes", brand: "Shutiq", item: "Tan leather Chelsea sneakers", price: "Not stated", seen: "White monochrome look, 2024", src: S.vdChelsea },
+    { who: "Allu Arjun", type: "shoes", brand: "Salvatore Ferragamo", item: "Shoes (worn with a blue blazer)", price: "50,000 (as reported; currency not stated)", seen: "Reported in 2021", src: S.southShoes }
   ];
   for (const l of LOOKS) l.scene = SOUTH.has(l.who) ? "south" : "hindi";
 
