@@ -16,8 +16,21 @@
     menbags: { pub: ESQ, date: "2026-10-03", url: "https://www.esquireindia.co.in/amp/story/style/kings-of-style/lamine-yamal-to-karan-johar-here-are-our-favourite-celeb-approved-mens-bags" },
     resale: { pub: ELLE, date: "2023-01-02", url: "https://elle.in/celebs-bag-collection-resale/" },
     sneakers: { pub: ELLE, date: "2022-02-24", url: "https://elle.in/bollywood-celebrities-sneakers/" },
-    luxsneakers: { pub: OL, date: "2026-09-02", url: "https://luxe.outlookindia.com/fashion-beauty/accessories/five-luxury-sneakers-that-trade-hype-for-comfort" }
+    luxsneakers: { pub: OL, date: "2026-09-02", url: "https://luxe.outlookindia.com/fashion-beauty/accessories/five-luxury-sneakers-that-trade-hype-for-comfort" },
+    // ---- South Indian cinema
+    ntrRm: { pub: "Pinkvilla", date: "2025-03-12", url: "https://www.pinkvilla.com/entertainment/south/jr-ntr-turns-heads-in-rs-7-47-crore-richard-mille-watch-amid-war-2-shoot-in-mumbai-watch-1377030" },
+    ntrPatek: { pub: "Siasat", date: "2023-08-23", url: "https://www.siasat.com/jr-ntr-wears-patek-philippe-watch-at-family-wedding-in-hyd-it-is-worth-rs-2675135" },
+    alluCollection: { pub: "Koimoi", date: "2023-09-28", url: "https://koimoi.com/south-indian-cinema/allu-arjuns-watch-collection-revealed-from-15-lakhs-worth-breitling-navitimer-to-rolex-daytona-costing-rs-7-30-lakhs-the-pushpa-actors-luxury-timepieces-fit-for-royalty" },
+    alluCasio: { pub: "Free Press Journal", date: "2025-11-26", url: "https://www.freepressjournal.in/lifestyle/allu-arjuns-affordable-watch-choice-will-shock-you-you-can-buy-it-too" },
+    charan: { pub: "Koimoi", date: "2022-01-27", url: "https://koimoi.com/south-indian-cinema/ram-charans-expensive-watch-collection-30-watches-from-1-5-crores-richard-mille-to-1-25-crores-audemars-piguet-list-is-mind-blowing" },
+    gulte: { pub: "Gulte", date: "2023-05-11", url: "https://www.gulte.com/movienews/240784/in-talk-chays-%E2%82%B941-lakhs-time-telling-machine" },
+    vd: { pub: "Free Press Journal", date: "2026-03-05", url: "https://www.freepressjournal.in/lifestyle/vijay-deverakonda-dons-watch-worth-just-5-lakh-at-grand-wedding-reception-in-hyderabad-know-details" },
+    mammootty: { pub: OL, date: "2026-11-18", url: "https://luxe.outlookindia.com/watches-jewellery/watches/operation-mole-star-mammoottys-watch-collection-a-look-at-his-luxury-timepieces" },
+    samHermes: { pub: "Pinkvilla", date: "2025-05-31", url: "https://www.pinkvilla.com/fashion/CelebFashion/samantha-ruth-prabhu-styles-rs-2866364-hermes-bag-with-denim-jeans-getting-her-travel-fashion-right-at-airport-1390173" },
+    samFendi: { pub: "BollywoodShaadis", date: "2023-09-07", url: "https://www.bollywoodshaadis.com/articles/samantha-ruth-prabhu-opts-for-a-casual-look-at-the-airport-styles-it-with-a-tote-worth-rs-2-lakhs-43993" },
+    rashmika: { pub: "Pinkvilla", date: "2025-03-10", url: "https://www.pinkvilla.com/fashion/CelebFashion/rashmika-mandanna-loves-to-fly-in-luxury-and-this-red-hot-rs-274900-versace-bag-is-proof-1376678" }
   };
+  const SOUTH = new Set(["Jr NTR", "Allu Arjun", "Ram Charan", "Vijay Deverakonda", "Naga Chaitanya", "Akhil Akkineni", "Mammootty", "Samantha Ruth Prabhu", "Rashmika Mandanna"]);
   const LOOKS = [
     // ---- watches
     { who: "Virat Kohli", type: "watch", brand: "Cartier", item: "Santos de Cartier (large, steel)", price: "₹9,55,000", seen: "Part of his collection", src: S.kohli, compare: "cartier-santos-large" },
@@ -42,8 +55,27 @@
     { who: "Ranveer Singh", type: "shoes", brand: "adidas", item: "Dame 8", price: "Not stated", seen: "NBA All-Star game, 2022", src: S.sneakers },
     { who: "RajKummar Rao", type: "shoes", brand: "Nike", item: "Air Jordan 1 Retro High 'University Blue'", price: "Not stated", seen: "Badhaai Do promotions, 2022", src: S.sneakers },
     { who: "Diljit Dosanjh", type: "shoes", brand: "Bottega Veneta", item: "Puddle Bomber", price: "Not stated", seen: "His favourite pair (2022)", src: S.sneakers },
-    { who: "Aditya Roy Kapur", type: "shoes", brand: "Dior", item: "B27 high-top sneakers", price: "Not stated", seen: "Street style (2022)", src: S.sneakers }
+    { who: "Aditya Roy Kapur", type: "shoes", brand: "Dior", item: "B27 high-top sneakers", price: "Not stated", seen: "Street style (2022)", src: S.sneakers },
+    // ---- South Indian cinema: watches
+    { who: "Jr NTR", type: "watch", brand: "Richard Mille", item: "RM 40-01 Tourbillon McLaren Speedtail", price: "About ₹7.47 crore (reported)", seen: "Mumbai airport during the War 2 shoot, 2025", src: S.ntrRm },
+    { who: "Jr NTR", type: "watch", brand: "Patek Philippe", item: "Grand Complication", price: "₹2.45 crore (reported)", seen: "Family wedding in Hyderabad, 2023", src: S.ntrPatek },
+    { who: "Allu Arjun", type: "watch", brand: "Casio", item: "Vintage A700WG-9A", price: "₹5,295", seen: "Worn on many occasions", src: S.alluCasio },
+    { who: "Allu Arjun", type: "watch", brand: "Rolex", item: "Cosmograph Daytona, stainless steel", price: "₹7.30 lakh (reported)", seen: "Reported to be in his collection", src: S.alluCollection },
+    { who: "Allu Arjun", type: "watch", brand: "Breitling", item: "Navitimer B01 Chronograph 43", price: "₹15.60 lakh (reported)", seen: "Reported to be in his collection", src: S.alluCollection },
+    { who: "Allu Arjun", type: "watch", brand: "Cartier", item: "Santos 100 XL", price: "₹4.44 lakh (reported)", seen: "Reported to be in his collection", src: S.alluCollection, similar: "cartier-santos-large" },
+    { who: "Ram Charan", type: "watch", brand: "Patek Philippe", item: "Nautilus Chronograph", price: "₹68 lakh (about ₹1 crore with import duty)", seen: "Reported to be in his collection", src: S.charan },
+    { who: "Ram Charan", type: "watch", brand: "Audemars Piguet", item: "Royal Oak self-winding", price: "₹34 lakh (reported)", seen: "Spotted wearing it", src: S.gulte, similar: "tissot-prx-powermatic-80" },
+    { who: "Vijay Deverakonda", type: "watch", brand: "Cartier", item: "Tank Must de Cartier", price: "About ₹5 lakh (reported)", seen: "Wedding reception, Hyderabad, March 2026", src: S.vd },
+    { who: "Naga Chaitanya", type: "watch", brand: "Audemars Piguet", item: "Royal Oak Chronograph", price: "₹41 lakh (reported)", seen: "Film promotions, 2023", src: S.gulte, similar: "tissot-prx-quartz" },
+    { who: "Akhil Akkineni", type: "watch", brand: "Patek Philippe", item: "Nautilus Annual Calendar (moon phase)", price: "About ₹1 crore (reported)", seen: "Reported in 2023", src: S.gulte },
+    { who: "Mammootty", type: "watch", brand: "Patek Philippe", item: "Annual Calendar (ref. 5205R-011)", price: "Not stated", seen: "Associated with him in a 2026 feature", src: S.mammootty },
+    { who: "Mammootty", type: "watch", brand: "A. Lange & Söhne", item: "Zeitwerk Honeygold 'Lumen' (200 made)", price: "Not stated", seen: "Associated with him in a 2026 feature", src: S.mammootty },
+    // ---- South Indian cinema: bags
+    { who: "Samantha Ruth Prabhu", type: "bag", brand: "Hermès", item: "Hermès bag (model not named)", price: "₹28,66,364 (reported)", seen: "Mumbai airport, May 2025", src: S.samHermes },
+    { who: "Samantha Ruth Prabhu", type: "bag", brand: "Fendi", item: "White leather tote with tortoiseshell handles", price: "About ₹2.22 lakh (RM 12,500)", seen: "Mumbai airport, September 2023", src: S.samFendi },
+    { who: "Rashmika Mandanna", type: "bag", brand: "Versace", item: "Red Versace bag (model not named)", price: "₹2,74,900 (reported)", seen: "Airport look, 2025", src: S.rashmika }
   ];
+  for (const l of LOOKS) l.scene = SOUTH.has(l.who) ? "south" : "hindi";
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -55,7 +87,7 @@
   const products = Object.fromEntries(((window.PRICES || {}).products || []).map((p) => [p.id, p]));
   const fmtDate = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
   const ICON = { watch: "⌚", bag: "👜", shoes: "👟" };
-  const state = { type: "all", who: "all" };
+  const state = { type: "all", who: "all", scene: "all" };
 
   function cardHTML(l) {
     const cmp = l.compare && products[l.compare];
@@ -72,10 +104,11 @@
   }
 
   function render() {
-    const list = LOOKS.filter((l) => (state.type === "all" || l.type === state.type) && (state.who === "all" || l.who === state.who));
+    const list = LOOKS.filter((l) => (state.type === "all" || l.type === state.type) && (state.who === "all" || l.who === state.who) && (state.scene === "all" || l.scene === state.scene));
     $("#looks").innerHTML = list.map(cardHTML).join("");
     $("#lookCount").textContent = `${list.length} look${list.length === 1 ? "" : "s"}`;
     for (const b of document.querySelectorAll("#typeChips .chip")) b.setAttribute("aria-selected", String(b.dataset.type === state.type));
+    for (const b of document.querySelectorAll("#sceneTabs .rtab")) b.setAttribute("aria-selected", String(b.dataset.scene === state.scene));
   }
 
   function init() {
@@ -86,6 +119,17 @@
     $("#whoSelect").innerHTML = `<option value="all">Everyone</option>` + people.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
     $("#typeChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { state.type = b.dataset.type; render(); } });
     $("#whoSelect").addEventListener("change", (e) => { state.who = e.target.value; render(); });
+    const n = (s) => LOOKS.filter((l) => l.scene === s).length;
+    $("#sceneTabs").innerHTML = [["all", "🌍 All stars", LOOKS.length], ["hindi", "🎬 Bollywood & cricket", n("hindi")], ["south", "🌴 South Indian cinema", n("south")]]
+      .map(([id, label, c]) => `<button class="rtab" role="tab" data-scene="${id}" aria-selected="false">${esc(label)}<span class="rtab__n">${c}</span></button>`).join("");
+    $("#sceneTabs").addEventListener("click", (e) => {
+      const b = e.target.closest(".rtab");
+      if (!b) return;
+      state.scene = b.dataset.scene;
+      state.who = "all"; $("#whoSelect").value = "all";
+      render();
+    });
+    if (location.hash === "#south") state.scene = "south";
 
     const savedTheme = store.get("theme", null);
     const sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";

@@ -74,11 +74,24 @@ test.describe("celebrity style", () => {
     for (const t of await cards.locator(".card__brand").allTextContents()) expect(t).toBe("Virat Kohli");
   });
 
+  test("the South Indian cinema tab lists only South Indian stars @mobile", async ({ page }) => {
+    await page.goto("/celebrities.html");
+    const south = await page.evaluate(() => window.PB_LOOKS.filter((l) => l.scene === "south").length);
+    expect(south).toBeGreaterThanOrEqual(10);
+    await page.click('#sceneTabs .rtab[data-scene="south"]');
+    await expect(page.locator("#looks .card")).toHaveCount(south);
+    const names = await page.locator("#looks .card .card__brand").allTextContents();
+    for (const n of ["Jr NTR", "Allu Arjun", "Samantha Ruth Prabhu"]) expect(names).toContain(n);
+    expect(names).not.toContain("Virat Kohli");
+    await page.goto("/celebrities.html#south");                 // shareable link straight to the tab
+    await expect(page.locator('#sceneTabs .rtab[data-scene="south"]')).toHaveAttribute("aria-selected", "true");
+  });
+
   test("a look sold in official stores links to its India-vs-abroad comparison", async ({ page }) => {
     await withProducts(page, [watch("cartier-santos-large", "Cartier Santos", 955000, 9200), watch("tissot-prx-powermatic-80", "Tissot PRX Powermatic 80", 83500, 850)]);
     await page.goto("/celebrities.html");
-    await expect(page.locator('#looks a[href="./#p=tissot-prx-powermatic-80"]')).toContainText("Similar look for less");
-    await page.locator('#looks a[href="./#p=cartier-santos-large"]').click();
+    await expect(page.locator('#looks a[href="./#p=tissot-prx-powermatic-80"]').first()).toContainText("Similar look for less");
+    await page.locator('#looks a.btn--primary[href="./#p=cartier-santos-large"]').click();
     await expect(page.locator("#detailDialog")).toBeVisible();
     await expect(page.locator("#detailTitle")).toHaveText("Cartier Santos");
   });
