@@ -849,7 +849,7 @@ def money(cc, a):
 
 def write_pages(products, fx, stamp):
     e = htmlmod.escape
-    urls = [SITE + "/", SITE + "/gold.html", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/"]
+    urls = [SITE + "/", SITE + "/gold.html", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/", SITE + "/forex.html", SITE + "/celebrities.html"]
     for p in products:
         v = p["variants"][0]
         rows, best = [], None

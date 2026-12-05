@@ -194,6 +194,34 @@ class SiteConfig(unittest.TestCase):
                 self.assertTrue(0 < r["share"] <= 1, f"{c['code']} refund share")
 
 
+class CelebrityLooks(unittest.TestCase):
+    """celebrities.js: every look cites an https source and links only to real catalog products."""
+    @classmethod
+    def setUpClass(cls):
+        cls.src = read_text(os.path.join(ROOT, "celebrities.js"))
+        with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
+            cls.ids = {p["id"] for p in json.load(f)["products"]}
+
+    def test_sources_are_https_and_dated(self):
+        sources = re.findall(r'\{ pub: [^}]*?date: "([^"]+)", url: "([^"]+)" \}', self.src)
+        self.assertGreaterEqual(len(sources), 5)
+        for date, url in sources:
+            self.assertTrue(url.startswith("https://"), url)
+            self.assertRegex(date, r"^20\d\d-\d\d-\d\d$")
+
+    def test_compare_and_similar_point_at_catalog_products(self):
+        refs = re.findall(r'(?:compare|similar): "([^"]+)"', self.src)
+        self.assertTrue(refs)
+        for r in refs:
+            self.assertIn(r, self.ids, f"celebrities.js links to unknown product {r}")
+
+    def test_every_look_has_a_source(self):
+        looks = re.findall(r'^\s*\{ who: .*$', self.src, re.M)
+        self.assertGreaterEqual(len(looks), 15)
+        for line in looks:
+            self.assertRegex(line, r"src: S\.\w+", line[:60])
+
+
 class JsonFiles(unittest.TestCase):
     def test_history_is_valid(self):
         with open(os.path.join(ROOT, "history.json"), encoding="utf-8") as f:

@@ -4087,6 +4087,44 @@
           "text": "Perfume counts towards your ₹75,000 duty-free allowance. Airport duty-free shops can be cheaper than these store prices."
         }
       ]
+    },
+    {
+      "id": "cartier-santos-large",
+      "name": "Cartier Santos de Cartier (large, steel)",
+      "brand": "Cartier",
+      "category": "watch",
+      "gst": 18,
+      "basis": "store",
+      "note": "Ref. CRWSSA0018 — the model Esquire India lists in Virat Kohli's collection. Cartier's own boutique prices, entered by hand from cartier.com on 5 Dec 2026.",
+      "variants": [
+        {
+          "label": "Large, steel",
+          "in": {
+            "manual": 955000,
+            "page": "https://www.cartier.com/en-in/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html"
+          },
+          "us": {
+            "manual": 9200,
+            "page": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html"
+          },
+          "ae": {
+            "manual": 33800,
+            "page": "https://www.cartier.com/en-ae/p/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Cartier's international warranty is honoured at Cartier boutiques in India — keep the warranty card from an official boutique."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "A watch this price is well above the ₹75,000 duty-free allowance: declare it at the red channel when you land, or expect customs duty and a penalty."
+        }
+      ]
     }
   ]
 }

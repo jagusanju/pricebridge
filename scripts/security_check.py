@@ -208,7 +208,7 @@ def run():
     bad = []
     with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
         bad += validate_catalog(json.load(f))
-    html = [os.path.join(ROOT, f) for f in ("index.html", "gold.html", "silver.html")]
+    html = sorted(f for f in glob.glob(os.path.join(ROOT, "*.html")) if not os.path.basename(f).startswith("google"))   # every public page
     html += sorted(glob.glob(os.path.join(ROOT, "p", "*", "index.html")))
     for path in html:
         check_html(path, bad)

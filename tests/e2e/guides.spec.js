@@ -1,0 +1,106 @@
+// Forex card guide (forex.html) and celebrity style (celebrities.html).
+const { test, expect, rupees } = require("./helpers");
+
+// Serve prices.js with extra products added (the price bot adds them on its next run).
+async function withProducts(page, extra) {
+  await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
+    const res = await route.fetch();
+    const text = await res.text();
+    const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
+    data.products = data.products.filter((p) => !extra.some((x) => x.id === p.id)).concat(extra);
+    await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
+  });
+}
+const watch = (id, name, inr, usd) => ({
+  id, name, brand: "Test", category: "watch", gst: 18, basis: "store", compat: [],
+  variants: [{ label: "40mm", p: { in: { a: inr, m: true, s: "https://example.com/in" }, us: { a: usd, m: true, s: "https://example.com/us" } } }],
+});
+
+test.describe("forex card guide", () => {
+  test("the calculator ranks the ways to pay and updates as you type @mobile", async ({ page }) => {
+    await page.goto("/forex.html");
+    const rows = page.locator("#fxTable tbody tr");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.first()).toContainText("Zero-forex");
+    await expect(rows.last()).toContainText("Credit / debit card");
+    const totals = async () => (await page.locator("#fxTable tbody tr td:last-child").allTextContents()).map(rupees);
+    const before = await totals();
+    expect(before).toEqual([...before].sort((a, b) => a - b));
+    await page.fill("#fxAmount", "2000");
+    await expect.poll(async () => (await totals())[0]).toBeGreaterThan(before[0] * 1.9);
+    await page.selectOption("#fxCur", "USD");
+    await expect(page.locator("#fxRateNote")).toContainText("1 USD");
+    await page.reload();                                         // remembered
+    await expect(page.locator("#fxCur")).toHaveValue("USD");
+    await expect(page.locator("#fxAmount")).toHaveValue("2000");
+  });
+
+  test("the forex card fee table links to each issuer", async ({ page }) => {
+    await page.goto("/forex.html");
+    const links = page.locator("#cardFees tbody a");
+    await expect(links).toHaveCount(5);
+    for (const a of await links.all()) {
+      expect(await a.getAttribute("href")).toMatch(/^https:\/\//);
+      await expect(a).toHaveAttribute("target", "_blank");
+      await expect(a).toHaveAttribute("rel", /noopener/);
+    }
+  });
+
+  test("the main page links to the forex guide", async ({ page }) => {
+    await page.goto("/");
+    await page.click('.control--pay a[href="forex.html"]');
+    await expect(page).toHaveURL(/forex\.html$/);
+    await expect(page.locator("h1")).toContainText("Forex cards");
+  });
+});
+
+test.describe("celebrity style", () => {
+  test("lists looks with sources and filters by type and person @mobile", async ({ page }) => {
+    await page.goto("/celebrities.html");
+    const cards = page.locator("#looks .card");
+    const total = await page.evaluate(() => window.PB_LOOKS.length);
+    await expect(cards).toHaveCount(total);
+    expect(total).toBeGreaterThanOrEqual(15);
+    for (const a of await page.locator("#looks .celeb__src a").all()) {
+      expect(await a.getAttribute("href")).toMatch(/^https:\/\//);
+      await expect(a).toHaveAttribute("rel", /noopener/);
+    }
+    await page.click('#typeChips .chip[data-type="bag"]');
+    const bags = await page.evaluate(() => window.PB_LOOKS.filter((l) => l.type === "bag").length);
+    await expect(cards).toHaveCount(bags);
+    await page.click('#typeChips .chip[data-type="all"]');
+    await page.selectOption("#whoSelect", "Virat Kohli");
+    await expect(cards.first()).toContainText("Virat Kohli");
+    for (const t of await cards.locator(".card__brand").allTextContents()) expect(t).toBe("Virat Kohli");
+  });
+
+  test("a look sold in official stores links to its India-vs-abroad comparison", async ({ page }) => {
+    await withProducts(page, [watch("cartier-santos-large", "Cartier Santos", 955000, 9200), watch("tissot-prx-powermatic-80", "Tissot PRX Powermatic 80", 83500, 850)]);
+    await page.goto("/celebrities.html");
+    await expect(page.locator('#looks a[href="./#p=tissot-prx-powermatic-80"]')).toContainText("Similar look for less");
+    await page.locator('#looks a[href="./#p=cartier-santos-large"]').click();
+    await expect(page.locator("#detailDialog")).toBeVisible();
+    await expect(page.locator("#detailTitle")).toHaveText("Cartier Santos");
+  });
+
+  test("without that product's prices the compare button is hidden", async ({ page }) => {
+    await page.route(/\/prices\.js(\?.*)?$/, (route) => route.fulfill({ body: "window.PRICES = {products: []};" }));
+    await page.goto("/celebrities.html");
+    await expect(page.locator("#looks .card").first()).toBeVisible();
+    await expect(page.locator("#looks a.btn")).toHaveCount(0);
+  });
+});
+
+test.describe("new pages", () => {
+  for (const path of ["/forex.html", "/celebrities.html"]) {
+    test(`${path} fits a phone and links every section @mobile`, async ({ page }) => {
+      await page.goto(path);
+      for (const href of ["./", "gold.html", "silver.html", "celebrities.html", "forex.html"])
+        await expect(page.locator(`.section-tabs a[href="${href}"]`)).toHaveCount(1);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(1);
+      await page.click("#themeToggle");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", /dark|light/);
+    });
+  }
+});

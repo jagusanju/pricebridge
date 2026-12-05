@@ -13,6 +13,9 @@
     "📱 Electronics": "📱 इलेक्ट्रॉनिक्स",
     "🪙 Gold": "🪙 सोना",
     "🥈 Silver": "🥈 चाँदी",
+    "⭐ Celebrity style": "⭐ सेलिब्रिटी स्टाइल",
+    "💳 Forex cards": "💳 फ़ॉरेक्स कार्ड",
+    "Forex card guide →": "फ़ॉरेक्स कार्ड गाइड →",
     "Is it cheaper to buy it": "सस्ता कहाँ मिलेगा —",
     "abroad or in India?": "विदेश में या भारत में?",
     "Real landed cost for iPhones, iPads, Macs, Galaxy phones, TVs and more — with GST, VAT, sales tax, tourist refunds, live exchange rates and Indian customs duty all worked out.":

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://open.er-api.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Celebrity style: watches, bags and shoes Indian stars wore — and where they cost less | PriceBridge</title>
+  <meta name="description" content="The watches, handbags and sneakers Virat Kohli, Shah Rukh Khan, Alia Bhatt, Shubman Gill, Ranbir Kapoor and other Indian celebrities were seen with, with the reported prices, sources, and India vs abroad price comparisons where the same model is sold." />
+  <link rel="canonical" href="https://pricebridge.co.in/celebrities.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PriceBridge" />
+  <meta property="og:title" content="What Indian celebrities wear — and where it costs less" />
+  <meta property="og:description" content="Watches, bags and shoes seen on Indian stars, with reported prices and India vs abroad comparisons." />
+  <meta property="og:url" content="https://pricebridge.co.in/celebrities.html" />
+  <meta property="og:image" content="https://pricebridge.co.in/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="theme.css?v=4" />
+  <script src="theme.js?v=4"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236d5efc'/><path d='M9 20l5-5 4 4 6-7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+</head>
+<body class="page-celebs">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./" aria-label="PriceBridge home">
+        <span class="brand__logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l5-5 4 4 7-8" /></svg></span>
+        <span class="brand__name">Price<b>Bridge</b></span>
+      </a>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <nav class="section-tabs" aria-label="Sections">
+          <a href="./">📱 Electronics</a>
+          <a href="gold.html">🪙 Gold</a>
+          <a href="silver.html">🥈 Silver</a>
+          <a href="celebrities.html" aria-current="page">⭐ Celebrity style</a>
+          <a href="forex.html">💳 Forex cards</a>
+        </nav>
+        <h1>Seen on the stars,<br /><span class="grad">priced for you</span></h1>
+        <p class="hero__sub">Watches, bags and shoes Indian celebrities were seen with — what the press says they cost, where it was reported, and where the same model is cheaper to buy.</p>
+      </div>
+    </section>
+
+    <section class="container toolbar">
+      <div class="chips" id="typeChips" role="tablist" aria-label="Type"></div>
+      <div class="sort">
+        <label for="whoSelect" class="sr-only">Celebrity</label>
+        <select id="whoSelect"></select>
+      </div>
+    </section>
+
+    <section class="container">
+      <p class="freshness" id="lookCount"></p>
+      <div class="grid" id="looks" aria-live="polite"></div>
+      <p class="disclaimer">Items and prices are as reported by the linked publications (Esquire India, Outlook Luxe, Elle India, Filmibeat) on the dates shown. They're the publication's figures and estimates, not ours, and a celebrity being seen with an item doesn't mean they bought it. Many of these are limited editions, sold by appointment or no longer made. Where the same model is sold in official stores, "Compare India vs abroad" shows its official prices with taxes, refunds and customs. "Similar look" suggestions are our own picks, not what the celebrity wore.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> PriceBridge · Made for smart shoppers · <a href="./">Electronics</a> · <a href="gold.html">Gold rates</a> · <a href="forex.html">Forex cards</a></div>
+  </footer>
+
+  <script src="prices.js"></script>
+  <script src="celebrities.js?v=1"></script>
+</body>
+</html>
