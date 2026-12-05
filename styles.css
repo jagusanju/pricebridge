@@ -387,6 +387,7 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
   background: linear-gradient(135deg, var(--accent-soft), rgba(0, 179, 255, .1)), var(--bg-soft); }
 .media__fallback svg { width: 44px; height: 44px; stroke-width: 1.4; }
 .media img + .media__fallback { display: none; }
+.media img.is-framed { position: absolute; z-index: 1; place-self: start; height: auto; max-width: none; object-fit: fill; }   /* place-self: the frame's grid centring would otherwise override left/top */
 .media--sheet { aspect-ratio: 2 / 1; margin: 0 0 16px; border-radius: 18px; }
 
 .badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; font-weight: 600;

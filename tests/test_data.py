@@ -102,6 +102,15 @@ class PricesData(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)), "duplicate product ids in prices.js")
         self.assertTrue(set(ids) <= cat_ids, f"in prices.js but not catalog.json: {set(ids) - cat_ids}")
 
+    def test_hand_entered_products_have_a_photo(self):
+        """Products priced only by hand get no photo from a store page, so catalog.json must give one."""
+        for p in self.catalog["products"]:
+            if p.get("basis") != "store" or p.get("image"):
+                continue
+            specs = [s for v in p["variants"] for k, s in v.items() if k != "label" and isinstance(s, dict)]
+            if specs and all("manual" in s and not s.get("url") for s in specs):
+                self.fail(f"{p['id']} is priced by hand only and has no image in catalog.json")
+
     def test_every_catalog_category_is_on_the_site(self):
         cats = {c["id"] for c in self.D["categories"]}
         for p in self.catalog["products"]:
