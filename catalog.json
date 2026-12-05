@@ -4125,6 +4125,195 @@
           "text": "A watch this price is well above the ₹75,000 duty-free allowance: declare it at the red channel when you land, or expect customs duty and a penalty."
         }
       ]
+    },
+    {
+      "id": "dior-sauvage-edt",
+      "name": "Dior Sauvage Eau de Toilette",
+      "brand": "Dior",
+      "category": "perfume",
+      "gst": 18,
+      "basis": "store",
+      "note": "Dior ref. Y0685240. Abroad: Dior's own store prices. India: dior.com isn't selling in India, so the India price is the selling price at Nykaa Luxe, an authorised Dior retailer. Entered by hand on 5 Dec 2026.",
+      "variants": [
+        {
+          "label": "100 ml",
+          "in": {
+            "manual": 14900,
+            "page": "https://www.nykaa.com/dior-sauvage-eau-de-toilette/p/950925?skuId=768944"
+          },
+          "us": {
+            "manual": 142,
+            "page": "https://www.dior.com/en_us/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          },
+          "uk": {
+            "manual": 110,
+            "page": "https://www.dior.com/en_gb/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          },
+          "ae": {
+            "manual": 595,
+            "page": "https://www.dior.com/en_ae/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          },
+          "sg": {
+            "manual": 195,
+            "page": "https://www.dior.com/en_sg/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          },
+          "au": {
+            "manual": 201,
+            "page": "https://www.dior.com/en_au/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          },
+          "ca": {
+            "manual": 172,
+            "page": "https://www.dior.com/en_ca/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          },
+          "fr": {
+            "manual": 128,
+            "page": "https://www.dior.com/fr_fr/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          },
+          "kr": {
+            "manual": 188000,
+            "page": "https://www.dior.com/ko_kr/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          },
+          "hk": {
+            "manual": 1035,
+            "page": "https://www.dior.com/en_hk/beauty/products/sauvage-eau-de-toilette-Y0685240.html"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "The same fragrance is sold worldwide; check the bottle size matches (100 ml here)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "A 100 ml bottle is the most you can carry in cabin baggage (inside your 1-litre liquids bag); anything bigger must go in checked baggage."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Perfume counts towards your ₹75,000 duty-free allowance. Airport duty-free shops can be cheaper than these store prices."
+        }
+      ]
+    },
+    {
+      "id": "jo-malone-wood-sage-sea-salt",
+      "name": "Jo Malone Wood Sage & Sea Salt Cologne",
+      "brand": "Jo Malone London",
+      "category": "perfume",
+      "gst": 18,
+      "basis": "store",
+      "note": "Abroad: Jo Malone London's own store prices. India: jomalone.in sends shoppers to Nykaa Luxe and Tira, so the India price is Nykaa Luxe's selling price. Entered by hand on 5 Dec 2026.",
+      "variants": [
+        {
+          "label": "100 ml",
+          "in": {
+            "manual": 13300,
+            "page": "https://www.nykaa.com/jo-malone-london-wood-sage-sea-salt-cologne/p/344678?skuId=344677"
+          },
+          "us": {
+            "manual": 175,
+            "page": "https://www.jomalone.com/product/25946/32241/colognes/wood-sage-sea-salt-cologne?size=100ml"
+          },
+          "uk": {
+            "manual": 125,
+            "page": "https://www.jomalone.co.uk/product/25946/32241/colognes/wood-sage-sea-salt-cologne?size=100ml"
+          },
+          "au": {
+            "manual": 268,
+            "page": "https://www.jomalone.com.au/product/25946/32241/colognes/wood-sage-sea-salt-cologne?size=100ml"
+          },
+          "ca": {
+            "manual": 225,
+            "page": "https://www.jomalone.ca/product/25946/32241/colognes/wood-sage-sea-salt-cologne?size=100ml"
+          },
+          "hk": {
+            "manual": 1405,
+            "page": "https://www.jomalone.com.hk/product/25946/32241/colognes/wood-sage-sea-salt-cologne?size=100ml"
+          },
+          "fr": {
+            "manual": 152,
+            "page": "https://www.jomalone.fr/product/wood-sage-sea-salt-cologne?size=100ml"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "The same fragrance is sold worldwide; check the bottle size matches (100 ml here)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "A 100 ml bottle is the most you can carry in cabin baggage (inside your 1-litre liquids bag); anything bigger must go in checked baggage."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Perfume counts towards your ₹75,000 duty-free allowance. Airport duty-free shops can be cheaper than these store prices."
+        }
+      ]
+    },
+    {
+      "id": "jo-malone-english-pear-freesia",
+      "name": "Jo Malone English Pear & Freesia Cologne",
+      "brand": "Jo Malone London",
+      "category": "perfume",
+      "gst": 18,
+      "basis": "store",
+      "note": "Abroad: Jo Malone London's own store prices. India: jomalone.in sends shoppers to Nykaa Luxe and Tira, so the India price is Nykaa Luxe's selling price. Entered by hand on 5 Dec 2026.",
+      "variants": [
+        {
+          "label": "100 ml",
+          "in": {
+            "manual": 13900,
+            "page": "https://www.nykaa.com/jo-malone-london-english-pear-freesia-cologne/p/344627?skuId=344626"
+          },
+          "us": {
+            "manual": 175,
+            "page": "https://www.jomalone.com/product/25946/12553/colognes/english-pear-freesia-cologne?size=100ml"
+          },
+          "uk": {
+            "manual": 125,
+            "page": "https://www.jomalone.co.uk/product/25946/12553/colognes/english-pear-freesia-cologne?size=100ml"
+          },
+          "au": {
+            "manual": 268,
+            "page": "https://www.jomalone.com.au/product/25946/12553/colognes/english-pear-freesia-cologne?size=100ml"
+          },
+          "ca": {
+            "manual": 225,
+            "page": "https://www.jomalone.ca/product/25946/12553/colognes/english-pear-freesia-cologne?size=100ml"
+          },
+          "hk": {
+            "manual": 1405,
+            "page": "https://www.jomalone.com.hk/product/25946/12553/colognes/english-pear-freesia-cologne?size=100ml"
+          },
+          "fr": {
+            "manual": 152,
+            "page": "https://www.jomalone.fr/product/english-pear-freesia-cologne?size=100ml"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "The same fragrance is sold worldwide; check the bottle size matches (100 ml here)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "A 100 ml bottle is the most you can carry in cabin baggage (inside your 1-litre liquids bag); anything bigger must go in checked baggage."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Perfume counts towards your ₹75,000 duty-free allowance. Airport duty-free shops can be cheaper than these store prices."
+        }
+      ]
     }
   ]
 }
