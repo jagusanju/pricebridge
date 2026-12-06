@@ -211,9 +211,13 @@
   }
 
   // ---------- Media ----------
+  // Image hosts known not to allow measuring (no CORS): load their photos plainly, so the browser
+  // doesn't log a refused CORS request before frame.js falls back.
+  const NO_CORS_HOSTS = ["dlcdnwebimgs.asus.com", "www.cartier.com"];
+  const measurable = (u) => { try { return !NO_CORS_HOSTS.includes(new URL(u).hostname); } catch { return false; } };
   function mediaHTML(p, cls = "media") {
     return `<div class="${cls}">
-      ${p.image ? `<img src="${esc(safeUrl(p.image, ""))}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" crossorigin="anonymous" data-hide-broken data-frame>` : ""}
+      ${p.image ? `<img src="${esc(safeUrl(p.image, ""))}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" ${measurable(p.image) ? 'crossorigin="anonymous" data-frame' : ""} data-hide-broken>` : ""}
       <div class="media__fallback">${ICONS[p.category] || ICONS.phone}</div>
     </div>`;
   }
@@ -910,14 +914,10 @@
 
   // ---------- Language (English / हिन्दी) ----------
   function renderLang() {
-    const hi = L.lang() === "hi";
-    const b = $("#langToggle");
-    b.textContent = hi ? "EN" : "हि";
-    b.setAttribute("aria-label", hi ? "Switch to English" : "हिन्दी में देखें");
-    b.title = hi ? "English" : "हिन्दी";
+    $("#langSelect").value = L.lang();
   }
-  function switchLang() {
-    L.set(L.lang() === "hi" ? "en" : "hi");
+  function switchLang(to) {
+    L.set(to);
     L.apply(document);
     applyLangData();
     renderLang();
@@ -960,7 +960,7 @@
     });
 
     renderLang();
-    $("#langToggle").addEventListener("click", switchLang);
+    $("#langSelect").addEventListener("change", (e) => switchLang(e.target.value));
 
     const bt = $("#bankToggle");
     bt.checked = state.bank;

@@ -128,11 +128,33 @@ test.describe("price drops", () => {
   });
 });
 
+test.describe("Telugu", () => {
+  test("the language picker switches the page to Telugu, without reloading @mobile", async ({ page }) => {
+    await openHome(page);
+    await page.evaluate(() => { window.__sameDocument = true; });
+    await page.selectOption("#langSelect", "te");
+    await expect(page.locator("html")).toHaveAttribute("lang", "te");
+    await expect(page.locator("h1")).toContainText("విదేశాల్లోనా, భారత్‌లోనా?");
+    await expect(page.locator("#grid .card .price__flag").first()).toContainText("భారత్");
+    await expect(page.locator('#chips .chip[data-cat="phone"]')).toContainText("ఫోన్లు");
+    await expect(page.locator("#settingsBtn")).toContainText("సెట్టింగ్స్");
+    await expect(page.locator("#search")).toHaveAttribute("placeholder", /వెతకండి/);
+    expect(await page.evaluate(() => window.__sameDocument)).toBe(true);   // no page reload
+    await page.locator("#grid .card [data-action=detail]").first().click();
+    await expect(page.locator("#detailBody")).toContainText("ఎక్కడ అత్యంత చౌక?");
+    await page.locator("#detailBody [data-close]").click();
+    await expect(page).not.toHaveURL(/#p=/);
+    await page.reload();                                                   // remembered
+    await expect(page.locator("html")).toHaveAttribute("lang", "te");
+    await expect(page.locator("#langSelect")).toHaveValue("te");
+  });
+});
+
 test.describe("Hindi", () => {
   test("the language button switches the page to Hindi and back, without reloading @mobile", async ({ page }) => {
     await openHome(page);
     await page.evaluate(() => { window.__sameDocument = true; });
-    await page.click("#langToggle");
+    await page.selectOption("#langSelect", "hi");
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
     await expect(page.locator("h1")).toContainText("विदेश में या भारत में?");
     await expect(page.locator("#grid .card .price__flag").first()).toContainText("भारत");
@@ -150,7 +172,8 @@ test.describe("Hindi", () => {
     await page.reload();                                                   // remembered
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
     await expect(page.locator("h1")).toContainText("विदेश");
-    await page.click("#langToggle");
+    await expect(page.locator("#langSelect")).toHaveValue("hi");
+    await page.selectOption("#langSelect", "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("h1")).toContainText("abroad or in India?");
     await expect(page.locator("#grid .card .price__flag").first()).toContainText("India");
@@ -160,8 +183,11 @@ test.describe("Hindi", () => {
     await openHome(page);
     const prices = () => page.locator("#grid .card .price__val").allTextContents();
     const en = await prices();
-    await page.click("#langToggle");
+    await page.selectOption("#langSelect", "hi");
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    expect(await prices()).toEqual(en);
+    await page.selectOption("#langSelect", "te");
+    await expect(page.locator("html")).toHaveAttribute("lang", "te");
     expect(await prices()).toEqual(en);
   });
 });

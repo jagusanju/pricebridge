@@ -623,7 +623,6 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
 .control--pay { grid-column: 1 / -1; }
 @media (min-width: 900px) { .control--pay { grid-column: span 2; } }
 .price__offer { color: var(--text-2); }
-.lang-btn { font-weight: 700; font-size: 15px; line-height: 1; }
 
 /* Guide and celebrity pages */
 .guide .info__grid article { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
@@ -717,3 +716,7 @@ a.btn { text-decoration: none; text-align: center; justify-content: center; }
   .filterbar .chip { padding: 5px 10px; }
   .settings-sum { padding-top: 8px; font-size: 12px; }
 }
+
+/* language picker in the top bar: EN / हिंदी / తెలుగు */
+.lang-select { width: auto; height: 40px; padding: 0 28px 0 10px; font-size: 14px; font-weight: 600; background-position: right 6px center; background-size: 16px; border-radius: 12px; }
+@media (max-width: 440px) { .lang-select { height: 36px; font-size: 13px; padding-right: 24px; } }

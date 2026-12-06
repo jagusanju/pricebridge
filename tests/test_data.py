@@ -219,16 +219,23 @@ class SiteConfig(unittest.TestCase):
             self.assertNotRegex(hi, r"[<>]", en)
 
     def test_app_phrases_are_translated(self):
-        """Every phrase app.js passes to tr() has a Hindi translation."""
+        """Every phrase app.js passes to tr(), and every country/category/payment label, has a Hindi and a Telugu translation."""
         import re
-        app, i18n = read_text(os.path.join(ROOT, "app.js")), read_text(os.path.join(ROOT, "i18n.js"))
+        app = read_text(os.path.join(ROOT, "app.js"))
         keys = set(re.findall(r'tr\(\s*"((?:[^"\\]|\\.)*)"', app))
         for m in re.finditer(r'tr\([^()]*?\?\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"', app):
             keys |= {m.group(1), m.group(2)}
         keys |= {c[k] for c in self.D["countries"] for k in ("name", "short") if c.get(k)}
         keys |= {c["label"] for c in self.D["categories"]} | {m["label"] for m in self.D["paymentMethods"]}
-        missing = sorted(k for k in keys if json.dumps(k, ensure_ascii=False) + ":" not in i18n)
-        self.assertEqual(missing, [])
+        out = subprocess.run(["node", "-e", """
+            global.window = {}; global.localStorage = { getItem: () => null, setItem() {} };
+            global.navigator = { language: "en" }; global.document = { documentElement: {}, querySelectorAll: () => [] };
+            require(process.argv[1]);
+            const L = window.PB_I18N, keys = JSON.parse(process.argv[2]), missing = {};
+            for (const lang of ["hi", "te"]) { L.set(lang); missing[lang] = keys.filter((k) => L.tr(k) === k && /[A-Za-z]/.test(k) && !/^(MRP|US|UK|NZ|Email)$/.test(k)); }
+            console.log(JSON.stringify(missing));""", os.path.join(ROOT, "i18n.js"), json.dumps(sorted(keys))],
+            capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), {"hi": [], "te": []})
 
     def test_country_fields(self):
         regions = {"me", "asia", "europe", "americas", "oceania"}
