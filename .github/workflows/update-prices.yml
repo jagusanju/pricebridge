@@ -40,8 +40,11 @@ jobs:
             git fetch origin main
             if ! git rebase origin/main; then
               git rebase --abort
-              echo "The generated price files were changed on main meanwhile - not overwriting them"
-              exit 1
+              # Someone committed fresher price files (e.g. with a catalog change) while this run was
+              # going. Theirs are newer and may include products this run doesn't know about, so keep
+              # them. That's expected, not a failure: warn and stop; the next scheduled run carries on.
+              echo "::warning title=Prices not pushed::The price files on main were updated while this run was going, so they were kept. The next scheduled run will refresh them."
+              exit 0
             fi
             python3 scripts/security_check.py
             python3 -m unittest discover -s tests -p 'test_*.py'

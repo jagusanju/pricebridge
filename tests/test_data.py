@@ -169,6 +169,17 @@ class SiteConfig(unittest.TestCase):
         self.assertIn("security_check.py", loop)       # the combined result is checked again before pushing
         self.assertIn("unittest", loop)
 
+    def test_price_bot_warns_instead_of_failing_when_main_has_newer_price_files(self):
+        """A commit that refreshes the price files while the bot runs is expected: the bot keeps them and
+        reports a warning, not a failed job. Running out of push retries is still a failure."""
+        wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
+        loop = wf[wf.index("for attempt"):]
+        conflict = loop[loop.index("git rebase --abort"):loop.index("\n            fi\n")]
+        self.assertIn("::warning", conflict)
+        self.assertIn("exit 0", conflict)
+        self.assertNotIn("exit 1", conflict)
+        self.assertTrue(loop[loop.index("done"):].strip().startswith("done\n          exit 1"))
+
     def test_product_pages_use_the_same_landed_cost_as_the_site(self):
         """update_prices.py works out "cheapest abroad" for /p/<id>/ pages with its own copy of the tax
         rules; it must match data.js and the site's defaults, or the two would name different countries."""
