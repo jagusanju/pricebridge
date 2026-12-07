@@ -787,6 +787,15 @@ def build_store(p, old_vars, stamp, problems):
     return variants, image
 
 
+def pick_image(p, scraped, previous):
+    """Photo for a product. Store products use the shop's photo and fall back to the catalog one. For
+    Apple/Samsung pages a catalog `image` wins, because their share image is sometimes an accessory
+    (HomeView's is its power adapter)."""
+    if p.get("basis") != "store" and p.get("image"):
+        return p["image"]
+    return scraped or previous or p.get("image")
+
+
 def update_history(products, stamp, gold=None, silver=None):
     try:
         hist = json.load(open(HISTORY, encoding="utf-8"))
@@ -973,7 +982,7 @@ def main():
             problems.append(f"{p['id']}: no comparable variants - product skipped")
             continue
         base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan", "notInIndia", "inRef") if k in p}
-        base.update(basis=p.get("basis", "list"), image=image or prev.get(p["id"], {}).get("image") or p.get("image"),
+        base.update(basis=p.get("basis", "list"), image=pick_image(p, image, prev.get(p["id"], {}).get("image")),
                     variants=variants)
         if p.get("source", {}).get("type", "").startswith("apple") and "in" in variants[0]["p"]:
             url = apple_url(p["source"]["path"], "in")

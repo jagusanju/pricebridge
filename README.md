@@ -90,6 +90,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | DJI Mic Mini | jetayugadgets.com (Indian DJI dealer) | us.store.dji.com | Thailand: djistore-thailand.com |
 | Hollyland Lark M2S | videolinks.com | store.hollyland.com | — |
 | AirTag | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en, /au, /nz, /ca, /jp |
+| Apple HomeView | apple.com/in | apple.com | apple.com/sg, /uk, /au, /nz, /ca (not sold in the other countries yet) |
 
 TVs are compared with the US only — carrying a TV home from Dubai or Bangkok is rarely practical.
 

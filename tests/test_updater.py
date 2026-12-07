@@ -204,6 +204,21 @@ class BuildStore(unittest.TestCase):
 
 
 
+class ProductImage(unittest.TestCase):
+    def test_catalog_image_beats_a_scraped_apple_share_image(self):
+        p = {"id": "apple-homeview", "image": "https://img.example.com/device.png"}
+        self.assertEqual(u.pick_image(p, "https://img.example.com/adapter.jpg", None), "https://img.example.com/device.png")
+
+    def test_scraped_image_used_when_catalog_has_none(self):
+        self.assertEqual(u.pick_image({"id": "x"}, "https://img/a.jpg", "https://img/old.jpg"), "https://img/a.jpg")
+        self.assertEqual(u.pick_image({"id": "x"}, None, "https://img/old.jpg"), "https://img/old.jpg")
+
+    def test_store_products_keep_the_shop_photo_first(self):
+        p = {"id": "s", "basis": "store", "image": "https://img/catalog.jpg"}
+        self.assertEqual(u.pick_image(p, "https://img/shop.jpg", None), "https://img/shop.jpg")
+        self.assertEqual(u.pick_image(p, None, None), "https://img/catalog.jpg")
+
+
 class BankOffers(unittest.TestCase):
     """Apple India instant cashback, read from the offer data behind "Explore No Cost EMI and instant cashback"."""
     PAGE = ('<a href="/in/shop/financing/affordabilityData/overlay?ca=79900.00&amp;ece=true&amp;fae=true&amp;spn=MAAA4HN/A">x</a>'

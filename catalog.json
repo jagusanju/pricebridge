@@ -2232,6 +2232,53 @@
       ]
     },
     {
+      "id": "apple-homeview",
+      "name": "HomeView",
+      "brand": "Apple",
+      "category": "accessory",
+      "gst": 18,
+      "note": "7-inch smart home display. Compared on the tabletop model; the wall-mounted one costs the same.",
+      "source": {
+        "type": "apple_product",
+        "path": "/shop/buy-home/apple-homeview"
+      },
+      "variants": [
+        "Standard"
+      ],
+      "countries": [
+        "in",
+        "us",
+        "sg",
+        "uk",
+        "au",
+        "nz",
+        "ca"
+      ],
+      "image": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/homeview-select-silver-202610?wid=800&hei=420&fmt=png-alpha",
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Sold officially in India, so Siri, Apple Home and Indian Apple Accounts work as usual."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The power plug won't fit Indian sockets. Use an Indian power cable or adapter (voltage is fine)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The wall-mounted model needs a mount wired for local mains. Buy the tabletop model abroad."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Warranty service may be limited to the country of purchase. Check with Apple India before you buy."
+        }
+      ]
+    },
+    {
       "id": "galaxy-s26",
       "name": "Galaxy S26",
       "brand": "Samsung",
