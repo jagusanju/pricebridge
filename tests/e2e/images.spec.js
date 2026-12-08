@@ -54,6 +54,19 @@ test.describe("product photos", () => {
     await expect(img).toBeVisible();
   });
 
+  test("photos from hosts known to refuse measuring load plainly, without a CORS error", async ({ page }) => {
+    // e.g. Longchamp: a CORS request would be refused and logged as a console error (which fails the test)
+    const id = await withPhoto(page, "https://www.longchamp.com/test-bag.png", false);
+    const corsRequests = [];
+    page.on("request", (r) => { if (r.url().includes("longchamp.com") && r.headers()["origin"]) corsRequests.push(r.url()); });
+    await openHome(page);
+    const img = page.locator(`#grid .card[data-id="${id()}"] .media img`);
+    await page.locator(`#grid .card[data-id="${id()}"]`).scrollIntoViewIfNeeded();
+    await expect(img).not.toHaveAttribute("crossorigin", /.*/);
+    await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(400);
+    expect(corsRequests).toEqual([]);                       // never asked with CORS, so no refused request in the console
+  });
+
   test("a photo that fails to load falls back to the category icon", async ({ page }) => {
     let id;
     await page.route(/\/prices\.js(\?.*)?$/, async (route) => {

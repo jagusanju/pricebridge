@@ -214,7 +214,7 @@
   // ---------- Media ----------
   // Image hosts known not to allow measuring (no CORS): load their photos plainly, so the browser
   // doesn't log a refused CORS request before frame.js falls back.
-  const NO_CORS_HOSTS = ["dlcdnwebimgs.asus.com", "www.cartier.com"];
+  const NO_CORS_HOSTS = ["dlcdnwebimgs.asus.com", "www.cartier.com", "www.longchamp.com"];
   const measurable = (u) => { try { return !NO_CORS_HOSTS.includes(new URL(u).hostname); } catch { return false; } };
   function mediaHTML(p, cls = "media") {
     return `<div class="${cls}">
