@@ -39,8 +39,67 @@ for (const metal of ["gold", "silver"]) {
       await page.fill("#grams", "");
       await expect(page.locator("#results")).toContainText("Enter a weight");
     });
+
+    test(`has illustrations that fit a phone and follow the theme @mobile`, async ({ page }) => {
+      await page.goto(`/${metal}.html`);
+      const ids = metal === "gold" ? ["#figKarat", "#figBill", "#figStay"] : ["#figPurity", "#figTax", "#figStay"];
+      for (const id of ids) {
+        const fig = page.locator(id);
+        await fig.scrollIntoViewIfNeeded();
+        await expect(fig).toBeVisible();
+        const box = await fig.boundingBox();
+        expect(box.width).toBeGreaterThan(150);
+        expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
+      }
+      // ring labels are plain filled text, not outlined by the site's icon stroke
+      expect(await page.locator(".mx-ring__k").first().evaluate((el) => getComputedStyle(el).stroke)).toBe("none");
+      // drawn with the page colours, so they switch with dark/light mode
+      const track = () => page.locator(".mx-ring").first().evaluate((el) => getComputedStyle(el).stroke);
+      const before = await track();
+      await page.click("#themeToggle");
+      await expect.poll(track).not.toBe(before);
+    });
   });
 }
+
+test.describe("metal illustrations match the site's rules", () => {
+  test("gold: the customs and jewellery-bill figures use the calculator's numbers", async ({ page }) => {
+    await page.goto("/gold.html");
+    const R = await page.evaluate(() => window.PRICE_DATA.gold);
+    const stay = page.locator("#figStay .mx-stay__rate");
+    await expect(stay.nth(0)).toHaveText(`~${R.otherRate}%`);
+    await expect(stay.nth(1)).toHaveText(`~${R.eligibleRate}%`);
+    await expect(stay.nth(2)).toHaveText(`${R.jewelFreeGrams.woman} g / ${R.jewelFreeGrams.other} g free`);
+    await expect(page.locator("#figStay")).toContainText(`${R.eligibleMaxGrams / 1000} kg`);
+    // the bill: ₹100 of gold + default making + GST on each part
+    const making = R.defaultMaking, gst = R.gstGold + (making * R.gstMaking) / 100;
+    const bill = page.locator("#figBill");
+    await expect(bill).toContainText(`Making charges (${making}%) ₹${making}`);
+    await expect(bill).toContainText(`GST (${R.gstGold}% on gold + ${R.gstMaking}% on making) ₹${gst.toFixed(2)}`);
+    await expect(bill).toContainText(`You pay ₹${(100 + making + gst).toFixed(2)}`);
+  });
+
+  test("silver: the tax chart lists every country with its tax on bars", async ({ page }) => {
+    await page.goto("/silver.html");
+    const { silver, customs } = await page.evaluate(() => window.PRICE_DATA);
+    const rows = await page.locator("#figTax .fx-bar[data-cc]").evaluateAll((els) =>
+      els.map((el) => ({ cc: el.dataset.cc.split(" "), pct: +el.dataset.pct, val: el.querySelector(".fx-bar__val").textContent })));
+    const seen = [];
+    for (const r of rows) {
+      expect(r.val).toBe(`${r.pct}%`);
+      for (const cc of r.cc) {
+        seen.push(cc);
+        expect(cc === "in" ? silver.gst : silver.tax[cc].bar, cc).toBe(r.pct);
+      }
+    }
+    expect(seen.sort()).toEqual(["in", ...Object.keys(silver.tax)].sort());   // every country, once
+    const stay = page.locator("#figStay .mx-stay__rate");
+    await expect(stay.nth(0)).toHaveText(`~${silver.otherRate}%`);
+    await expect(stay.nth(1)).toHaveText(`~${silver.eligibleRate}%`);
+    await expect(stay.nth(2)).toHaveText(`₹${customs.allowanceInr.toLocaleString("en-IN")} free`);
+    await expect(page.locator("#figStay")).toContainText(`${silver.eligibleMaxGrams / 1000} kg`);
+  });
+});
 
 test.describe("static product pages", () => {
   test("a product page lists prices and links to the full comparison @mobile", async ({ page }) => {

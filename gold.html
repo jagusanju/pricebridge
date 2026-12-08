@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
   <link rel="stylesheet" href="theme.css?v=5" />
   <script src="theme.js?v=5"></script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236d5efc'/><path d='M9 20l5-5 4 4 6-7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
@@ -68,10 +68,31 @@
       <h2 class="section-h2">Today's gold rates <small>per gram</small></h2>
       <div class="table-wrap"><table class="cmp cmp--gold" id="ratesTable"></table></div>
       <p class="disclaimer" id="ratesNote"></p>
+      <figure class="fx-fig mx-fig mx-fig--gold mx-purity" id="figKarat">
+        <ul class="mx-purity__items" aria-label="How much pure gold each karat contains">
+          <li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32" class="mx-ring" /><circle cx="40" cy="40" r="32" class="mx-ring__fill" pathLength="100" stroke-dasharray="99.9 100" transform="rotate(-90 40 40)" /><text x="40" y="46" text-anchor="middle" class="mx-ring__k">24K</text></svg><b>99.9% gold</b><span>coins &amp; bars</span></li>
+          <li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32" class="mx-ring" /><circle cx="40" cy="40" r="32" class="mx-ring__fill" pathLength="100" stroke-dasharray="91.6 100" transform="rotate(-90 40 40)" /><text x="40" y="46" text-anchor="middle" class="mx-ring__k">22K</text></svg><b>91.6% gold</b><span>most Indian jewellery (“916”)</span></li>
+          <li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32" class="mx-ring" /><circle cx="40" cy="40" r="32" class="mx-ring__fill" pathLength="100" stroke-dasharray="75 100" transform="rotate(-90 40 40)" /><text x="40" y="46" text-anchor="middle" class="mx-ring__k">18K</text></svg><b>75% gold</b><span>diamond &amp; studded pieces</span></li>
+          <li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32" class="mx-ring" /><circle cx="40" cy="40" r="32" class="mx-ring__fill" pathLength="100" stroke-dasharray="58.5 100" transform="rotate(-90 40 40)" /><text x="40" y="46" text-anchor="middle" class="mx-ring__k">14K</text></svg><b>58.5% gold</b><span>common in the US &amp; Europe</span></li>
+        </ul>
+        <figcaption>Compare like with like: a 22K rate is for 91.6% pure gold, so it's always below the 24K rate. The calculator prices jewellery at 22K and coins or bars at 24K in every country.</figcaption>
+      </figure>
     </section>
 
     <section class="container calc" aria-labelledby="calcTitle">
       <h2 class="section-h2" id="calcTitle">Gold calculator <small>buying abroad &amp; bringing it home</small></h2>
+      <figure class="fx-fig mx-fig mx-fig--gold mx-bill" id="figBill">
+        <div class="mx-bill__bar" role="img" aria-label="An Indian jewellery bill for every 100 rupees of gold: 8 rupees making charges and 3 rupees 40 paise GST, about 111 rupees in all.">
+          <span class="mx-bill__seg mx-bill__seg--gold" style="flex:100"></span><span class="mx-bill__seg mx-bill__seg--making" style="flex:8"></span><span class="mx-bill__seg mx-bill__seg--tax" style="flex:3.4"></span>
+        </div>
+        <ul class="mx-bill__legend" aria-hidden="true">
+          <li><i class="mx-bill__seg--gold"></i>Gold value <b>₹100</b></li>
+          <li><i class="mx-bill__seg--making"></i>Making charges (8%) <b>₹8</b></li>
+          <li><i class="mx-bill__seg--tax"></i>GST (3% on gold + 5% on making) <b>₹3.40</b></li>
+          <li class="mx-bill__total">You pay <b>₹111.40</b></li>
+        </ul>
+        <figcaption>What a jewellery bill in India is made of. Abroad, the country's VAT or sales tax replaces GST, a tourist refund can take part of it back, and India customs duty is added when you bring it home — the calculator below adds all of it up.</figcaption>
+      </figure>
       <div class="calc__grid">
         <div class="calc__inputs">
           <div class="field">
@@ -144,6 +165,14 @@
 
     <section class="container info">
       <h2>Bringing gold into India — the rules</h2>
+      <figure class="fx-fig mx-fig mx-stay" id="figStay">
+        <ol class="mx-stay__steps" aria-label="India customs on gold, by how long you lived abroad">
+          <li class="mx-stay__step mx-stay__step--bad"><span class="mx-stay__when">Under 6 months</span><b class="mx-stay__rate">~38.5%</b><span class="mx-stay__what">on all the gold you bring — no duty-free allowance on a short trip</span></li>
+          <li class="mx-stay__step"><span class="mx-stay__when">6–12 months</span><b class="mx-stay__rate">~15%</b><span class="mx-stay__what">up to 1 kg, paid in foreign currency at the airport</span></li>
+          <li class="mx-stay__step mx-stay__step--good"><span class="mx-stay__when">Over 1 year</span><b class="mx-stay__rate">40 g / 20 g free</b><span class="mx-stay__what">of jewellery (women / others), then ~15% up to 1 kg</span></li>
+        </ol>
+        <figcaption>Coins and bars never get the free allowance — they're charged from the first gram.</figcaption>
+      </figure>
       <div class="info__grid">
         <article>
           <span class="info__num">1</span>

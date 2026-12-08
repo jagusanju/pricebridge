@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
   <link rel="stylesheet" href="theme.css?v=5" />
   <script src="theme.js?v=5"></script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236d5efc'/><path d='M9 20l5-5 4 4 6-7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
@@ -68,10 +68,31 @@
       <h2 class="section-h2">Today's silver rates <small>999 silver</small></h2>
       <div class="table-wrap"><table class="cmp cmp--gold" id="ratesTable"></table></div>
       <p class="disclaimer" id="ratesNote"></p>
+      <figure class="fx-fig mx-fig mx-fig--silver mx-purity" id="figPurity">
+        <ul class="mx-purity__items" aria-label="How much pure silver fine and sterling silver contain">
+          <li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32" class="mx-ring" /><circle cx="40" cy="40" r="32" class="mx-ring__fill" pathLength="100" stroke-dasharray="99.9 100" transform="rotate(-90 40 40)" /><text x="40" y="46" text-anchor="middle" class="mx-ring__k">999</text></svg><b>99.9% silver</b><span>bars &amp; coins (fine silver)</span></li>
+          <li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32" class="mx-ring" /><circle cx="40" cy="40" r="32" class="mx-ring__fill" pathLength="100" stroke-dasharray="92.5 100" transform="rotate(-90 40 40)" /><text x="40" y="46" text-anchor="middle" class="mx-ring__k">925</text></svg><b>92.5% silver</b><span>jewellery &amp; articles (sterling)</span></li>
+        </ul>
+        <figcaption>The rates above are for 999 fine silver. Sterling jewellery is 92.5% silver, so the calculator prices it at 92.5% of the 999 rate, plus making charges.</figcaption>
+      </figure>
     </section>
 
     <section class="container calc" aria-labelledby="calcTitle">
       <h2 class="section-h2" id="calcTitle">Silver calculator <small>buying abroad &amp; bringing it home</small></h2>
+      <figure class="fx-fig fx-chart mx-fig" id="figTax">
+        <div class="fx-chart__rows" role="img" aria-label="Tax on silver bars and coins: none in Dubai, Singapore, Hong Kong, Australia, the US and 6 more countries; 3% GST in India; 7% in Thailand; 10% in Japan, Korea and Vietnam; 19% in Germany; 20% in the UK and France; 21% in Spain; 22% in Italy.">
+          <div class="fx-bar" data-cc="in" data-pct="3"><span class="fx-bar__label">India (GST)</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0%;width:12.0%"></span></span><span class="fx-bar__val">3%</span></div>
+          <div class="fx-bar fx-bar--good" data-cc="us ae sg au nz ca hk my sa qa om" data-pct="0"><span class="fx-bar__label">Dubai, Singapore, Hong Kong, Australia, US and 6 more</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0%;width:0.0%"></span></span><span class="fx-bar__val">0%</span></div>
+          <div class="fx-bar" data-cc="th" data-pct="7"><span class="fx-bar__label">Thailand</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0%;width:28.0%"></span></span><span class="fx-bar__val">7%</span></div>
+          <div class="fx-bar" data-cc="jp kr vn" data-pct="10"><span class="fx-bar__label">Japan, Korea, Vietnam</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0%;width:40.0%"></span></span><span class="fx-bar__val">10%</span></div>
+          <div class="fx-bar fx-bar--bad" data-cc="de" data-pct="19"><span class="fx-bar__label">Germany</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0%;width:76.0%"></span></span><span class="fx-bar__val">19%</span></div>
+          <div class="fx-bar fx-bar--bad" data-cc="uk fr" data-pct="20"><span class="fx-bar__label">UK, France</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0%;width:80.0%"></span></span><span class="fx-bar__val">20%</span></div>
+          <div class="fx-bar fx-bar--bad" data-cc="es" data-pct="21"><span class="fx-bar__label">Spain</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0%;width:84.0%"></span></span><span class="fx-bar__val">21%</span></div>
+          <div class="fx-bar fx-bar--bad" data-cc="it" data-pct="22"><span class="fx-bar__label">Italy</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0%;width:88.0%"></span></span><span class="fx-bar__val">22%</span></div>
+          <div class="fx-bar fx-bar--axis" aria-hidden="true"><span class="fx-bar__label"></span><span class="fx-bar__track"><i style="left:0%">0%</i><i style="left:20%">5%</i><i style="left:40%">10%</i><i style="left:60%">15%</i><i style="left:80%">20%</i><i style="left:100%">25%</i></span><span class="fx-bar__val"></span></div>
+        </div>
+        <figcaption>Tax on silver bars and coins. Unlike gold, silver bullion is taxed in much of Europe and Asia. Tourists can claim much of it back in Thailand, Japan, Korea, Vietnam and the EU — but not in the UK. The 6 more tax-free places are Canada, Malaysia, New Zealand, Oman, Qatar and Saudi Arabia (most US states don't tax bullion).</figcaption>
+      </figure>
       <div class="calc__grid">
         <div class="calc__inputs">
           <div class="field">
@@ -137,6 +158,14 @@
 
     <section class="container info">
       <h2>Bringing silver into India — the rules</h2>
+      <figure class="fx-fig mx-fig mx-stay" id="figStay">
+        <ol class="mx-stay__steps" aria-label="India customs on silver">
+          <li class="mx-stay__step mx-stay__step--bad"><span class="mx-stay__when">Abroad under 6 months</span><b class="mx-stay__rate">~38.5%</b><span class="mx-stay__what">on all bars and coins, and on jewellery above the allowance</span></li>
+          <li class="mx-stay__step"><span class="mx-stay__when">Abroad 6 months or more</span><b class="mx-stay__rate">~15%</b><span class="mx-stay__what">up to 10 kg, paid in foreign currency at the airport</span></li>
+          <li class="mx-stay__step mx-stay__step--good"><span class="mx-stay__when">Jewellery, any trip</span><b class="mx-stay__rate">₹75,000 free</b><span class="mx-stay__what">the general allowance, shared with everything else in your bags</span></li>
+        </ol>
+        <figcaption>Silver bars and coins get no free allowance — declare all of it.</figcaption>
+      </figure>
       <div class="info__grid">
         <article>
           <span class="info__num">1</span>
