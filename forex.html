@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
   <link rel="stylesheet" href="theme.css?v=5" />
   <script src="theme.js?v=5"></script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236d5efc'/><path d='M9 20l5-5 4 4 6-7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
@@ -55,6 +55,29 @@
         </nav>
         <h1>Forex cards,<br /><span class="grad">explained for Indian travellers</span></h1>
         <p class="hero__sub">What a forex card really costs, how to get one, the RBI and tax rules, and how to use it so you don't lose money on fees — with the actual charges of the most popular Indian cards.</p>
+        <figure class="fx-fig fx-hero" id="figCard">
+          <svg viewBox="0 0 420 250" role="img" aria-labelledby="figCardT">
+            <title id="figCardT">Illustration: one prepaid forex card holding several currencies</title>
+            <defs><linearGradient id="fxCardGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="fx-s1" /><stop offset="1" class="fx-s2" /></linearGradient><clipPath id="fxCardClip"><rect x="24" y="22" width="300" height="186" rx="20" /></clipPath></defs>
+            <rect x="34" y="34" width="300" height="186" rx="20" class="fx-shadow" />
+            <rect x="24" y="22" width="300" height="186" rx="20" fill="url(#fxCardGrad)" />
+            <circle cx="290" cy="40" r="90" class="fx-sheen" clip-path="url(#fxCardClip)" />
+            <rect x="48" y="86" width="44" height="34" rx="7" class="fx-chip" />
+            <path d="M48 103h44M63 86v34M77 86v34" class="fx-chipline" />
+            <text x="48" y="54" class="fx-cardtxt fx-b">FOREX CARD</text>
+            <text x="48" y="72" class="fx-cardtxt fx-sm">PREPAID · MULTI-CURRENCY</text>
+            <text x="48" y="152" class="fx-cardtxt fx-num">•••• •••• •••• ••••</text>
+            <g class="fx-wallets">
+              <rect x="48" y="166" width="54" height="24" rx="12" /><text x="75" y="183" text-anchor="middle">USD</text>
+              <rect x="108" y="166" width="54" height="24" rx="12" /><text x="135" y="183" text-anchor="middle">EUR</text>
+              <rect x="168" y="166" width="54" height="24" rx="12" /><text x="195" y="183" text-anchor="middle">AED</text>
+              <rect x="228" y="166" width="54" height="24" rx="12" /><text x="255" y="183" text-anchor="middle">+15</text>
+            </g>
+            <g class="fx-coin"><circle cx="352" cy="78" r="30" /><text x="352" y="89" text-anchor="middle">$</text></g>
+            <g class="fx-coin fx-coin--2"><circle cx="384" cy="140" r="24" /><text x="384" y="149" text-anchor="middle">€</text></g>
+            <g class="fx-coin fx-coin--3"><circle cx="350" cy="196" r="22" /><text x="350" y="204" text-anchor="middle">£</text></g>
+          </svg>
+        </figure>
       </div>
     </section>
 
@@ -83,6 +106,26 @@
 
     <section class="container guide">
       <h2 class="section-h2">What is a forex card?</h2>
+      <figure class="fx-fig fx-flow" id="figFlow">
+        <ol class="fx-flow__steps" aria-label="How a forex card works">
+          <li class="fx-flow__step">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="fx-ic-bg" /><text x="32" y="43" text-anchor="middle" class="fx-ic-sym">₹</text></svg>
+            <b>You pay rupees</b><span>at your bank, its app or a forex company</span>
+          </li>
+          <li class="fx-flow__step">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="fx-ic-bg" /><path d="M18 26h22l-6-6M46 38H24l6 6" class="fx-ic-line" /></svg>
+            <b>Converted at the card rate</b><span>rate locked on the day you load, plus a small GST</span>
+          </li>
+          <li class="fx-flow__step">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="fx-ic-bg" /><rect x="15" y="21" width="34" height="23" rx="4" class="fx-ic-card" /><path d="M15 28h34" class="fx-ic-line" /></svg>
+            <b>Held on the card</b><span>USD, EUR, AED… in separate wallets</span>
+          </li>
+          <li class="fx-flow__step">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="fx-ic-bg" /><path d="M20 26h24l-3 16H23zM26 26a6 6 0 0 1 12 0" class="fx-ic-line" /></svg>
+            <b>Spend abroad</b><span>shops, ATMs and online, with no bank account link</span>
+          </li>
+        </ol>
+      </figure>
       <div class="info__grid">
         <article><span class="info__num">1</span><h3>A prepaid card in foreign currency</h3><p>You pay rupees and the bank loads US dollars, euros, dirhams and so on onto a Visa or Mastercard card. Abroad you pay in shops, online and at ATMs straight from that balance — it isn't linked to your bank account.</p></article>
         <article><span class="info__num">2</span><h3>The rate is fixed when you load</h3><p>The exchange rate is locked the day you load the card, so a falling rupee during your trip doesn't change what you've already paid. Most cards hold 15–20+ currencies on one card.</p></article>
@@ -121,6 +164,26 @@
 
     <section class="container guide">
       <h2 class="section-h2">How to use it and save money</h2>
+      <figure class="fx-fig fx-dcc" id="figDcc">
+        <svg viewBox="0 0 260 330" role="img" aria-labelledby="figDccT">
+          <title id="figDccT">Illustration: a card machine abroad asking whether to pay in US dollars or Indian rupees. Pick dollars; the rupee option costs about 5% more.</title>
+          <rect x="30" y="8" width="200" height="314" rx="26" class="fx-term" />
+          <rect x="46" y="26" width="168" height="168" rx="12" class="fx-screen" />
+          <text x="130" y="52" text-anchor="middle" class="fx-scr-h">Choose currency</text>
+          <rect x="58" y="66" width="144" height="50" rx="10" class="fx-opt fx-opt--good" />
+          <text x="72" y="88" class="fx-opt-k">USD</text><text x="190" y="88" text-anchor="end" class="fx-opt-v">$100.00</text>
+          <text x="72" y="106" class="fx-opt-n fx-opt-n--good">✓ local currency</text>
+          <rect x="58" y="126" width="144" height="50" rx="10" class="fx-opt fx-opt--bad" />
+          <text x="72" y="148" class="fx-opt-k">INR</text><text x="190" y="148" text-anchor="end" class="fx-opt-v">₹9,450</text>
+          <text x="72" y="166" class="fx-opt-n fx-opt-n--bad">✗ about 5% extra</text>
+          <g class="fx-keys">
+            <circle cx="82" cy="226" r="13" /><circle cx="130" cy="226" r="13" /><circle cx="178" cy="226" r="13" />
+            <circle cx="82" cy="262" r="13" /><circle cx="130" cy="262" r="13" /><circle cx="178" cy="262" r="13" />
+            <circle cx="82" cy="298" r="13" /><circle cx="130" cy="298" r="13" /><circle cx="178" cy="298" r="13" />
+          </g>
+        </svg>
+        <figcaption><b>Asked "pay in rupees?" — say no.</b> The card machine or ATM converts at its own rate (dynamic currency conversion), usually 3–7% worse. Choose the local currency and your forex card pays from the wallet you loaded, with no fee. <span class="fx-note">Example figures for $100.</span></figcaption>
+      </figure>
       <div class="info__grid">
         <article><h3>✅ Always pay in local currency</h3><p>If a shop, restaurant or ATM asks "pay in INR?", say no. That's dynamic currency conversion (DCC), which adds roughly 3–7%. Choose the local currency, or "without conversion" at ATMs.</p></article>
         <article><h3>✅ Load the right currency</h3><p>Spending dirhams from a dollar balance triggers a 2–3.5% cross-currency fee. Load AED for Dubai, SGD for Singapore, THB for Thailand, and so on.</p></article>
@@ -133,6 +196,16 @@
 
     <section class="container guide">
       <h2 class="section-h2">Forex card, credit card or cash?</h2>
+      <figure class="fx-fig fx-chart" id="figCost">
+        <div class="fx-chart__rows" role="img" aria-label="Typical extra cost over the mid-market rate: zero or low-forex credit card 0 to 2.36%, forex card about 1.5 to 2.5%, cash about 1.5 to 3%, regular credit or debit card about 4.13%.">
+          <div class="fx-bar fx-bar--good"><span class="fx-bar__label">Zero / low-forex credit card</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:0.0%;width:47.2%"></span></span><span class="fx-bar__val">0–2.36%</span></div>
+          <div class="fx-bar fx-bar--good"><span class="fx-bar__label">Forex card</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:30.0%;width:20.0%"></span></span><span class="fx-bar__val">≈1.5–2.5%</span></div>
+          <div class="fx-bar"><span class="fx-bar__label">Cash at a money changer</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:30.0%;width:30.0%"></span></span><span class="fx-bar__val">≈1.5–3%</span></div>
+          <div class="fx-bar fx-bar--bad"><span class="fx-bar__label">Regular credit / debit card</span><span class="fx-bar__track"><span class="fx-bar__fill" style="left:81.0%;width:1.6%"></span></span><span class="fx-bar__val">≈4.13%</span></div>
+          <div class="fx-bar fx-bar--axis" aria-hidden="true"><span class="fx-bar__label"></span><span class="fx-bar__track"><i style="left:0%">0%</i><i style="left:20%">1%</i><i style="left:40%">2%</i><i style="left:60%">3%</i><i style="left:80%">4%</i><i style="left:100%">5%</i></span><span class="fx-bar__val"></span></div>
+        </div>
+        <figcaption>Typical extra cost over the mid-market rate. Forex cards and cash also pay the small GST on conversion.</figcaption>
+      </figure>
       <div class="table-wrap">
         <table class="cmp cmp--rules">
           <thead><tr><th></th><th>Typical extra cost</th><th>Best for</th><th>Watch out for</th></tr></thead>

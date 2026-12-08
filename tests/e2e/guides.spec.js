@@ -46,6 +46,31 @@ test.describe("forex card guide", () => {
     }
   });
 
+  test("has illustrations that fit a phone and follow the theme @mobile", async ({ page }) => {
+    await page.goto("/forex.html");
+    for (const id of ["#figCard", "#figFlow", "#figDcc", "#figCost"]) {
+      const fig = page.locator(id);
+      await fig.scrollIntoViewIfNeeded();
+      await expect(fig).toBeVisible();
+      const box = await fig.boundingBox();
+      expect(box.width).toBeGreaterThan(150);                         // actually drawn, not collapsed
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
+    }
+    // the pictures carry a text description for screen readers
+    await expect(page.locator("#figCard svg[role=img] title")).toContainText("forex card");
+    await expect(page.locator("#figDcc svg[role=img] title")).toContainText("US dollars");
+    await expect(page.locator("#figFlow li")).toHaveCount(4);
+    // the cost chart agrees with the comparison table: regular cards cost the most, zero-forex the least
+    await expect(page.locator("#figCost .fx-bar__val").first()).toHaveText("0–2.36%");
+    await expect(page.locator("#figCost .fx-bar--bad .fx-bar__val")).toHaveText("≈4.13%");
+    await expect(page.locator("table.cmp--rules").last()).toContainText("about 4.13%");
+    // drawn with the page colours, so they switch with dark/light mode
+    const fill = () => page.locator("#figDcc .fx-screen").evaluate((el) => getComputedStyle(el).fill);
+    const before = await fill();
+    await page.click("#themeToggle");
+    await expect.poll(fill).not.toBe(before);
+  });
+
   test("the main page links to the forex guide", async ({ page }) => {
     await page.goto("/");
     await page.click("#settingsBtn");
