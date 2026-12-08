@@ -975,13 +975,22 @@
     rt.checked = state.refund;
     rt.addEventListener("change", () => { state.refund = rt.checked; store.set("refund", rt.checked); renderAll(); });
 
+    // After a filter changes, bring the start of the product list back into view, just under the
+    // sticky filter bar — but only if the reader had scrolled past it (otherwise leave the page alone).
+    const showGridTop = () => {
+      const barBottom = $("#filterbar").getBoundingClientRect().bottom;
+      const top = $("#grid").getBoundingClientRect().top - barBottom - 12;
+      if (top >= 0) return;
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, scrollY + top), behavior: smooth ? "smooth" : "auto" });
+    };
     const so = $("#sortSelect");
     so.value = state.sort;
-    so.addEventListener("change", () => { state.sort = so.value; store.set("sort", so.value); state.shown = PAGE; renderGrid(); });
+    so.addEventListener("change", () => { state.sort = so.value; store.set("sort", so.value); state.shown = PAGE; renderGrid(); showGridTop(); });
 
     const si = $("#search");
     let st;
-    si.addEventListener("input", () => { clearTimeout(st); st = setTimeout(() => { state.query = si.value; state.shown = PAGE; renderGrid(); }, 120); });
+    si.addEventListener("input", () => { clearTimeout(st); st = setTimeout(() => { state.query = si.value; state.shown = PAGE; renderGrid(); showGridTop(); }, 120); });
     document.addEventListener("keydown", (e) => {
       if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); si.focus(); }
     });
@@ -1015,12 +1024,14 @@
       state.shown = PAGE;
       renderChips();
       renderGrid();
+      showGridTop();
     });
     $("#moreSelect").addEventListener("change", (e) => {
       state.category = e.target.value || "all";
       state.shown = PAGE;
       renderChips();
       renderGrid();
+      showGridTop();
     });
     $("#moreBtn").addEventListener("click", () => {
       const before = state.shown;

@@ -266,6 +266,36 @@ test.describe("home page", () => {
     await expect(page.locator("#search")).toBeInViewport();
   });
 
+  test("picking a category after scrolling down shows the first products @mobile", async ({ page }) => {
+    await openHome(page);
+    await showAll(page);                                                          // a long page to scroll
+    const gridTop = () => page.evaluate(() => {
+      const bar = document.querySelector("#filterbar").getBoundingClientRect().bottom;
+      return document.querySelector("#grid").getBoundingClientRect().top - bar;
+    });
+    for (const pick of [
+      () => page.click('#chips .chip[data-cat="phone"]'),
+      () => page.selectOption("#sortSelect", "name"),
+      () => page.selectOption("#moreSelect", { index: 1 }),
+    ]) {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));  // down at the footer
+      await expect.poll(gridTop).toBeLessThan(-500);
+      await pick();
+      // the list starts just under the sticky filter bar, with its first card on screen
+      await expect.poll(gridTop).toBeGreaterThanOrEqual(0);
+      expect(await gridTop()).toBeLessThan(40);
+      await expect(page.locator("#grid .card").first()).toBeInViewport();
+    }
+  });
+
+  test("filtering near the top of the page doesn't move it", async ({ page }) => {
+    await openHome(page);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.click('#chips .chip[data-cat="phone"]');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
   test("festive effects stay in the header", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("pb:season", JSON.stringify("christmas")));
     await openHome(page);
