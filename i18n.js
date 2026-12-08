@@ -106,7 +106,7 @@
     "Phones": "फ़ोन", "Tablets": "टैबलेट", "Laptops": "लैपटॉप", "Desktops": "डेस्कटॉप", "Cameras": "कैमरे",
     "Microphones": "माइक्रोफ़ोन", "Drones": "ड्रोन", "Travel gear": "यात्रा का सामान", "Smart TVs": "स्मार्ट टीवी",
     "Watches & glasses": "घड़ियाँ और चश्मे", "Audio": "ऑडियो", "Gaming": "गेमिंग", "Dyson & home": "Dyson और घर",
-    "Accessories": "एक्सेसरीज़", "Perfume": "परफ़्यूम", "Watches": "घड़ियाँ", "Shoes": "जूते",
+    "Accessories": "एक्सेसरीज़", "Perfume": "परफ़्यूम", "Handbags": "हैंडबैग", "Watches": "घड़ियाँ", "Shoes": "जूते",
 
     // ---- payment methods
     "Credit / debit card": "क्रेडिट / डेबिट कार्ड",
@@ -408,7 +408,7 @@
     "Phones": "ఫోన్లు", "Tablets": "టాబ్లెట్లు", "Laptops": "ల్యాప్‌టాప్‌లు", "Desktops": "డెస్క్‌టాప్‌లు", "Cameras": "కెమెరాలు",
     "Microphones": "మైక్రోఫోన్లు", "Drones": "డ్రోన్లు", "Travel gear": "ట్రావెల్ సామాను", "Smart TVs": "స్మార్ట్ టీవీలు",
     "Watches & glasses": "వాచీలు & కళ్లద్దాలు", "Audio": "ఆడియో", "Gaming": "గేమింగ్", "Dyson & home": "Dyson & ఇల్లు",
-    "Accessories": "యాక్సెసరీలు", "Perfume": "పర్‌ఫ్యూమ్", "Watches": "వాచీలు", "Shoes": "షూస్",
+    "Accessories": "యాక్సెసరీలు", "Perfume": "పర్‌ఫ్యూమ్", "Handbags": "హ్యాండ్‌బ్యాగ్‌లు", "Watches": "వాచీలు", "Shoes": "షూస్",
 
     // ---- payment methods
     "Credit / debit card": "క్రెడిట్ / డెబిట్ కార్డ్",

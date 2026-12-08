@@ -399,7 +399,7 @@ def jsonld_offer(spec):
             if img and img.startswith("//"):
                 img = "https:" + img
             return {"price": price, "list": mrp, "image": img, "cur": (offer.get("priceCurrency") or "").upper() or None,
-                    "inStock": "InStock" in str(offer.get("availability", "InStock"))}
+                    "inStock": "instock" in str(offer.get("availability", "InStock")).lower()}  # schema.org URL or Samsung's bare "inStock"
     raise RuntimeError(f"no matching product data for {want or spec['url']}")
 
 
@@ -440,12 +440,23 @@ def google_store(spec):
 
 
 def regex_price(spec):
-    """Generic: every number captured by spec["pattern"]; lowest = price, highest = list price."""
+    """Generic: every number captured by spec["pattern"]; lowest = price, highest = list price.
+    Optional: "must" - a regex the page has to contain (e.g. the product code in its canonical link), so a store
+    that redirects to a listing or another country's shop isn't read as this product; "curPattern" - captures the
+    page's currency code, which the caller checks against the country's currency."""
     page = fetch(spec["url"])
+    if spec.get("must") and not re.search(spec["must"], page):
+        raise RuntimeError("page doesn't show this product (redirected?)")
+    cur = None
+    if spec.get("curPattern"):
+        m = re.search(spec["curPattern"], page)
+        if not m:
+            raise RuntimeError("currency not found")
+        cur = m.group(1).upper()
     nums = [float(x) for x in re.findall(spec["pattern"], page)][:spec.get("first", 999)]  # "first": only the first N matches
     if not nums:
         raise RuntimeError("pattern not found")
-    return {"price": min(nums), "list": max(nums) if max(nums) > min(nums) else None, "image": None, "inStock": True}
+    return {"price": min(nums), "list": max(nums) if max(nums) > min(nums) else None, "image": None, "inStock": True, "cur": cur}
 
 
 def steam_package(spec):

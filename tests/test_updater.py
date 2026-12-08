@@ -127,6 +127,28 @@ class StoreParsers(unittest.TestCase):
             r = u.regex_price({"url": "https://x.example.com", "pattern": r"(?:price|mrp): (\d+)"})
         self.assertEqual((r["price"], r["list"]), (59990.0, 64990.0))
 
+    def test_jsonld_stock_is_case_insensitive(self):
+        """Samsung writes "inStock" (not the schema.org URL); it must not read as out of stock."""
+        for avail, ok in (("inStock", True), ("https://schema.org/InStock", True), ("https://schema.org/OutOfStock", False)):
+            ld = {"@type": "Product", "offers": {"price": "349", "priceCurrency": "GBP", "availability": avail}}
+            page = f'<script type="application/ld+json">{json.dumps(ld)}</script>'
+            with mock.patch.object(u, "fetch", fake_fetch({"https://s.example.com/w": page})):
+                self.assertEqual(u.jsonld_offer({"url": "https://s.example.com/w"})["inStock"], ok, avail)
+
+    def test_regex_price_checks_product_and_currency(self):
+        """Longchamp sends some countries to its Taiwan shop, and unknown products to a listing page."""
+        spec = {"url": "https://x.example.com/p", "pattern": r'itemprop="price" content="([\d.]+)"', "first": 1,
+                "must": r'rel="canonical" href="[^"]*L1899', "curPattern": r'itemprop="priceCurrency" content="(\w+)"'}
+        good = '<link rel="canonical" href="https://x.example.com/tote-L1899.html"><meta itemprop="priceCurrency" content="GBP">' \
+               '<span itemprop="price" content="125.00"></span><span itemprop="price" content="999.00"></span>'
+        with mock.patch.object(u, "fetch", fake_fetch({spec["url"]: good})):
+            r = u.regex_price(spec)
+        self.assertEqual((r["price"], r["cur"]), (125.0, "GBP"))
+        listing = good.replace("tote-L1899", "handbags")
+        with mock.patch.object(u, "fetch", fake_fetch({spec["url"]: listing})):
+            with self.assertRaises(RuntimeError):
+                u.regex_price(spec)
+
     def test_steam_package(self):
         body = json.dumps({"946113": {"success": True, "data": {"price": {"final": 54900, "initial": 54900, "currency": "USD"}}}})
         url = "https://store.steampowered.com/api/packagedetails?packageids=946113&cc=us"

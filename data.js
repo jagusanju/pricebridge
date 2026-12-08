@@ -229,6 +229,7 @@ window.PRICE_DATA = {
     { id: "perfume", label: "Perfume", cats: ["perfume"] },
     { id: "tv", label: "Smart TVs", cats: ["tv"], more: true },
     { id: "gaming", label: "Gaming", cats: ["gaming"], more: true },
+    { id: "bags", label: "Handbags", cats: ["bag"], more: true },
     { id: "home", label: "Dyson & home", cats: ["home"], more: true },
     { id: "travel", label: "Travel & accessories", cats: ["travel", "accessory"], more: true },
     { id: "drops", label: "🔻 Price drops", more: true },

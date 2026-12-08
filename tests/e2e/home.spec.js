@@ -83,6 +83,24 @@ test.describe("home page", () => {
     for (const id of tvs) expect(cats[id], id).toBe("tv");
   });
 
+  test("handbags have their own entry in the More menu, with a bag icon", async ({ page }) => {
+    // a bag product with no photo (the price bot adds the real ones on its next run)
+    await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
+      const res = await route.fetch();
+      const text = await res.text();
+      const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
+      data.products = data.products.filter((p) => p.category !== "bag").concat([{
+        id: "test-tote", name: "Test Tote", brand: "Test", category: "bag", gst: 18, basis: "store", compat: [],
+        variants: [{ label: "L", p: { in: { a: 18000, m: true, s: "https://example.com/in" }, us: { a: 185, m: true, s: "https://example.com/us" } } }] }]);
+      await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
+    });
+    await openHome(page);
+    await expect(page.locator('#moreSelect option[value="bags"]')).toHaveText(/Handbags/);
+    await page.selectOption("#moreSelect", "bags");
+    await expect(page.locator("#grid .card")).toHaveCount(1);
+    await expect(card(page, "test-tote").locator(".media__fallback svg")).toBeVisible();   // its own icon, not blank
+  });
+
   test("picking a country compares every card with that country @mobile", async ({ page }) => {
     await openHome(page);
     await openSettings(page);

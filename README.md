@@ -92,6 +92,10 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | AirTag | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en, /au, /nz, /ca, /jp |
 | Apple HomeView | apple.com/in | apple.com | apple.com/sg, /uk, /au, /nz, /ca (not sold in the other countries yet) |
 | MacBook Neo, MacBook Pro with PROLED XDR Display | apple.com/in | apple.com | Apple's store in all 18 other countries |
+| Studio Display XDR | apple.com/in | apple.com | Apple's store in all 18 other countries |
+| Galaxy Watch9 (Bluetooth) | samsung.com/in (product page data) | samsung.com/us | Samsung's own store in the other countries (not Korea) |
+| Fujifilm X100VI | fujifilmxindia.com (Fujifilm India's own store) | shopusa.fujifilm-x.com (entered by hand — store blocks automated checks) | — |
+| Longchamp Le Pliage Original | longchamp.com/in | longchamp.com/us | longchamp.com: Singapore, UK, Australia, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Malaysia, Korea (UAE, Saudi, Thailand, NZ and Vietnam open Longchamp's Taiwan shop, so they're left out) |
 
 TVs are compared with the US only — carrying a TV home from Dubai or Bangkok is rarely practical.
 

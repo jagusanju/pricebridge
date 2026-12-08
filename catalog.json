@@ -1655,6 +1655,41 @@
       ]
     },
     {
+      "id": "fujifilm-x100vi",
+      "name": "Fujifilm X100VI",
+      "brand": "Fujifilm",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "Compact camera with a fixed 23mm lens, often hard to find. India price read live from Fujifilm India's store; US price from Fujifilm's US store, entered by hand (the store blocks automated price checks).",
+      "variants": [
+        {
+          "label": "Silver",
+          "in": {
+            "type": "shopify",
+            "url": "https://fujifilmxindia.com/products/fujifilm-x100vi-40-2-mp-mirrorless-camera-with-fixed-23mmf2-lens",
+            "variant": "Silver"
+          },
+          "us": {
+            "manual": 1799.95,
+            "page": "https://shopusa.fujifilm-x.com/x100vi-x100vi"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works the same in India; charges over USB-C."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Fujifilm India may not cover a camera bought abroad under warranty."
+        }
+      ]
+    },
+    {
       "id": "gopro-hero13-black",
       "name": "GoPro HERO13 Black",
       "brand": "GoPro",
@@ -2354,6 +2389,38 @@
           "cc": "*",
           "level": "warn",
           "text": "Mac warranty repairs may be limited to the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "studio-display-xdr",
+      "name": "Studio Display XDR",
+      "brand": "Apple",
+      "category": "desktop",
+      "gst": 18,
+      "note": "Apple's 27-inch pro display. Compared on the base model (standard glass, tilt-adjustable stand). It's large to carry home.",
+      "source": {
+        "type": "apple_product",
+        "path": "/shop/buy-mac/studio-display-xdr"
+      },
+      "variants": [
+        "Base"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The power plug won't fit Indian sockets — use an Indian power cable or adapter (voltage is fine)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Apple warranty repairs may be limited to the country of purchase."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "A 27-inch display is bulky — check your airline's cabin or checked-baggage rules before buying abroad."
         }
       ]
     },
@@ -3311,6 +3378,184 @@
           "cc": "*",
           "level": "warn",
           "text": "Google warranty is usually serviced in the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "galaxy-watch-9",
+      "name": "Galaxy Watch9",
+      "brand": "Samsung",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "note": "Compared on the Bluetooth (non-LTE) models. Prices read live from Samsung's own stores.",
+      "variants": [
+        {
+          "label": "40mm Bluetooth",
+          "in": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/in/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkains/"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/us/watches/galaxy-watch9/buy/galaxy-watch9-40mm-cream-bluetooth-sku-sm-l340nzeaxaa"
+          },
+          "ae": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/ae/watches/galaxy-watch/galaxy-watch9-40mm-cream-bluetooth-sm-l340nzeamea/"
+          },
+          "sg": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/sg/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaasa/"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/uk/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaeub/"
+          },
+          "th": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/th/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaasa/"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/au/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaxsa/"
+          },
+          "nz": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/nz/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaxnz/"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/ca/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaxac/"
+          },
+          "jp": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/jp/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkjxjp/"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/fr/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaeub/"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/de/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaeub/"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/it/watches/galaxy-watch/galaxy-watch9-40mm-cream-bluetooth-sm-l340nzeaitv/"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/es/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaeub/"
+          },
+          "hk": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/hk_en/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkatgy/"
+          },
+          "my": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/my/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaxme/"
+          },
+          "vn": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/vn/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkaxxv/"
+          },
+          "sa": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/sa_en/watches/galaxy-watch/galaxy-watch9-40mm-graphite-bluetooth-sm-l340nzkamea/"
+          }
+        },
+        {
+          "label": "44mm Bluetooth",
+          "in": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/in/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkains/"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/us/watches/galaxy-watch9/buy/galaxy-watch9-44mm-graphite-bluetooth-sku-sm-l350nzkaxaa"
+          },
+          "ae": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/ae/watches/galaxy-watch/galaxy-watch9-44mm-silver-bluetooth-sm-l350nzsamea/"
+          },
+          "sg": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/sg/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaasa/"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/uk/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaeub/"
+          },
+          "th": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/th/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaasa/"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/au/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaxsa/"
+          },
+          "nz": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/nz/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaxnz/"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/ca/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaxac/"
+          },
+          "jp": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/jp/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkjxjp/"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/fr/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaeub/"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/de/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaeub/"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/it/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaitv/"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/es/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaeub/"
+          },
+          "hk": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/hk_en/watches/galaxy-watch/galaxy-watch9-44mm-silver-bluetooth-sm-l350nzsatgy/"
+          },
+          "my": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/my/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaxme/"
+          },
+          "vn": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/vn/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkaxxv/"
+          },
+          "sa": {
+            "type": "jsonld",
+            "url": "https://www.samsung.com/sa_en/watches/galaxy-watch/galaxy-watch9-44mm-graphite-bluetooth-sm-l350nzkamea/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Bluetooth model works the same in India with the Galaxy Wearable app."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Works only with Android phones; some health features need a Samsung Galaxy phone."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Samsung's watch warranty is usually limited to the country of purchase."
         }
       ]
     },
@@ -4604,6 +4849,260 @@
         }
       ],
       "image": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/9/9/995df99690251157051_1.jpg"
+    },
+    {
+      "id": "longchamp-le-pliage-original",
+      "name": "Longchamp Le Pliage Original",
+      "brand": "Longchamp",
+      "category": "bag",
+      "gst": 18,
+      "basis": "store",
+      "note": "The classic foldable nylon bag, compared in navy. Prices read live from Longchamp's own stores.",
+      "image": "https://www.longchamp.com/dw/image/v2/BCVX_PRD/on/demandware.static/-/Sites-LC-master-catalog/default/dwbefc8bca/images/DIS/L1899089P68_0.png",
+      "variants": [
+        {
+          "label": "L tote bag",
+          "in": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/in/en/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "us": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/us/en/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "sg": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/sg/en/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "uk": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/gb/en/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "au": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/au/en/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "ca": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/ca/en/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "jp": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/jp/ja/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "fr": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/fr/fr/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "de": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/de/de/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "it": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/it/it/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "es": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/es/es/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "hk": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/hk/en/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "my": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/my/en/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "kr": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/kr/ko/products/tote-bag-l-L1899089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1899089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          }
+        },
+        {
+          "label": "S handbag",
+          "in": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/in/en/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "us": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/us/en/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "sg": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/sg/en/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "uk": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/gb/en/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "au": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/au/en/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "ca": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/ca/en/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "jp": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/jp/ja/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "fr": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/fr/fr/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "de": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/de/de/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "it": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/it/it/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "es": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/es/es/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "hk": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/hk/en/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "my": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/my/en/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          },
+          "kr": {
+            "type": "regex",
+            "url": "https://www.longchamp.com/kr/ko/products/handbag-s-L1621089P68.html",
+            "pattern": "itemprop=\"price\" content=\"([\\d.]+)\"",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"[^\"]*L1621089P68",
+            "curPattern": "itemprop=\"priceCurrency\" content=\"(\\w+)\""
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Nothing to check — a bag works anywhere."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Counts towards India's ₹75,000 duty-free allowance when you fly back."
+        }
+      ]
     }
   ]
 }
