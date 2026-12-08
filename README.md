@@ -91,6 +91,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Hollyland Lark M2S | videolinks.com | store.hollyland.com | — |
 | AirTag | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en, /au, /nz, /ca, /jp |
 | Apple HomeView | apple.com/in | apple.com | apple.com/sg, /uk, /au, /nz, /ca (not sold in the other countries yet) |
+| MacBook Neo, MacBook Pro with PROLED XDR Display | apple.com/in | apple.com | Apple's store in all 18 other countries |
 
 TVs are compared with the US only — carrying a TV home from Dubai or Bangkok is rarely practical.
 

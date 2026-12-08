@@ -139,6 +139,33 @@ class StoreParsers(unittest.TestCase):
             u.fetch("http://insecure.example.com/")
 
 
+class ApplePriceKeys(unittest.TestCase):
+    """Apple's Mac pages list one price per configuration key; each catalog variant picks its keys with a regex."""
+
+    def product(self, pid):
+        return next(p for p in json.load(open(os.path.join(ROOT, "catalog.json")))["products"] if p["id"] == pid)
+
+    def run_page(self, pid, prices):
+        p = self.product(pid)
+        page = "{" + ",".join(f'"{k}":{{"amount":{v}}}' for k, v in prices.items()) + "}"
+        url = u.apple_url(p["source"]["path"], "us")
+        with mock.patch.object(u, "fetch", fake_fetch({url: page})):
+            out, _, _ = u.apple_pricekey(p["source"], p, "us")
+        return {k: v["a"] for k, v in out.items()}
+
+    def test_macbook_neo_storage_variants(self):
+        got = self.run_page("macbook-neo", {"indigo-6-5-256gb": 699, "silver-6-5-256gb": 699, "citrus-6-5-512gb": 799,
+                                            "blush-6-5-512gb": 799, "currentPrice": 699})
+        self.assertEqual(got, {"256GB": 699, "512GB": 799})
+
+    def test_proled_macbook_pro_picks_the_base_config_not_nano_texture_or_max(self):
+        got = self.run_page("macbook-pro-proled", {
+            "14inch-silver-standard-m5pro-15-16": 2899, "14inch-silver-nano_texture-m5pro-15-16": 3049,
+            "14inch-spaceblack-standard-m5max-18-32": 3899, "16inch-spaceblack-standard-m5pro-18-20": 3399,
+            "16inch-silver-nano_texture-m5pro-18-20": 3549})
+        self.assertEqual(got, {"14\" M5 Pro": 2899, "16\" M5 Pro": 3399})
+
+
 class BuildStore(unittest.TestCase):
     STAMP = "2026-12-05T00:00:00+00:00"
 

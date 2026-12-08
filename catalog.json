@@ -1030,6 +1030,242 @@
       ]
     },
     {
+      "id": "macbook-pro-proled",
+      "name": "MacBook Pro with PROLED XDR Display",
+      "brand": "Apple",
+      "category": "laptop",
+      "gst": 18,
+      "note": "Apple's touchscreen MacBook Pro with an OLED display. US keyboard layout. Mac warranty service is limited to the country of purchase.",
+      "source": {
+        "type": "apple_pricekey",
+        "path": "/shop/buy-mac/macbook-pro-proled-xdr"
+      },
+      "variants": [
+        {
+          "label": "14\" M5 Pro",
+          "key": "^14inch-[a-z]+-standard-m5pro-15-16$"
+        },
+        {
+          "label": "16\" M5 Pro",
+          "key": "^16inch-[a-z]+-standard-m5pro-18-20$"
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "sg",
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": [
+            "au",
+            "nz"
+          ],
+          "level": "ok",
+          "text": "Australian/NZ English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "ca",
+          "level": "ok",
+          "text": "Canadian English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese (JIS) keyboard with kana keys by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "fr",
+          "level": "warn",
+          "text": "French (AZERTY) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "de",
+          "level": "warn",
+          "text": "German (QWERTZ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "it",
+          "level": "warn",
+          "text": "Italian keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "es",
+          "level": "warn",
+          "text": "Spanish (with Ñ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "uk",
+          "level": "warn",
+          "text": "British keyboard layout (different @, \" and £ keys)."
+        },
+        {
+          "cc": [
+            "ae",
+            "sa"
+          ],
+          "level": "warn",
+          "text": "Keyboard usually has Arabic + English keys."
+        },
+        {
+          "cc": "th",
+          "level": "warn",
+          "text": "Keyboard usually has Thai + English keys."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The charger plug won't fit Indian sockets — use a travel adapter (voltage is fine)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Mac warranty repairs may be limited to the country of purchase."
+        },
+        {
+          "cc": [
+            "my",
+            "vn"
+          ],
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "hk",
+          "level": "warn",
+          "text": "Keyboard usually has Chinese (Cangjie/Zhuyin) + English keys — choose US English when ordering online."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Keyboard usually has Korean (Hangul) + English keys — choose US English when ordering online."
+        }
+      ]
+    },
+    {
+      "id": "macbook-neo",
+      "name": "MacBook Neo",
+      "brand": "Apple",
+      "category": "laptop",
+      "gst": 18,
+      "note": "Apple's lowest-priced MacBook. US keyboard layout. Mac warranty service is limited to the country of purchase.",
+      "source": {
+        "type": "apple_pricekey",
+        "path": "/shop/buy-mac/macbook-neo"
+      },
+      "variants": [
+        {
+          "label": "256GB",
+          "key": "^[a-z]+-6-5-256gb$"
+        },
+        {
+          "label": "512GB",
+          "key": "^[a-z]+-6-5-512gb$"
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "sg",
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": [
+            "au",
+            "nz"
+          ],
+          "level": "ok",
+          "text": "Australian/NZ English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "ca",
+          "level": "ok",
+          "text": "Canadian English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese (JIS) keyboard with kana keys by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "fr",
+          "level": "warn",
+          "text": "French (AZERTY) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "de",
+          "level": "warn",
+          "text": "German (QWERTZ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "it",
+          "level": "warn",
+          "text": "Italian keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "es",
+          "level": "warn",
+          "text": "Spanish (with Ñ) keyboard layout by default — choose the US English keyboard when ordering online."
+        },
+        {
+          "cc": "uk",
+          "level": "warn",
+          "text": "British keyboard layout (different @, \" and £ keys)."
+        },
+        {
+          "cc": [
+            "ae",
+            "sa"
+          ],
+          "level": "warn",
+          "text": "Keyboard usually has Arabic + English keys."
+        },
+        {
+          "cc": "th",
+          "level": "warn",
+          "text": "Keyboard usually has Thai + English keys."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The charger plug won't fit Indian sockets — use a travel adapter (voltage is fine)."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Mac warranty repairs may be limited to the country of purchase."
+        },
+        {
+          "cc": [
+            "my",
+            "vn"
+          ],
+          "level": "ok",
+          "text": "US English keyboard — same layout as Indian Macs."
+        },
+        {
+          "cc": "hk",
+          "level": "warn",
+          "text": "Keyboard usually has Chinese (Cangjie/Zhuyin) + English keys — choose US English when ordering online."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Keyboard usually has Korean (Hangul) + English keys — choose US English when ordering online."
+        }
+      ]
+    },
+    {
       "id": "apple-watch",
       "name": "Apple Watch Series 12",
       "brand": "Apple",
