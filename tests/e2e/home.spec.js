@@ -314,6 +314,24 @@ test.describe("home page", () => {
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 
+  for (const width of [1400, 960]) {
+    test(`settings line up their dropdowns and switches at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openHome(page);
+      await openSettings(page);
+      const tops = (sels) => page.evaluate((s) => s.map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top)), sels);
+      // the dropdowns start on one line, even when a label wraps or the payment hint sits below
+      const selects = await tops(["#stateSelect", "#provSelect", "#payMethod"]);
+      expect(new Set(selects).size, `dropdown tops ${selects}`).toBe(1);
+      // the three switches start on one line too, whatever the length of their text
+      const switches = await tops(["#refundToggle + .switch__track", "#customsToggle + .switch__track", "#bankToggle + .switch__track"]);
+      expect(new Set(switches).size, `switch tops ${switches}`).toBe(1);
+      // and get equal room, so no description is squeezed into a narrow column
+      const widths = await page.locator(".control--toggle").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(2);
+    });
+  }
+
   test("festive effects stay in the header", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("pb:season", JSON.stringify("christmas")));
     await openHome(page);
