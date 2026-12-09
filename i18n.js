@@ -102,7 +102,7 @@
     "no sales tax": "कोई सेल्स टैक्स नहीं", "incl. any sales tax": "सेल्स टैक्स (यदि हो) शामिल", "no VAT": "कोई VAT नहीं",
 
     // ---- categories
-    "All": "सभी", "Watching": "नज़र में", "Price drops": "कीमत गिरी", "Not sold in India": "भारत में नहीं बिकते",
+    "All": "सभी", "Watching": "नज़र में", "Price drops": "कीमत गिरी", "Not sold in India": "भारत में नहीं बिकते", "Sunglasses": "धूप के चश्मे",
     "Phones": "फ़ोन", "Tablets": "टैबलेट", "Laptops": "लैपटॉप", "Desktops": "डेस्कटॉप", "Cameras": "कैमरे",
     "Microphones": "माइक्रोफ़ोन", "Drones": "ड्रोन", "Travel gear": "यात्रा का सामान", "Smart TVs": "स्मार्ट टीवी",
     "Watches & glasses": "घड़ियाँ और चश्मे", "Audio": "ऑडियो", "Gaming": "गेमिंग", "Dyson & home": "Dyson और घर",
@@ -404,7 +404,7 @@
     "no sales tax": "సేల్స్ టాక్స్ లేదు", "incl. any sales tax": "సేల్స్ టాక్స్ (ఉంటే) కలిపి", "no VAT": "VAT లేదు",
 
     // ---- categories
-    "All": "అన్నీ", "Watching": "గమనిస్తున్నవి", "Price drops": "ధర తగ్గినవి", "Not sold in India": "భారత్‌లో అమ్మనివి",
+    "All": "అన్నీ", "Watching": "గమనిస్తున్నవి", "Price drops": "ధర తగ్గినవి", "Not sold in India": "భారత్‌లో అమ్మనివి", "Sunglasses": "సన్‌గ్లాసెస్",
     "Phones": "ఫోన్లు", "Tablets": "టాబ్లెట్లు", "Laptops": "ల్యాప్‌టాప్‌లు", "Desktops": "డెస్క్‌టాప్‌లు", "Cameras": "కెమెరాలు",
     "Microphones": "మైక్రోఫోన్లు", "Drones": "డ్రోన్లు", "Travel gear": "ట్రావెల్ సామాను", "Smart TVs": "స్మార్ట్ టీవీలు",
     "Watches & glasses": "వాచీలు & కళ్లద్దాలు", "Audio": "ఆడియో", "Gaming": "గేమింగ్", "Dyson & home": "Dyson & ఇల్లు",

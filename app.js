@@ -119,6 +119,7 @@
     mic: '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
     drone: '<svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg>',
     bag: '<svg viewBox="0 0 24 24"><path d="M5 9h14l-1.2 11H6.2z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>',
+    eyewear: '<svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 13.5c1.2-.8 2.8-.8 4 0M3 14l1-6h2M21 14l-1-6h-2"/></svg>',
     travel: '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/></svg>',
     audio: '<svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>'
   };
@@ -215,7 +216,7 @@
   // ---------- Media ----------
   // Image hosts known not to allow measuring (no CORS): load their photos plainly, so the browser
   // doesn't log a refused CORS request before frame.js falls back.
-  const NO_CORS_HOSTS = ["dlcdnwebimgs.asus.com", "www.cartier.com", "www.longchamp.com", "www.tissotwatches.com", "jetayugadgets.com", "lookaside.fbsbx.com"];
+  const NO_CORS_HOSTS = ["dlcdnwebimgs.asus.com", "www.cartier.com", "www.longchamp.com", "www.tissotwatches.com", "jetayugadgets.com", "lookaside.fbsbx.com", "india.ray-ban.com"];
   const measurable = (u) => { try { return !NO_CORS_HOSTS.includes(new URL(u).hostname); } catch { return false; } };
   function mediaHTML(p, cls = "media") {
     return `<div class="${cls}">

@@ -5775,6 +5775,76 @@
           "text": "Counts towards India's ₹75,000 duty-free allowance when you fly back."
         }
       ]
+    },
+    {
+      "id": "ray-ban-aviator-classic",
+      "name": "Ray-Ban Aviator Classic (RB3025)",
+      "brand": "Ray-Ban",
+      "category": "eyewear",
+      "gst": 18,
+      "basis": "store",
+      "image": "https://india.ray-ban.com/media/catalog/product/cache/7800bb778a954cb4c97ef3c76a1a4610/0/r/0rb3025_001_58_030a_new.png",
+      "note": "The original pilot sunglasses. Compared on the gold frame with G-15 green polarized lenses (001/58, 58 mm). Ray-Ban India's store is read live. Ray-Ban's other stores block automated price checks, so the US price is the list price on ray-ban.com, entered by hand ($244, December 2026); US stores often discount it.",
+      "variants": [
+        {
+          "label": "Gold, green polarized",
+          "in": {
+            "type": "jsonld",
+            "url": "https://india.ray-ban.com/0rb3025-001-58-green.html"
+          },
+          "us": {
+            "manual": 244,
+            "page": "https://www.ray-ban.com/usa/sunglasses/RB3025aviator%20classic-arista%20gold/805289114567"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Sunglasses work the same everywhere. Ray-Ban's international warranty covers manufacturing defects for 2 years with proof of purchase."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Try the size first: the same model comes in several lens widths, and returns are hard once you're back in India."
+        }
+      ]
+    },
+    {
+      "id": "ray-ban-original-wayfarer",
+      "name": "Ray-Ban Original Wayfarer Classic (RB2140)",
+      "brand": "Ray-Ban",
+      "category": "eyewear",
+      "gst": 18,
+      "basis": "store",
+      "image": "https://india.ray-ban.com/media/catalog/product/cache/7800bb778a954cb4c97ef3c76a1a4610/0/r/0rb2140_901_58_030a_1.png",
+      "note": "Ray-Ban's best-known acetate frame. Compared on black with G-15 green polarized lenses (901/58). Ray-Ban India's store is read live. Ray-Ban's other stores block automated price checks, so the US price is the list price on ray-ban.com, entered by hand ($203, December 2026); US stores often discount it.",
+      "variants": [
+        {
+          "label": "Black, green polarized",
+          "in": {
+            "type": "jsonld",
+            "url": "https://india.ray-ban.com/0rb2140-green-901-58.html"
+          },
+          "us": {
+            "manual": 203,
+            "page": "https://www.ray-ban.com/usa/sunglasses/RB2140%20MALE%20107-original%20wayfarer%20classic-black/805289126607"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Sunglasses work the same everywhere. Ray-Ban's international warranty covers manufacturing defects for 2 years with proof of purchase."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Try the size first: the same model comes in several lens widths, and returns are hard once you're back in India."
+        }
+      ]
     }
   ]
 }

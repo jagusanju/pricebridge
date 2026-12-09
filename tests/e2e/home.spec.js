@@ -121,6 +121,25 @@ test.describe("home page", () => {
     await expect(ring.locator(".media__fallback svg ellipse")).toHaveCount(2);   // the ring icon, not the watch one
   });
 
+  test("sunglasses have their own group in the More menu, with a glasses icon", async ({ page }) => {
+    await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
+      const res = await route.fetch();
+      const text = await res.text();
+      const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
+      data.products = data.products.filter((p) => p.category !== "eyewear").concat([{
+        id: "test-shades", name: "Test Shades", brand: "Test", category: "eyewear", gst: 18, basis: "store", compat: [],
+        variants: [{ label: "Black", p: { in: { a: 14990, s: "https://example.com/in" }, us: { a: 203, m: true, s: "https://example.com/us" } } }] }]);
+      await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
+    });
+    await openHome(page);
+    await expect(page.locator('#moreSelect option[value="eyewear"]')).toHaveText("Sunglasses (1)");
+    await page.selectOption("#moreSelect", "eyewear");
+    const shades = card(page, "test-shades");
+    await expect(shades).toBeVisible();
+    await expect(page.locator("#grid .card")).toHaveCount(1);
+    await expect(shades.locator(".media__fallback svg circle")).toHaveCount(2);   // two lenses, not the generic icon
+  });
+
   test("picking a country compares every card with that country @mobile", async ({ page }) => {
     await openHome(page);
     await openSettings(page);
