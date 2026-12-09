@@ -100,6 +100,8 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Galaxy Ring | samsung.com/in | samsung.com/us | Samsung's own store in the other countries (not the UK, where it isn't sold, or Korea) |
 | Ultrahuman Ring AIR / PRO | ultrahuman.com/in (current offer price) | ultrahuman.com/us (PRO only) | ultrahuman.com: UK, UAE, Australia, Canada, Japan, France, Germany, Italy, Spain, Saudi (the other countries are charged in US dollars, so they're left out) |
 | Fitbit Air | Google Store India | Google Store US | Google Store: UK, Australia, Canada, Japan, France, Germany, Italy, Spain |
+| Fitbit Charge 6, Fitbit Versa 4 (not sold in India) | — | Google Store US | Google Store: UK, Australia, Canada, Japan, France, Germany, Italy, Spain |
+| Google TV Streamer, Nest Hub 2nd gen (not sold in India) | — | Google Store US | Google Store: UK, Australia, Canada, Japan, France, Germany, Italy, Spain |
 
 TVs are compared with the US only — carrying a TV home from Dubai or Bangkok is rarely practical.
 

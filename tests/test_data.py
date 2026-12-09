@@ -81,6 +81,16 @@ class PricesData(unittest.TestCase):
                 self.assertIn("in", v["p"], f"{p['id']} {v['label']} has no India price")
                 self.assertGreaterEqual(len(v["p"]), 2, f"{p['id']} {v['label']} has nothing to compare with")
 
+    def test_not_sold_in_india_products_compare_at_least_two_other_countries(self):
+        """The 'Not sold in India' tab ranks countries against each other: no India store, and 2+ countries."""
+        for p in self.catalog["products"]:
+            if not p.get("notInIndia") or p.get("source"):   # Apple/Samsung sources pick their countries themselves
+                continue
+            for v in p["variants"]:
+                stores = [cc for cc in v if cc != "label"]
+                self.assertNotIn("in", stores, f"{p['id']} {v['label']}: has an India store but is marked not sold in India")
+                self.assertGreaterEqual(len(stores), 2, f"{p['id']} {v['label']}: needs 2+ countries to compare")
+
     def test_prices_are_plausible_across_countries(self):
         """Catches parsing slips like a price 100x off (wrong decimal or thousands separator)."""
         fx = self.P["fx"]

@@ -4363,6 +4363,312 @@
       ]
     },
     {
+      "id": "fitbit-charge-6",
+      "name": "Fitbit Charge 6",
+      "brand": "Google",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "Fitness band with a screen, heart rate, GPS and Google Wallet. Google doesn't sell Fitbit bands in India (only through other retailers). Prices read live from the Google Store.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/fitbit_charge_6"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/fitbit_charge_6"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/fitbit_charge_6"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/fitbit_charge_6"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/fitbit_charge_6"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/fitbit_charge_6"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/fitbit_charge_6"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/fitbit_charge_6"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/fitbit_charge_6"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works with Android phones and iPhone; the Fitbit app works in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google doesn't sell or service this in India: warranty repairs have to go through the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "fitbit-versa-4",
+      "name": "Fitbit Versa 4",
+      "brand": "Google",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "Fitness smartwatch with GPS, sleep and heart-rate tracking. Google doesn't sell Fitbit watches in India (only through other retailers). Prices read live from the Google Store.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/fitbit_versa_4"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/fitbit_versa_4"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/fitbit_versa_4"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/fitbit_versa_4"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/fitbit_versa_4"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/fitbit_versa_4"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/fitbit_versa_4"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/fitbit_versa_4"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/fitbit_versa_4"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works with Android phones and iPhone; the Fitbit app works in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google doesn't sell or service this in India: warranty repairs have to go through the country of purchase."
+        }
+      ]
+    },
+    {
+      "id": "google-tv-streamer",
+      "name": "Google TV Streamer",
+      "brand": "Google",
+      "category": "tv",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "4K streaming box with Google TV and a remote; also a Google Home hub. Not sold in India. Prices read live from the Google Store.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/google_tv_streamer"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/google_tv_streamer"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/google_tv_streamer"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/google_tv_streamer"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/google_tv_streamer"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/google_tv_streamer"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/google_tv_streamer"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/google_tv_streamer"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/google_tv_streamer"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Indian streaming apps (Netflix, Prime Video, JioHotstar…) install from Google Play once it's set up in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google doesn't sell or service this in India: warranty repairs have to go through the country of purchase."
+        },
+        {
+          "cc": [
+            "us",
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "US, Canadian and Japanese plugs are flat two-pin: use a travel adapter."
+        },
+        {
+          "cc": [
+            "uk",
+            "au"
+          ],
+          "level": "warn",
+          "text": "UK and Australian plugs don't fit Indian sockets: use a travel adapter."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European two-pin plug fits most Indian sockets."
+        }
+      ]
+    },
+    {
+      "id": "google-nest-hub",
+      "name": "Google Nest Hub (2nd gen)",
+      "brand": "Google",
+      "category": "home",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "7-inch smart display with Google Assistant, sleep sensing and smart-home control. Not sold in India. Prices read live from the Google Store.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/nest_hub_2nd_gen"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/nest_hub_2nd_gen"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/nest_hub_2nd_gen"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/nest_hub_2nd_gen"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/nest_hub_2nd_gen"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/nest_hub_2nd_gen"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/nest_hub_2nd_gen"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/nest_hub_2nd_gen"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/nest_hub_2nd_gen"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Some Google Assistant and smart-home features depend on your region and language settings."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google doesn't sell or service this in India: warranty repairs have to go through the country of purchase."
+        },
+        {
+          "cc": [
+            "us",
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "US, Canadian and Japanese plugs are flat two-pin: use a travel adapter."
+        },
+        {
+          "cc": [
+            "uk",
+            "au"
+          ],
+          "level": "warn",
+          "text": "UK and Australian plugs don't fit Indian sockets: use a travel adapter."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European two-pin plug fits most Indian sockets."
+        }
+      ]
+    },
+    {
       "id": "garmin-forerunner-970",
       "name": "Garmin Forerunner 970",
       "brand": "Garmin",
