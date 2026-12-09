@@ -190,6 +190,23 @@ class SiteConfig(unittest.TestCase):
         self.assertNotIn("exit 1", conflict)
         self.assertTrue(loop[loop.index("done"):].strip().startswith("done\n          exit 1"))
 
+    def test_a_failed_scheduled_price_update_is_retried_once(self):
+        """A scheduled run that fails is started once more; the retry is a manual run, so it is never retried
+        itself (no loops), and the retry workflow can only start workflows."""
+        wf = read_text(os.path.join(ROOT, ".github", "workflows", "retry-prices.yml"))
+        bot = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
+        self.assertIn("name: Update prices", bot)
+        self.assertIn("workflow_dispatch", bot)                                  # the retry starts it this way
+        self.assertIn('workflows: ["Update prices"]', wf)
+        self.assertIn("workflow_run.conclusion == 'failure'", wf)
+        self.assertIn("workflow_run.event == 'schedule'", wf)                    # only scheduled runs: no retry loop
+        self.assertIn("gh workflow run update-prices.yml --ref main", wf)        # the latest code, not the failed commit
+        self.assertEqual(wf.count("gh workflow run"), 1)
+        perms = wf[wf.index("permissions:"):wf.index("\n\n", wf.index("permissions:"))]
+        self.assertEqual(re.findall(r"^\s+(\w[\w-]*):", perms, re.M), ["actions"])
+        self.assertIn("actions: write", perms)
+        self.assertNotIn("checkout", wf)                                         # runs no code from the repo
+
     def test_product_pages_use_the_same_landed_cost_as_the_site(self):
         """update_prices.py works out "cheapest abroad" for /p/<id>/ pages with its own copy of the tax
         rules; it must match data.js and the site's defaults, or the two would name different countries."""

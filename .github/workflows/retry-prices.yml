@@ -1,0 +1,33 @@
+name: Retry price update
+
+# When a scheduled "Update prices" run fails, run it once more about 20 minutes later.
+# That covers one-off problems: a store or the exchange-rate API timing out, a network blip.
+# Only scheduled runs are retried. The retry starts as a manual run, so if it fails too it is
+# not retried again: a lasting problem (a store changing its page) fails twice, not forever.
+# Either way the site keeps the last good prices until a run passes all its tests.
+on:
+  workflow_run:
+    workflows: ["Update prices"]
+    types: [completed]
+
+permissions:
+  actions: write   # only to start "Update prices" again
+
+concurrency:
+  group: retry-prices
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Wait 20 minutes, then run the price update again from the latest main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sleep 1200
+          gh workflow run update-prices.yml --ref main
+          echo "::notice title=Price update retried::The scheduled price update failed, so it was started once more."
