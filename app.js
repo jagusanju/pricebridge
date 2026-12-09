@@ -416,8 +416,8 @@
     counts.drops = PRODUCTS.filter(hasDrop).length;
     const n = (c) => (c.id === "all" ? PRODUCTS.length : c.cats ? c.cats.reduce((t, k) => t + (counts[k] || 0), 0) : counts[c.id] || 0);
     $("#chips").innerHTML = D.categories.filter((c) => !c.more).map((c) => `
-      <button class="chip" role="tab" data-cat="${c.id}" aria-selected="${state.category === c.id}">
-        ${esc(c.label)}<span>${n(c)}</span>
+      <button class="chip${c.icon ? " chip--icon" : ""}" role="tab" data-cat="${c.id}" aria-selected="${state.category === c.id}">
+        ${c.icon ? `<i class="chip__icon" aria-hidden="true">${esc(c.icon)}</i>` : ""}${esc(c.label)}<span>${n(c)}</span>
       </button>`).join("");
     const more = D.categories.filter((c) => c.more);
     const inMore = more.some((c) => c.id === state.category);
@@ -473,7 +473,7 @@
       </tbody>`;
   }
 
-  // One line under the filter bar that says what the prices assume (the full settings are folded away)
+  // One line at the top of the settings panel that sums up what the prices assume
   function renderSettingsSummary() {
     const where = state.country === "best" ? `🌍 ${tr("cheapest country")}` : `${CMAP[state.country].flag} ${esc(CMAP[state.country].short)}`;
     const bits = [
@@ -483,7 +483,7 @@
       state.customs ? tr("customs duty on") : tr("customs duty off"),
     ];
     if (state.bank) bits.push(tr("bank offers on"));
-    $("#settingsSum").innerHTML = `${bits.join(" · ")} <span class="settings-sum__edit">${tr("Change")}</span>`;
+    $("#settingsSum").innerHTML = bits.join(" · ");
   }
 
   function renderAll() {
@@ -1051,7 +1051,6 @@
       if (open) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     sbtn.addEventListener("click", () => toggleSettings());
-    $("#settingsSum").addEventListener("click", () => toggleSettings(true));
 
     $("#grid").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-action]");

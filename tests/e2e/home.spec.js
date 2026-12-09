@@ -11,8 +11,10 @@ test.describe("home page", () => {
     await expect(page.locator("#moreBtn")).toBeVisible();
     await expect(page.locator("#freshness")).toContainText("Prices checked");
     await expect(page.locator("#stats")).not.toBeEmpty();
-    await expect(page.locator("#settingsSum")).toContainText("cheapest country");   // what the prices assume
+    await expect(page.locator("#settingsSum")).toBeHidden();                       // the summary isn't on the main screen…
     await openSettings(page);
+    await expect(page.locator("#settingsSum")).toBeVisible();                      // …it heads the settings panel
+    await expect(page.locator("#settingsSum")).toContainText("cheapest country");   // what the prices assume
     await expect(page.locator("#regionTabs .rtab")).toHaveCount(6);
     await expect(page.locator("#rulesTable tr").first()).toBeVisible();
   });
@@ -70,7 +72,7 @@ test.describe("home page", () => {
 
   test("category chips filter the grid", async ({ page }) => {
     await openHome(page);
-    await expect(page.locator("#chips .chip")).toHaveCount(8);                  // a short row, the rest under "More"
+    await expect(page.locator("#chips .chip")).toHaveCount(9);                  // a short row (8 categories + "Not sold in India"), the rest under "More"
     await page.click('#chips .chip[data-cat="computer"]');
     await expect(page.locator('#chips .chip[data-cat="computer"]')).toHaveAttribute("aria-selected", "true");
     const cats = await page.evaluate(() => Object.fromEntries(window.PRICES.products.map((p) => [p.id, p.category])));
@@ -242,11 +244,25 @@ test.describe("home page", () => {
     await expect(page.locator("#basketBody")).toContainText("₹");
   });
 
-  test("not-sold-in-India products compare countries with each other", async ({ page }) => {
+  test("not-sold-in-India products have their own pill and compare countries with each other @mobile", async ({ page }) => {
     await openHome(page);
-    await page.selectOption("#moreSelect", "notinindia");
+    await expect(page.locator('#moreSelect option[value="notinindia"]')).toHaveCount(0);   // out of the More menu
+    const pill = page.locator('#chips .chip[data-cat="notinindia"]');
+    const total = await page.evaluate(() => window.PRICES.products.filter((p) => p.notInIndia).length);
+    await expect(pill).toHaveText(new RegExp(`Not sold in India\\s*${total}\\s*$`));
+    await pill.scrollIntoViewIfNeeded();
+    await pill.click();
+    await expect(pill).toHaveAttribute("aria-selected", "true");
     await expect(page.locator(".abroad-intro")).toBeVisible();
-    expect(await page.locator("#grid .card--abroad").count()).toBeGreaterThan(0);
+    await expect(page.locator("#grid .card--abroad")).toHaveCount(total);
+    await expect(page.locator("#moreSelect")).toHaveValue("");                    // the More menu isn't showing a pick
+  });
+
+  test("the More menu lists plain names, so its entries line up", async ({ page }) => {
+    await openHome(page);
+    const names = await page.locator("#moreSelect option").allTextContents();
+    expect(names.length).toBeGreaterThan(3);
+    for (const name of names) expect(name, name).toMatch(/^[\p{L}\p{N}]/u);      // no emoji or symbol in front
   });
 
   test("each card shows just the essentials, with one button @mobile", async ({ page }) => {

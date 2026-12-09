@@ -232,9 +232,9 @@ window.PRICE_DATA = {
     { id: "bags", label: "Handbags", cats: ["bag"], more: true },
     { id: "home", label: "Dyson & home", cats: ["home"], more: true },
     { id: "travel", label: "Travel & accessories", cats: ["travel", "accessory"], more: true },
-    { id: "drops", label: "🔻 Price drops", more: true },
-    { id: "watching", label: "♥ Watching", more: true },
-    { id: "notinindia", label: "🌐 Not sold in India", more: true }
+    { id: "drops", label: "Price drops", more: true },
+    { id: "watching", label: "Watching", more: true },
+    { id: "notinindia", label: "Not sold in India", icon: "🌐" }
   ]
 
 };

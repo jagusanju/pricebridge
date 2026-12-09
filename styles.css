@@ -224,6 +224,7 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
 .chip:hover { color: var(--text); border-color: var(--text-3); }
 .chip[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .chip span { opacity: .55; margin-left: 4px; font-size: 12px; }
+.chip__icon { font-style: normal; margin-right: 5px; }   /* e.g. 🌐 on "Not sold in India" */
 .sort select { height: 38px; border-radius: 999px; background-color: var(--bg-elev); font-size: 14px; min-width: 200px; }
 @media (max-width: 600px) { .sort { width: 100%; } .sort select { width: 100%; } }
 
@@ -689,12 +690,8 @@ a.btn { text-decoration: none; text-align: center; justify-content: center; }
   .filterbar__end select { flex: 1; min-width: 0; }
 }
 
-/* settings: one summary line, the full panel folded away */
-.settings-sum {
-  display: block; width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
-  padding: 12px 2px 2px; font-size: 13px; color: var(--text-3);
-}
-.settings-sum__edit { color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-left: 4px; }
+/* settings: the full panel is folded away behind the Settings button */
+.settings-sum { margin: 0 2px 10px; font-size: 13px; color: var(--text-3); line-height: 1.4; }   /* inside the settings panel only */
 .settings-panel { margin: 10px 0 4px; }
 .settings-panel[hidden] { display: none; }
 .settings-panel .country-bar { margin-top: 0; }
@@ -723,7 +720,7 @@ a.btn { text-decoration: none; text-align: center; justify-content: center; }
   .search--bar kbd { display: none; }
   .filterbar select, .settings-btn { height: 34px; }
   .filterbar .chip { padding: 5px 10px; }
-  .settings-sum { padding-top: 8px; font-size: 12px; }
+  .settings-sum { font-size: 12px; }
 }
 
 /* language picker in the top bar: EN / हिंदी / తెలుగు */
