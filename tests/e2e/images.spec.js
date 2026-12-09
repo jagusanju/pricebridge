@@ -67,6 +67,22 @@ test.describe("product photos", () => {
     expect(corsRequests).toEqual([]);                       // never asked with CORS, so no refused request in the console
   });
 
+  // other live photo hosts that send no Access-Control-Allow-Origin header (checked 9 Dec 2026)
+  for (const host of ["www.tissotwatches.com", "jetayugadgets.com", "lookaside.fbsbx.com"]) {
+    test(`${host} photos load without a CORS request`, async ({ page }) => {
+      const id = await withPhoto(page, `https://${host}/test-photo.png`, false);
+      const corsRequests = [];
+      page.on("request", (r) => { if (r.url().includes(host) && r.headers()["origin"]) corsRequests.push(r.url()); });
+      await openHome(page);
+      const card = page.locator(`#grid .card[data-id="${id()}"]`);
+      await card.scrollIntoViewIfNeeded();
+      const img = card.locator(".media img");
+      await expect(img).not.toHaveAttribute("crossorigin", /.*/);
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(400);
+      expect(corsRequests).toEqual([]);
+    });
+  }
+
   test("a photo that fails to load falls back to the category icon", async ({ page }) => {
     let id;
     await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
