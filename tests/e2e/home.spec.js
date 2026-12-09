@@ -101,6 +101,24 @@ test.describe("home page", () => {
     await expect(card(page, "test-tote").locator(".media__fallback svg")).toBeVisible();   // its own icon, not blank
   });
 
+  test("smart rings are under Watches & wearables, with a ring icon", async ({ page }) => {
+    await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
+      const res = await route.fetch();
+      const text = await res.text();
+      const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
+      data.products = data.products.filter((p) => p.category !== "ring").concat([{
+        id: "test-ring", name: "Test Ring", brand: "Test", category: "ring", gst: 18, basis: "store", compat: [],
+        variants: [{ label: "Any size", p: { in: { a: 28900, m: true, s: "https://example.com/in" }, us: { a: 349, m: true, s: "https://example.com/us" } } }] }]);
+      await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
+    });
+    await openHome(page);
+    await page.click('#chips .chip[data-cat="watch"]');
+    await showAll(page);
+    const ring = card(page, "test-ring");
+    await expect(ring).toBeVisible();
+    await expect(ring.locator(".media__fallback svg ellipse")).toHaveCount(2);   // the ring icon, not the watch one
+  });
+
   test("picking a country compares every card with that country @mobile", async ({ page }) => {
     await openHome(page);
     await openSettings(page);

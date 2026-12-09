@@ -386,6 +386,8 @@ def jsonld_offer(spec):
                 ids.add(str(offer.get("sku") or "").upper())  # e.g. Insta360 puts the SKU on the offer
             if want and not any(i.startswith(want) for i in ids if i):
                 continue
+            if isinstance(offer, dict) and not offer.get("price") and offer.get("lowPrice"):
+                offer = dict(offer, price=offer["lowPrice"])  # AggregateOffer (e.g. Oura): the cheapest finish
             if not isinstance(offer, dict) or not offer.get("price") or float(offer["price"]) <= 0:
                 continue
             price = float(offer["price"])
@@ -426,6 +428,7 @@ def google_store(spec):
     text = re.split(r" Buy| 購入する| Acheter| Kaufen| Acquista| Comprar", text)[0]  # only the price line ("From A$1,099 A$1,699 ... Buy"), not promos further down
     text = re.sub(r"(?:₹|\$|£|¥|￥)\s?[0-9][0-9,]*(?:\.[0-9]+)?\s*/\s*mo(?:nth)?", " ", text)  # drop monthly instalments
     text = re.sub(r"月額\s*(?:¥|￥)\s?[0-9][0-9,]*", " ", text)  # Japan: "月額 ￥5,371"
+    text = re.sub(r"(?i)[0-9][0-9.,\s\u00a0\u202f]*€\s*(?:/\s*|al\s+|par\s+|pro\s+)(?:mese|mes|mois|monat)\b", " ", text)  # "33,33 € al mese", "33,33 €/mes"
     text = re.sub(r"(?i)(?:save|get|up to)\s+(?:₹|[A-Z]{0,2}\$|£|¥|￥)\s?[0-9][0-9,]*(?:\.[0-9]+)?", " ", text)  # "Save A$600"
     text = re.sub(r"(?i)(?:₹|[A-Z]{0,2}\$|£|¥|￥)\s?[0-9][0-9,]*(?:\.[0-9]+)?\s*(?:off|back|credit|trade)", " ", text)  # "A$600 off"
     nums = [first_number(m) for m in re.findall(r"(?:₹|\$|£|¥|￥)\s?([0-9][0-9,]*(?:\.[0-9]+)?)", text)]
@@ -453,7 +456,8 @@ def regex_price(spec):
         if not m:
             raise RuntimeError("currency not found")
         cur = m.group(1).upper()
-    nums = [float(x) for x in re.findall(spec["pattern"], page)][:spec.get("first", 999)]  # "first": only the first N matches
+    # "first": only the first N matches; commas are thousands separators (₹44,999, ¥77,800)
+    nums = [float(x.replace(",", "")) for x in re.findall(spec["pattern"], page)][:spec.get("first", 999)]
     if not nums:
         raise RuntimeError("pattern not found")
     return {"price": min(nums), "list": max(nums) if max(nums) > min(nums) else None, "image": None, "inStock": True, "cur": cur}

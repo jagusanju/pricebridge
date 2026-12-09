@@ -121,6 +121,16 @@ class StoreParsers(unittest.TestCase):
             r = u.google_store({"url": "https://store.google.com/de"})
         self.assertEqual((r["price"], r["list"]), (1099.0, 1299.0))
 
+    def test_google_store_ignores_european_instalments(self):
+        """Italy/Spain offer 3 monthly instalments; on a €99.99 Fitbit Air that's a third of the price."""
+        for text in ("99,99 € oppure 33,33 € al mese con 3 rate mensili Acquista",
+                     "99,99 € o 33,33 €/mes con 3 cuotas mensuales Comprar",
+                     "1.099,00 € oder 45,79 € pro Monat Kaufen"):
+            page = f'<div data-test="price-and-cta">{text}</div>'
+            with mock.patch.object(u, "fetch", fake_fetch({"https://store.google.com/eu": page})):
+                r = u.google_store({"url": "https://store.google.com/eu"})
+            self.assertEqual((r["price"], r["list"]), (float(text.split(" ")[0].replace(".", "").replace(",", ".")), None), text)
+
     def test_regex_price(self):
         page = 'price: 59990 ... mrp: 64990 ... other: 10'
         with mock.patch.object(u, "fetch", fake_fetch({"https://x.example.com": page})):
@@ -148,6 +158,33 @@ class StoreParsers(unittest.TestCase):
         with mock.patch.object(u, "fetch", fake_fetch({spec["url"]: listing})):
             with self.assertRaises(RuntimeError):
                 u.regex_price(spec)
+
+    def test_jsonld_reads_the_lowest_price_of_an_aggregate_offer(self):
+        """Oura lists one product with a price range across finishes; the cheapest is the base ring."""
+        ld = {"@type": "Product", "offers": {"@type": "AggregateOffer", "lowPrice": "349.00", "highPrice": "499.00",
+                                              "priceCurrency": "USD", "availability": "https://schema.org/InStock"}}
+        page = f'<script type="application/ld+json">{json.dumps(ld)}</script>'
+        with mock.patch.object(u, "fetch", fake_fetch({"https://o.example.com/r": page})):
+            r = u.jsonld_offer({"url": "https://o.example.com/r"})
+        self.assertEqual((r["price"], r["cur"], r["inStock"]), (349.0, "USD", True))
+
+    def test_regex_price_reads_thousands_separators(self):
+        """Ultrahuman shows its current (sale) price as ₹<!-- -->44,999 or AED <!-- -->1,407.20."""
+        with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
+            ring = next(p for p in json.load(f)["products"] if p["id"] == "ultrahuman-ring")
+        spec = ring["variants"][1]["ae"]
+        page = ('<link rel="canonical" href="https://www.ultrahuman.com/ae/ring-pro/buy/"/>'
+                '<script type="application/ld+json">{"priceCurrency":"AED","price":"1759"}</script>'
+                '<s class="strike-through">AED <!-- -->1,759</s><span class="current-price" data-testid="buy-headline-price">'
+                'AED <!-- -->1,407.20</span><span class="_1ltYLW_sale">AED <!-- -->779.40</span>')
+        with mock.patch.object(u, "fetch", fake_fetch({spec["url"]: page})):
+            r = u.regex_price(spec)
+        self.assertEqual((r["price"], r["cur"]), (1407.2, "AED"))
+        # the US Ring AIR page redirects to the Ring PRO: its canonical link gives it away
+        air = ring["variants"][0]["in"]
+        with mock.patch.object(u, "fetch", fake_fetch({air["url"]: page})):
+            with self.assertRaises(RuntimeError):
+                u.regex_price(air)
 
     def test_steam_package(self):
         body = json.dumps({"946113": {"success": True, "data": {"price": {"final": 54900, "initial": 54900, "currency": "USD"}}}})

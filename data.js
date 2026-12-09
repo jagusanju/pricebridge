@@ -223,7 +223,7 @@ window.PRICE_DATA = {
     { id: "phone", label: "Phones", cats: ["phone"] },
     { id: "tablet", label: "Tablets", cats: ["tablet"] },
     { id: "computer", label: "Computers", cats: ["laptop", "desktop"] },
-    { id: "watch", label: "Watches & wearables", cats: ["watch", "wearable"] },
+    { id: "watch", label: "Watches & wearables", cats: ["watch", "wearable", "ring"] },
     { id: "audio", label: "Audio", cats: ["audio", "mic"] },
     { id: "camera", label: "Cameras & drones", cats: ["camera", "drone"] },
     { id: "perfume", label: "Perfume", cats: ["perfume"] },

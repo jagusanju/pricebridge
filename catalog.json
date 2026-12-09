@@ -3560,6 +3560,372 @@
       ]
     },
     {
+      "id": "oura-ring-4",
+      "name": "Oura Ring 4",
+      "brand": "Oura",
+      "category": "ring",
+      "gst": 18,
+      "basis": "store",
+      "image": "https://ourahealth.imgix.net/lineItem/or4-silver.png?s=0328b44245d42e02f75296a981eed5a0",
+      "note": "Smart ring for sleep, heart rate, temperature and activity. Compared on the Silver and Black finishes. The full app needs an Oura membership: ₹599 a month in India, $5.99 in the US (first month included). Oura sells in India through Croma and Amazon, so the India price is the MRP, entered by hand; they often sell it for less. US price read live from Oura's store.",
+      "variants": [
+        {
+          "label": "Silver / Black",
+          "in": {
+            "manual": 28900,
+            "page": "https://www.croma.com/oura-ring-4-smart-ring-with-activity-tracker-size-7-smart-sensing-technology-silver-/p/320931"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://ouraring.com/store/rings/oura-ring-4"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works with iPhone and Android, and the same app and membership work in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Order a sizing kit first: sizes differ from normal ring sizes. A ring bought abroad may not be covered by Oura's India warranty."
+        }
+      ]
+    },
+    {
+      "id": "galaxy-ring",
+      "name": "Galaxy Ring",
+      "brand": "Samsung",
+      "category": "ring",
+      "gst": 18,
+      "image": "https://images.samsung.com/is/image/samsung/assets/in/rings/galaxy-ring/buy/02-1_Image-Gallery_Titanium-Silver_Front-MO.jpg",
+      "note": "Smart ring for sleep, heart rate and activity, with no subscription. Every size and finish costs the same. Prices read live from Samsung's own stores.",
+      "source": {
+        "type": "samsung",
+        "section": "rings",
+        "slug": "galaxy-ring",
+        "model": "SM-Q5",
+        "usModel": "SM-Q50",
+        "single": true
+      },
+      "countries": [
+        "in",
+        "us",
+        "ae",
+        "sg",
+        "th",
+        "au",
+        "nz",
+        "ca",
+        "jp",
+        "fr",
+        "de",
+        "it",
+        "es",
+        "hk",
+        "my",
+        "vn",
+        "sa"
+      ],
+      "variants": [
+        "Any size"
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Needs an Android phone with the Samsung Health app; it doesn't work with iPhone."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Use the free sizing kit before ordering. Samsung India may not cover a ring bought abroad under warranty."
+        }
+      ]
+    },
+    {
+      "id": "ultrahuman-ring",
+      "name": "Ultrahuman Ring",
+      "brand": "Ultrahuman",
+      "category": "ring",
+      "gst": 18,
+      "basis": "store",
+      "image": "https://cdn.speedsize.com/3f711f28-1488-44dc-b013-5e43284ac4b0/https://public-web-assets.uh-static.com/web_v2/meta-assets/ring-pro-og-lg.png/w_1080",
+      "note": "Smart ring for sleep, heart rate, temperature and activity, with no subscription. Ring PRO adds a charging case with extra battery. Ultrahuman doesn't sell the Ring AIR in the US. Prices are read live from Ultrahuman's own store, including its current offers.",
+      "variants": [
+        {
+          "label": "Ring AIR",
+          "in": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/in/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/in/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "uk": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/gb/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/gb/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "ae": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/ae/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/ae/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "au": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/au/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/au/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "ca": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/ca/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/ca/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "jp": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/jp/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/jp/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "fr": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/fr/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/fr/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "de": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/de/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/de/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "it": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/it/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/it/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "es": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/es/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/es/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "sa": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/sa/ring/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/sa/ring/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          }
+        },
+        {
+          "label": "Ring PRO",
+          "in": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/in/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/in/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "us": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/us/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/us/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "uk": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/gb/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/gb/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "ae": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/ae/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/ae/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "au": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/au/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/au/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "ca": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/ca/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/ca/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "jp": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/jp/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/jp/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "fr": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/fr/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/fr/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "de": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/de/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/de/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "it": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/it/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/it/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "es": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/es/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/es/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          },
+          "sa": {
+            "type": "regex",
+            "url": "https://www.ultrahuman.com/sa/ring-pro/buy/",
+            "pattern": "data-testid=\"buy-headline-price\">[^<\\d]*(?:<!-- -->)?([\\d,]+(?:\\.\\d+)?)<",
+            "first": 1,
+            "must": "rel=\"canonical\" href=\"https://www\\.ultrahuman\\.com/sa/ring-pro/buy/\"",
+            "curPattern": "\"priceCurrency\":\"(\\w+)\""
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works with iPhone and Android, with no subscription, in India too."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Order a sizing kit first. Check that Ultrahuman's warranty covers a ring bought in another country."
+        }
+      ]
+    },
+    {
+      "id": "fitbit-air",
+      "name": "Fitbit Air",
+      "brand": "Google",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "note": "Screenless band for sleep, heart rate and activity. Works without a subscription; Google Health Premium is optional (3 months included). Prices read live from the Google Store.",
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "type": "google",
+            "url": "https://store.google.com/in/product/google_fitbit_air"
+          },
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/google_fitbit_air"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/google_fitbit_air"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/google_fitbit_air"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/google_fitbit_air"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/google_fitbit_air"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/google_fitbit_air"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/google_fitbit_air"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/google_fitbit_air"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/google_fitbit_air"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works the same in India, with Android phones and iPhone."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google warranty is usually serviced in the country of purchase."
+        }
+      ]
+    },
+    {
       "id": "pixel-buds-pro-2",
       "name": "Pixel Buds Pro 2",
       "brand": "Google",
