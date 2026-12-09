@@ -317,6 +317,8 @@
   }
 
   // ---------- Not sold in India ----------
+  const ABROAD_SHOWN = 4;            // countries listed on a card before "Show more"
+  const openRanks = new Set();       // cards whose full country list is open
   function abroadCardHTML(p, i) {
     const vi = variantIndex(p);
     const v = p.variants[vi];
@@ -341,7 +343,7 @@
       <div class="rank-list">
         ${all.map((x, j) => {
           const d = x.landed - best.landed;
-          return `<a class="rank" href="${esc(safeUrl(x.e.s))}" target="_blank" rel="noopener">
+          return `<a class="rank" href="${esc(safeUrl(x.e.s))}" target="_blank" rel="noopener"${j >= ABROAD_SHOWN && !openRanks.has(p.id) ? " hidden" : ""}>
             <span class="rank__n">${j + 1}</span>
             <span class="rank__c">${x.c.flag} ${esc(x.c.short)}${x.e.m ? ` <small>${tr("(manual)")}</small>` : ""}</span>
             <span class="rank__local">${esc(money(x.c.cur, x.netLocal))}${suffix(x)}</span>
@@ -350,6 +352,7 @@
           </a>`;
         }).join("")}
       </div>
+      ${all.length > ABROAD_SHOWN ? `<button class="rank-more" type="button" data-action="ranks" aria-expanded="${openRanks.has(p.id)}">${openRanks.has(p.id) ? tr("Show less") : tr("Show {n} more countries", { n: all.length - ABROAD_SHOWN })}</button>` : ""}
       ${p.inRef ? `<div class="hint">🇮🇳 ${tr("Grey import in India: about {amt}", { amt: inr(p.inRef.a) })}${ref > 0 ? ` — ${tr("{amt} more than {where}", { amt: inr(ref), where: esc(best.c.short) })}` : ""}. ${esc(p.inRef.text || "")}</div>` : ""}
       ${state.customs && best && best.duty ? `<div class="hint">🧳 ${tr("Includes about {amt} Indian customs duty above the {allow} allowance.", { amt: inr(best.duty), allow: inr(D.customs.allowanceInr) })}</div>` : ""}
       ${p.note ? `<div class="hint">💡 ${esc(p.note)}</div>` : ""}
@@ -1059,6 +1062,7 @@
       const p = ALL.find((x) => x.id === id);
       const act = btn.dataset.action;
       if (act === "variant") { state.variant[id] = +btn.dataset.v; updateCard(id); }
+      else if (act === "ranks") { openRanks.has(id) ? openRanks.delete(id) : openRanks.add(id); updateCard(id); $(`#grid .card[data-id="${CSS.escape(id)}"] .rank-more`)?.focus(); }
       else if (act === "compare") toggleCompare(id);
       else if (act === "detail") openDetail(id);
       else if (act === "basket") addToBasket(p, variantIndex(p), state.country);

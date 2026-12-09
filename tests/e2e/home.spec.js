@@ -258,6 +258,32 @@ test.describe("home page", () => {
     await expect(page.locator("#moreSelect")).toHaveValue("");                    // the More menu isn't showing a pick
   });
 
+  test("not-sold-in-India cards list 4 countries, and Show more opens the rest @mobile", async ({ page }) => {
+    await openHome(page);
+    await page.click('#chips .chip[data-cat="notinindia"]');
+    const cards = page.locator("#grid .card--abroad");
+    const n = await cards.count();
+    let checked = 0;
+    for (let i = 0; i < n; i++) {
+      const card = cards.nth(i);
+      const total = await card.locator(".rank").count();
+      const more = card.locator(".rank-more");
+      if (total <= 4) { await expect(more).toHaveCount(0); continue; }
+      await expect(card.locator(".rank:visible")).toHaveCount(4);                  // the 4 cheapest first
+      await expect(card.locator(".rank__n:visible").last()).toHaveText("4");
+      await expect(more).toHaveText(`Show ${total - 4} more countries`);
+      await expect(more).toHaveAttribute("aria-expanded", "false");
+      await more.click();
+      await expect(card.locator(".rank:visible")).toHaveCount(total);
+      await expect(card.locator(".rank-more")).toHaveText("Show less");
+      await expect(card.locator(".rank-more")).toHaveAttribute("aria-expanded", "true");
+      await card.locator(".rank-more").click();
+      await expect(card.locator(".rank:visible")).toHaveCount(4);
+      checked++;
+    }
+    expect(checked, "at least one card has more than 4 countries").toBeGreaterThan(0);
+  });
+
   test("the More menu lists plain names, so its entries line up", async ({ page }) => {
     await openHome(page);
     const names = await page.locator("#moreSelect option").allTextContents();
