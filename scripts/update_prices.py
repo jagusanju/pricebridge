@@ -102,8 +102,19 @@ def clean(s):
     return s.replace("\xa0", " ").replace("‑", "-").replace("‐", "-")
 
 
+# JSON escapes such as \\u003c ("<") in price text copied out of a page's JSON. Decoded before tags are stripped, or
+# the digits of "003c" read as a price (Apple's India/Japan/Korea pages, Dec 2026: "From \\u003cspan\\u003e₹149900.00...").
+JSON_ESCAPE = re.compile(r"\\[u]([0-9a-fA-F]{4})")
+
+
+def plain_text(s):
+    """Price text without JSON escapes, tags or escaped quotes."""
+    s = JSON_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), s)
+    return re.sub(r"<[^>]*>|\\\"", " ", s)
+
+
 def first_number(s):
-    s = re.sub(r"<[^>]*>|\\\"", " ", s)
+    s = plain_text(s)
     m = re.search(r"(\d[\d,]*(?:\.\d+)?)", s)
     return float(m.group(1).replace(",", "")) if m else None
 
@@ -126,7 +137,7 @@ def price_number(s, cc):
     """First price in a store's display text, read the local way ("1.399,00 €" in Europe, "1,399.00" elsewhere)."""
     if cc not in EURO or re.fullmatch(r"\d+(?:\.\d+)?", s.strip()):  # plain JSON numbers ("3999.00") are never European-style
         return first_number(s)
-    s = re.sub(r"<[^>]*>|\\\"", " ", s)
+    s = plain_text(s)
     m = re.search(r"\d[\d.\s\u00a0\u202f]*(?:,\d+)?", s)
     return eu_number(m.group(0)) if m else None
 

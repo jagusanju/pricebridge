@@ -39,6 +39,31 @@ class PriceParsing(unittest.TestCase):
         # Apple's JSON says "3999.00" even on European stores
         self.assertEqual(u.price_number("3999.00", "fr"), 3999.0)
 
+    @staticmethod
+    def _json_escaped(html):
+        """HTML as it sits inside Apple's page JSON: < > as \\u003c / \\u003e and quotes as \\"."""
+        bs = chr(92)
+        return html.replace("<", bs + "u003c").replace(">", bs + "u003e").replace('"', bs + '"')
+
+    def test_json_escaped_markup_is_not_read_as_a_price(self):
+        # Apple's India/Japan/Korea/HK/Thailand pages (Dec 2026): the price text is JSON-escaped HTML with a footnote.
+        # Neither the "003" of the escaped "<" nor the footnote number may be taken for the price.
+        e = self._json_escaped
+        apple_in = e('From <span>₹149900.00<as-footnote data-id="bedfa19f" class="footnote">3</as-footnote></span>')
+        self.assertIn("u003c", apple_in)
+        self.assertEqual(u.price_number(apple_in, "in"), 149900.0)
+        self.assertEqual(u.price_number(e("<span>¥164,800</span>"), "jp"), 164800.0)
+        self.assertEqual(u.price_number(e("<span>1.399,00 €<sup>2</sup></span>"), "fr"), 1399.0)
+
+    def test_apple_pricekey_reads_footnoted_prices(self):
+        e = self._json_escaped
+        page = ('{"13inch-silver-10-8":{"fullPrice-short":"' + e('From <span>₹149900.00<as-footnote data-id="x">3</as-footnote></span>') + '"},'
+                '"15inch-silver-10-10":{"amount":"189900.00"}}')
+        p = {"variants": [{"label": "13", "key": "^13inch-[a-z]+-10-8$"}, {"label": "15", "key": "^15inch-[a-z]+-10-10$"}]}
+        with mock.patch.object(u, "fetch", return_value=page):
+            out, _, _ = u.apple_pricekey({"path": "/shop/buy-mac/macbook-air"}, p, "in")
+        self.assertEqual(out, {"13": {"a": 149900.0}, "15": {"a": 189900.0}})
+
     def test_non_european_country(self):
         self.assertEqual(u.price_number("S$1,849.00", "sg"), 1849.0)
 
