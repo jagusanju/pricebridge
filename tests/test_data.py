@@ -190,6 +190,14 @@ class SiteConfig(unittest.TestCase):
         self.assertNotIn("exit 1", conflict)
         self.assertTrue(loop[loop.index("done"):].strip().startswith("done\n          exit 1"))
 
+    def test_price_bot_starts_from_the_newest_main(self):
+        """A queued run (manual, retry, or waiting behind a scheduled one) must check out main as it is when the job
+        starts. Checking out the commit from when it was queued made it rebuild on old price files, so its push hit
+        conflicts and nothing was published (10 Dec 2026)."""
+        wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
+        checkout = wf[wf.index("actions/checkout@"):wf.index("actions/setup-python@")]
+        self.assertRegex(checkout, r"\n\s+with:\n(?:\s+#[^\n]*\n)*\s+ref: main\n")
+
     def test_a_failed_scheduled_price_update_is_retried_once(self):
         """A scheduled run that fails is started once more; the retry is a manual run, so it is never retried
         itself (no loops), and the retry workflow can only start workflows."""
