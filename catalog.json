@@ -5845,6 +5845,358 @@
           "text": "Try the size first: the same model comes in several lens widths, and returns are hard once you're back in India."
         }
       ]
+    },
+    {
+      "id": "nintendo-switch-oled",
+      "name": "Nintendo Switch – OLED Model",
+      "brand": "Nintendo",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "Nintendo's best-selling original Switch, with a 7-inch OLED screen and 64 GB storage. Nintendo doesn't sell it officially in India. Prices read live from Nintendo's US and Canadian stores.",
+      "variants": [
+        {
+          "label": "White",
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.nintendo.com/us/store/products/nintendo-switch-oled-model-white-set/"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.nintendo.com/en-ca/store/products/nintendo-switch-oled-model-white-set/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Games are region-free: a US or Canadian console plays games bought in any country."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "No official Nintendo service in India: the warranty is honoured, but repairs must be done in the country of purchase."
+        },
+        {
+          "cc": [
+            "us",
+            "ca"
+          ],
+          "level": "warn",
+          "text": "US and Canadian power adapters have flat two-pin plugs (works on 100–240 V): use a travel adapter."
+        }
+      ]
+    },
+    {
+      "id": "nintendo-switch-lite",
+      "name": "Nintendo Switch Lite",
+      "brand": "Nintendo",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "The handheld-only Switch: smaller, lighter and cheaper, and it plays most Switch games. Nintendo doesn't sell it officially in India. Prices read live from Nintendo's US and Canadian stores.",
+      "variants": [
+        {
+          "label": "Any colour",
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.nintendo.com/us/store/products/nintendo-switch-lite-110672-3/"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.nintendo.com/en-ca/store/products/nintendo-switch-lite-110672-3/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Games are region-free: a US or Canadian console plays games bought in any country."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "No official Nintendo service in India: the warranty is honoured, but repairs must be done in the country of purchase."
+        },
+        {
+          "cc": [
+            "us",
+            "ca"
+          ],
+          "level": "warn",
+          "text": "US and Canadian power adapters have flat two-pin plugs (works on 100–240 V): use a travel adapter."
+        }
+      ]
+    },
+    {
+      "id": "google-nest-cam-battery",
+      "name": "Google Nest Cam (battery)",
+      "brand": "Google",
+      "category": "home",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "Wire-free indoor/outdoor security camera with HD video and smart alerts. Not sold in India. Prices read live from the Google Store.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/nest_cam_battery"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/nest_cam_battery"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/nest_cam_battery"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/nest_cam_battery"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/nest_cam_battery"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/nest_cam_battery"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/nest_cam_battery"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/nest_cam_battery"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/nest_cam_battery"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Set up with the Google Home app. Some features, and Nest Aware video history, depend on your country: check they work in India before you buy."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google doesn't sell or service this in India: warranty repairs have to go through the country of purchase."
+        },
+        {
+          "cc": [
+            "us",
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "US, Canadian and Japanese plugs are flat two-pin: use a travel adapter."
+        },
+        {
+          "cc": [
+            "uk",
+            "au"
+          ],
+          "level": "warn",
+          "text": "UK and Australian plugs don't fit Indian sockets: use a travel adapter."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European two-pin plug fits most Indian sockets."
+        }
+      ]
+    },
+    {
+      "id": "google-nest-doorbell-battery",
+      "name": "Google Nest Doorbell (battery)",
+      "brand": "Google",
+      "category": "home",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "Video doorbell that runs on a rechargeable battery, so it needs no doorbell wiring. Not sold in India. Prices read live from the Google Store.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/nest_doorbell_battery"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/nest_doorbell_battery"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/nest_doorbell_battery"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/nest_doorbell_battery"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/nest_doorbell_battery"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/nest_doorbell_battery"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/nest_doorbell_battery"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/nest_doorbell_battery"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/nest_doorbell_battery"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Set up with the Google Home app. Some features, and Nest Aware video history, depend on your country: check they work in India before you buy."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google doesn't sell or service this in India: warranty repairs have to go through the country of purchase."
+        },
+        {
+          "cc": [
+            "us",
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "US, Canadian and Japanese plugs are flat two-pin: use a travel adapter."
+        },
+        {
+          "cc": [
+            "uk",
+            "au"
+          ],
+          "level": "warn",
+          "text": "UK and Australian plugs don't fit Indian sockets: use a travel adapter."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European two-pin plug fits most Indian sockets."
+        }
+      ]
+    },
+    {
+      "id": "google-nest-wifi-pro",
+      "name": "Google Nest Wifi Pro",
+      "brand": "Google",
+      "category": "home",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "note": "Wi-Fi 6E mesh router. Compared on a single router; packs of 2 and 3 cost less per unit. Not sold in India. Prices read live from the Google Store.",
+      "variants": [
+        {
+          "label": "1 router",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/nest_wifi_pro"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/nest_wifi_pro"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/nest_wifi_pro"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/nest_wifi_pro"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/nest_wifi_pro"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/nest_wifi_pro"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/nest_wifi_pro"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/nest_wifi_pro"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The 6 GHz Wi-Fi band depends on local rules: check your router's region setting before relying on it in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google doesn't sell or service this in India: warranty repairs have to go through the country of purchase."
+        },
+        {
+          "cc": [
+            "us",
+            "ca",
+            "jp"
+          ],
+          "level": "warn",
+          "text": "US, Canadian and Japanese plugs are flat two-pin: use a travel adapter."
+        },
+        {
+          "cc": [
+            "uk",
+            "au"
+          ],
+          "level": "warn",
+          "text": "UK and Australian plugs don't fit Indian sockets: use a travel adapter."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European two-pin plug fits most Indian sockets."
+        }
+      ]
     }
   ]
 }

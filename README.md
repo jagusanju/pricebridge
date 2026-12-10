@@ -103,6 +103,8 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Fitbit Air | Google Store India | Google Store US | Google Store: UK, Australia, Canada, Japan, France, Germany, Italy, Spain |
 | Fitbit Charge 6, Fitbit Versa 4 (not sold in India) | — | Google Store US | Google Store: UK, Australia, Canada, Japan, France, Germany, Italy, Spain |
 | Google TV Streamer, Nest Hub 2nd gen (not sold in India) | — | Google Store US | Google Store: UK, Australia, Canada, Japan, France, Germany, Italy, Spain |
+| Nest Cam (battery), Nest Doorbell (battery), Nest Wifi Pro (not sold in India) | — | Google Store US | Google Store: UK, Australia, Canada, Japan (not Wifi Pro), France, Germany, Italy, Spain |
+| Nintendo Switch OLED, Switch Lite (not sold in India) | — | nintendo.com (JSON-LD) | nintendo.com Canada |
 
 TVs are compared with the US only — carrying a TV home from Dubai or Bangkok is rarely practical.
 
