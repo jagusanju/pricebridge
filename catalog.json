@@ -1535,7 +1535,7 @@
       "category": "audio",
       "gst": 18,
       "basis": "store",
-      "note": "Sony's US store blocks automated price checks, so the US price is entered by hand. US warranty is not valid in India.",
+      "note": "Sony's US store blocks automated price checks, so the US price is entered by hand. US warranty is not valid in India. While Sony's India store (ShopAtSC) is closed, the India price is Sony India's official MRP from sony.co.in, entered by hand; Sony Centers often sell for less.",
       "variants": [
         {
           "label": "Black",
@@ -1545,7 +1545,9 @@
           },
           "in": {
             "type": "shopify",
-            "url": "https://shopatsc.com/products/wh-1000xm6-bm-in"
+            "url": "https://shopatsc.com/products/wh-1000xm6-bm-in",
+            "manual": 49990,
+            "page": "https://www.sony.co.in/headphones/products/wh-1000xm6/buy"
           }
         }
       ],
@@ -1617,13 +1619,15 @@
       "category": "camera",
       "gst": 18,
       "basis": "store",
-      "note": "APS-C mirrorless for travel photo and video. Sony's US store blocks automated price checks, so the US price is entered by hand.",
+      "note": "APS-C mirrorless for travel photo and video. Sony's US store blocks automated price checks, so the US price is entered by hand. While Sony's India store (ShopAtSC) is closed, the India price is Sony India's official MRP from sony.co.in, entered by hand; Sony Centers often sell for less.",
       "variants": [
         {
           "label": "Body",
           "in": {
             "type": "shopify",
-            "url": "https://shopatsc.com/products/ilce-6700"
+            "url": "https://shopatsc.com/products/ilce-6700",
+            "manual": 142490,
+            "page": "https://www.sony.co.in/interchangeable-lens-cameras/products/ilce-6700/buy"
           },
           "us": {
             "manual": 1499.99,
@@ -2749,13 +2753,15 @@
       "category": "audio",
       "gst": 18,
       "basis": "store",
-      "note": "Noise-cancelling earbuds. Compared with Sony's Singapore store (Sony's US store blocks automated price checks).",
+      "note": "Noise-cancelling earbuds. Compared with Sony's Singapore store (Sony's US store blocks automated price checks). While Sony's India store (ShopAtSC) is closed, the India price is Sony India's official MRP from sony.co.in, entered by hand; Sony Centers often sell for less.",
       "variants": [
         {
           "label": "Black",
           "in": {
             "type": "shopify",
-            "url": "https://shopatsc.com/products/wf1000xm6-bzin"
+            "url": "https://shopatsc.com/products/wf1000xm6-bzin",
+            "manual": 35990,
+            "page": "https://www.sony.co.in/headphones/products/wf-1000xm6/buy"
           },
           "sg": {
             "type": "shopify",

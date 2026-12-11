@@ -297,6 +297,22 @@ class BuildStore(unittest.TestCase):
         self.assertTrue(v[0]["p"]["us"]["stale"])
         self.assertEqual(len(problems), 1)
 
+    def test_hand_entered_fallback_beats_a_stale_price_when_the_store_fails(self):
+        # Sony India's store (ShopAtSC) closed in Dec 2026: its products fall back to Sony's official MRP, entered by hand,
+        # instead of a price frozen weeks ago - and go back to live prices on their own once the store answers again.
+        spec = {"url": "https://in.example.com", "manual": 49990, "page": "https://sony.example.com/buy"}
+        p = self.product(**{"in": spec, "us": {"url": "https://us.example.com"}})
+        old = {"Standard": {"p": {"in": {"a": 39990.0, "c": "2026-11-30T00:00:00+00:00", "s": "https://in.example.com"}}}}
+        v, _, problems = self.build(p, {"https://in.example.com": RuntimeError("HTTP Error 401"),
+                                         "https://us.example.com": {"price": 449.99}}, old)
+        self.assertEqual(v[0]["p"]["in"], {"a": 49990, "m": True, "s": "https://sony.example.com/buy"})
+        self.assertEqual(len(problems), 1)                                   # the failure is still reported
+        v, _, problems = self.build(p, {"https://in.example.com": {"price": 39990.0, "cur": "INR"},
+                                         "https://us.example.com": {"price": 449.99}}, old)
+        self.assertEqual(v[0]["p"]["in"]["a"], 39990.0)                      # the live price wins when the store answers
+        self.assertNotIn("m", v[0]["p"]["in"])
+        self.assertEqual(problems, [])
+
     def test_manual_price(self):
         p = self.product(**{"in": {"manual": 57900, "page": "https://in.example.com"}, "us": {"url": "https://us.example.com"}})
         v, _, _ = self.build(p, {"https://us.example.com": {"price": 749.99}})

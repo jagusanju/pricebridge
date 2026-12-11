@@ -799,7 +799,7 @@ def build_store(p, old_vars, stamp, problems):
                     continue
                 except Exception as ex:  # noqa: BLE001
                     problems.append(f"{p['id']} {var['label']} [{cc}]: {ex}")
-                    if prev.get(cc, {}).get("c"):
+                    if prev.get(cc, {}).get("c") and spec.get("manual") is None:  # a hand-entered fallback beats an old price
                         prices[cc] = dict(prev[cc], stale=True)
                         continue
             if spec.get("manual") is not None:
