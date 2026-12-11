@@ -198,6 +198,43 @@ class SiteConfig(unittest.TestCase):
         checkout = wf[wf.index("actions/checkout@"):wf.index("actions/setup-python@")]
         self.assertRegex(checkout, r"\n\s+with:\n(?:\s+#[^\n]*\n)*\s+ref: main\n")
 
+    def test_price_bot_schedule_makes_up_for_dropped_runs(self):
+        """GitHub dropped about half the "0 */6" runs (gaps up to 28 h, Nov-Dec 2026). The bot is now scheduled every
+        2 hours, off the hour, and each scheduled run fetches prices only when those on main are 5+ hours old, so
+        stores still see one visit about every 6 hours. Manual runs and retries always update."""
+        wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
+        crons = re.findall(r'cron:\s*"([^"]+)"', wf)
+        self.assertEqual(crons, ["37 */2 * * *"])
+        self.assertNotEqual(crons[0].split()[0], "0")                            # busiest minute on GitHub
+        gate = wf[wf.index("id: fresh"):wf.index("actions/setup-python@")]
+        self.assertIn('"$GITHUB_EVENT_NAME" = "schedule"', gate)
+        self.assertIn("python3 scripts/price_freshness.py", gate)
+        self.assertIn('echo "due=true" >> "$GITHUB_OUTPUT"', gate)                # manual runs and retries
+        steps = wf[wf.index("actions/setup-python@"):]
+        self.assertEqual(steps.count("if: steps.fresh.outputs.due == 'true'"), 2)  # python setup + the update itself
+
+    def test_price_freshness_gate(self):
+        import price_freshness as f
+        now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
+        tmp = os.path.join(ROOT, "tests", "_fresh_tmp.js")
+        try:
+            for made, due in [("2026-12-11T09:00:00+00:00", False),    # 3 h old: a run 2 or 4 h after the last one
+                              ("2026-12-11T07:00:00+00:00", True),     # 5 h
+                              ("2026-12-10T12:00:00+00:00", True),     # a day: dropped runs
+                              ("2026-12-11T13:00:00+00:00", True),     # from the future: don't trust it
+                              ("2026-12-11T09:00:00", True)]:          # no time zone: can't tell
+                with open(tmp, "w", encoding="utf-8") as fh:
+                    fh.write('window.PRICES = {"generatedAt": "%s", "products": []};\n' % made)
+                self.assertEqual(f.is_due(f.hours_since_update(tmp, now)), due, made)
+            with open(tmp, "w", encoding="utf-8") as fh:
+                fh.write("broken")
+            self.assertTrue(f.is_due(f.hours_since_update(tmp, now)))            # unreadable prices never stop updates
+            self.assertTrue(f.is_due(f.hours_since_update(tmp + ".missing", now)))
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        self.assertIsNotNone(f.hours_since_update())                             # the real prices.js parses
+
     def test_a_failed_scheduled_price_update_is_retried_once(self):
         """A scheduled run that fails is started once more; the retry is a manual run, so it is never retried
         itself (no loops), and the retry workflow can only start workflows."""

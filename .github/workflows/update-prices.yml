@@ -2,7 +2,12 @@ name: Update prices
 
 on:
   schedule:
-    - cron: "0 */6 * * *"   # every 6 hours
+    # Every 2 hours at :37, but a run only fetches prices when those on main are 5+ hours old
+    # (scripts/price_freshness.py; the others stop after a few seconds), so stores still see one visit
+    # about every 6 hours. GitHub often starts scheduled runs late or drops them, most of all on the
+    # hour: "0 */6" ran 28 of 56 times in two weeks, with gaps up to 28 h. Now a dropped run is made up
+    # 2 hours later instead of 6.
+    - cron: "37 */2 * * *"
   workflow_dispatch:         # allow a manual "Run workflow" button
 
 permissions:
@@ -23,11 +28,23 @@ jobs:
           # behind another one (concurrency) would otherwise start from old price files and fail to push its own.
           ref: main
 
+      - name: Check whether an update is due
+        id: fresh
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            python3 scripts/price_freshness.py
+          else
+            echo "Started by hand or by a retry: always update."
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        if: steps.fresh.outputs.due == 'true'
         with:
           python-version: "3.12"
 
       - name: Fetch latest prices and publish them
+        if: steps.fresh.outputs.due == 'true'
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
