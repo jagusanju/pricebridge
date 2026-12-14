@@ -479,6 +479,17 @@ class GeneratedPages(unittest.TestCase):
         sec.check_html(path, bad)
         self.assertEqual(bad, [], bad)
 
+    def test_country_dearer_than_india_is_not_called_the_cheapest(self):
+        """Dyson Airwrap (Dec 2026): Dubai was the cheapest abroad but ₹10,089 more than India, and the page said
+        "That's the cheapest of all the countries compared"."""
+        p = {"id": "test-styler", "name": "Test Styler", "brand": "B",
+             "variants": [{"label": "Std", "p": {"in": {"a": 40000}, "ae": {"a": 2699}, "us": {"a": 749.99}}}]}
+        _, html = self.page(p)
+        self.assertNotIn("cheapest of all the countries compared", html)
+        self.assertIn("That&#x27;s the lowest price abroad.", html)
+        desc = re.search(r'name="description" content="([^"]*)"', html).group(1)
+        self.assertIn("Cheapest abroad: Dubai", desc)
+
     def test_faq_text_is_escaped(self):
         nasty = 'Evil </script><img src=x> Cam'   # (escaped text is safe, but the scanner flags any "onerror=")
         p = {"id": "evil-faq", "name": nasty, "brand": "B", "compat": [{"cc": "*", "text": "<b>bold</b>"}],

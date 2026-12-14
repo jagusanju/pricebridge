@@ -1083,7 +1083,7 @@ def write_pages(products, fx, stamp):
         names = [search_name(cc) for cc in lead]
         where = ", ".join(names[:-1]) + " & " + names[-1] if len(names) > 1 else (names[0] if names else "abroad")
         quick = ", ".join(f"{search_name(cc)} {money(cc, by_cc[cc][0])} ≈ {money('in', by_cc[cc][1])}" for cc in lead)
-        cheapest = f"Cheapest: {prose_name(best[0])} ≈ {money('in', best[2])}." if best else ""
+        cheapest = f"Cheapest abroad: {prose_name(best[0])} ≈ {money('in', best[2])}." if best else ""
         if p.get("notInIndia"):
             title = f"{p['name']} price in {where} in Indian rupees (not sold in India) | PriceBridge"
             desc = (f"{p['name']} isn't sold officially in India. " + (f"{quick} (with tax, tourist refund and card fee). " if quick else "")
@@ -1108,7 +1108,8 @@ def write_pages(products, fx, stamp):
                     f"{tax_words(cc, a)[0].upper() + tax_words(cc, a)[1:]} and a {DEFAULT_CARD_FEE}% card fee, you pay about {money('in', x)}")
             line += f", {compare_words(x, ref)} than in India." if ref else "."
             if best and cc == best[0]:
-                line += " That's the cheapest of all the countries compared."
+                line += (" That's the lowest price abroad." if ref and x > ref
+                         else " That's the cheapest of all the countries compared.")
             sections.append(f"<h3>{e(p['name'])} price in {e(search_name(cc))} in Indian rupees</h3>\n<p>{e(line)}</p>")
         faq = product_faq(p, v, rows, best, in_price)
         faq_html = "".join(f"<h3>{e(q)}</h3>\n<p>{e(a)}</p>\n" for q, a in faq)
