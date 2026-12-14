@@ -909,7 +909,7 @@
     },
     {
       "id": "macbook-pro",
-      "name": "MacBook Pro",
+      "name": "MacBook Pro (M6 / M5 Pro)",
       "brand": "Apple",
       "category": "laptop",
       "gst": 18,
@@ -2202,7 +2202,7 @@
     },
     {
       "id": "mac-mini",
-      "name": "Mac mini",
+      "name": "Mac mini (M6 / M5 Pro)",
       "brand": "Apple",
       "category": "desktop",
       "gst": 18,
@@ -4764,6 +4764,10 @@
           "uk": {
             "manual": 579.99,
             "page": "https://www.dyson.co.uk/hair-care/hair-stylers"
+          },
+          "ae": {
+            "manual": 2699,
+            "page": "https://www.dyson.ae/en-AE/products/hair-care/hair-stylers"
           }
         }
       ],
@@ -4779,9 +4783,67 @@
           "text": "UK model runs on 230 V like India; it has a UK three-pin plug, so use a plug adapter."
         },
         {
+          "cc": "ae",
+          "level": "ok",
+          "text": "UAE model runs on 220–240 V like India; it has a UK-style three-pin plug, so use a plug adapter."
+        },
+        {
           "cc": "*",
           "level": "warn",
           "text": "Dyson's warranty is country-specific — Dyson India may not repair a unit bought abroad."
+        }
+      ]
+    },
+    {
+      "id": "dyson-supersonic-nural",
+      "name": "Dyson Supersonic Nural",
+      "brand": "Dyson",
+      "category": "home",
+      "gst": 18,
+      "basis": "store",
+      "note": "Dyson's smart hair dryer, which adjusts the heat as it gets closer to your scalp. Dyson blocks automated price checks, so prices are read by hand from Dyson's own stores (regular prices, not sales).",
+      "image": "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/leap-petite-global/markets/singapore/products/hair-care/supersonic/0_Primary-800x1200_SSNural-BlueTopaz_attachments_case.png",
+      "compat": [
+        {
+          "cc": "us",
+          "level": "no",
+          "text": "US Dyson hair tools run on 120 V only — they won't work on India's 230 V supply, even with a plug adapter."
+        },
+        {
+          "cc": "uk",
+          "level": "ok",
+          "text": "UK model runs on 230 V like India; it has a UK three-pin plug, so use a plug adapter."
+        },
+        {
+          "cc": "ae",
+          "level": "ok",
+          "text": "UAE model runs on 220–240 V like India; it has a UK-style three-pin plug, so use a plug adapter."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Dyson's warranty is country-specific — Dyson India may not repair a unit bought abroad."
+        }
+      ],
+      "variants": [
+        {
+          "label": "Hair dryer",
+          "in": {
+            "manual": 41900,
+            "page": "https://www.dyson.in/hair-care/hair-dryers"
+          },
+          "us": {
+            "manual": 449.99,
+            "page": "https://www.dyson.com/hair-care/hair-dryers"
+          },
+          "uk": {
+            "manual": 349.99,
+            "page": "https://www.dyson.co.uk/hair-care/hair-dryers"
+          },
+          "ae": {
+            "manual": 1649,
+            "page": "https://www.dyson.ae/en-AE/products/hair-care/hair-dryers"
+          }
         }
       ]
     },

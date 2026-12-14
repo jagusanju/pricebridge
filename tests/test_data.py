@@ -121,6 +121,20 @@ class PricesData(unittest.TestCase):
             if specs and all("manual" in s and not s.get("url") for s in specs):
                 self.fail(f"{p['id']} is priced by hand only and has no image in catalog.json")
 
+    def test_searched_comparisons_are_covered(self):
+        """Search Console (Dec 2026) showed searches the catalog couldn't answer: "is dyson cheaper in dubai than
+        india" (Dyson had no UAE price) and "mac mini m6 price in dubai" (the Macs didn't name their chips)."""
+        by_id = {p["id"]: p for p in self.catalog["products"]}
+        for pid in ("dyson-airwrap-co-anda2x", "dyson-supersonic-nural"):
+            for v in by_id[pid]["variants"]:
+                self.assertIn("ae", v, pid)
+                self.assertIn("in", v, pid)
+        for pid in ("mac-mini", "macbook-pro"):
+            p = by_id[pid]
+            chips = {re.search(r"M\d+(?: Pro| Max)?", v["label"]).group(0) for v in p["variants"]}
+            for chip in chips:   # every chip on sale is in the name that becomes the page title
+                self.assertIn(chip, p["name"], pid)
+
     def test_every_catalog_category_is_on_the_site(self):
         cats = {k for c in self.D["categories"] for k in c.get("cats", [])}
         for p in self.catalog["products"]:
