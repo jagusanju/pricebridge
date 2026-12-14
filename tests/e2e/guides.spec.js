@@ -35,6 +35,22 @@ test.describe("forex card guide", () => {
     await expect(page.locator("#fxAmount")).toHaveValue("2000");
   });
 
+  test("answers what people search for: per-country tips and an FAQ that matches its markup @mobile", async ({ page }) => {
+    // Search Console (Dec 2026): the forex page showed for "forex card documents", "how to load", "ATM withdrawal
+    // charges", "forex card for usa/uk/singapore" and so on at position ~71, without answering them directly.
+    await page.goto("/forex.html");
+    const tips = page.locator("#countries article h3");
+    for (const c of ["the USA", "the UK", "Dubai (UAE)", "Singapore", "Thailand", "Europe"]) await expect(tips.filter({ hasText: `Forex card for ${c}` })).toHaveCount(1);
+    const shown = (await page.locator("#faq article h3").allTextContents()).map((t) => t.trim());
+    expect(shown.length).toBeGreaterThanOrEqual(6);
+    for (const q of ["What documents are needed for a forex card?", "How do I load or recharge a forex card?", "How do I withdraw cash from a forex card abroad?"]) expect(shown).toContain(q);
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(ld["@type"]).toBe("FAQPage");
+    expect(ld.mainEntity.map((q) => q.name)).toEqual(shown);                   // markup = what's on the page
+    const answers = (await page.locator("#faq article p").allTextContents()).map((t) => t.trim());
+    expect(ld.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(answers);
+  });
+
   test("the forex card fee table links to each issuer", async ({ page }) => {
     await page.goto("/forex.html");
     const links = page.locator("#cardFees tbody a");

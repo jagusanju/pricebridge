@@ -4,6 +4,7 @@ the currency guard, generated pages and catalog validation. No network access.
     python3 -m unittest discover -s tests -p 'test_*.py'
 """
 import json
+import re
 import os
 import shutil
 import sys
@@ -437,6 +438,86 @@ class GeneratedPages(unittest.TestCase):
         self.assertIn('<script src="/p/go.js"></script>', html)
         self.assertIn("Content-Security-Policy", html)
         self.assertIn("₹10,000", html)
+        bad = []
+        sec.check_html(path, bad)
+        self.assertEqual(bad, [], bad)
+
+    def fx(self):
+        return {"INR": 90.0, "USD": 1.0, "AED": 3.6725, "THB": 33.0, "SGD": 1.3, "GBP": 0.75,
+                **{c: 1.0 for c in set(u.CURRENCY.values()) - {"INR", "USD", "AED", "THB", "SGD", "GBP"}}}
+
+    def page(self, product):
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_pages([product], self.fx(), "2026-12-05T00:00:00+00:00")
+        path = os.path.join(self.tmp, "p", product["id"], "index.html")
+        return path, read_text(path)
+
+    def test_product_page_answers_price_in_dubai_in_rupees(self):
+        """Search Console (Dec 2026): most searches are "<product> price in dubai in indian rupees", and pages
+        at positions 7-10 got no clicks because the title, description and text never said it."""
+        phone = {"id": "test-phone", "name": "Test Phone", "brand": "Acme",
+                 "compat": [{"cc": "*", "level": "ok", "text": "Warranty is honoured in India."},
+                            {"cc": ["ae"], "level": "ok", "text": "Same SIM setup as the Indian model."}],
+                 "variants": [{"label": "256GB", "p": {"in": {"a": 100000}, "us": {"a": 999}, "ae": {"a": 3799},
+                                                       "th": {"a": 34900}, "uk": {"a": 899}}}]}
+        path, html = self.page(phone)
+        title = re.search(r"<title>(.*?)</title>", html).group(1)
+        self.assertEqual(title, "Test Phone price in Dubai, USA &amp; Thailand in Indian rupees vs India | PriceBridge")
+        desc = re.search(r'name="description" content="([^"]*)"', html).group(1)
+        self.assertTrue(desc.startswith("Test Phone 256GB: ₹1,00,000 in India. Dubai AED 3,799 ≈ ₹"), desc)
+        for country in ("Dubai", "USA", "Thailand", "UK"):
+            self.assertIn(f"<h3>Test Phone price in {country} in Indian rupees</h3>", html)
+        self.assertLess(html.index("price in Dubai in Indian"), html.index("price in UK in Indian"))  # most searched first
+        self.assertIn("Is the Test Phone cheaper in Dubai than in India?", html)
+        self.assertIn("Bought in Dubai: Same SIM setup as the Indian model.", html)
+        lds = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+        faq = next(x for x in lds if x["@type"] == "FAQPage")
+        self.assertGreaterEqual(len(faq["mainEntity"]), 4)
+        for q in faq["mainEntity"]:   # what the markup says must be on the page too
+            self.assertIn(q["name"], html)
+        bad = []
+        sec.check_html(path, bad)
+        self.assertEqual(bad, [], bad)
+
+    def test_faq_text_is_escaped(self):
+        nasty = 'Evil </script><img src=x> Cam'   # (escaped text is safe, but the scanner flags any "onerror=")
+        p = {"id": "evil-faq", "name": nasty, "brand": "B", "compat": [{"cc": "*", "text": "<b>bold</b>"}],
+             "variants": [{"label": "Std", "p": {"in": {"a": 10000}, "ae": {"a": 400}}}]}
+        path, html = self.page(p)
+        self.assertNotIn("<img src=x", html)
+        self.assertNotIn("<b>bold</b>", html)
+        bad = []
+        sec.check_html(path, bad)
+        self.assertEqual(bad, [], bad)
+
+    def test_drone_pages_say_import_is_banned(self):
+        p = {"id": "test-drone", "name": "Test Drone", "brand": "B", "importBan": True,
+             "compat": [{"cc": "*", "text": "Drone note."}],
+             "variants": [{"label": "Std", "p": {"in": {"a": 90000}, "th": {"a": 20000}}}]}
+        _, html = self.page(p)
+        self.assertIn("Can I bring the Test Drone from abroad to India?", html)
+        self.assertNotIn("customs duty do I pay", html)
+        self.assertNotIn("Will the Test Drone work in India", html)
+
+    def test_gold_page_answers_dubai_and_ibja_searches(self):
+        """Search Console (Dec 2026): gold searches are "dubai gold rate today", "IBJA gold rate", 22K and 10 g."""
+        gold = {"local": {"in": {"k24": 12724.0, "k22": 11655.0, "cur": "INR"}, "ae": {"k24": 449.75, "k22": 416.25, "cur": "AED"},
+                          "us": {"k24": 140.0, "cur": "USD"}}}
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_gold_page(gold, self.fx(), "2026-12-14T05:00:00+00:00")
+        path = os.path.join(self.tmp, "p", "gold", "index.html")
+        html = read_text(path)
+        title = re.search(r"<title>(.*?)</title>", html).group(1)
+        self.assertTrue(title.startswith("Gold rate today in Dubai vs India: 24K &amp; 22K per gram, 10 g, IBJA rate"), title)
+        self.assertIn("<h2>Dubai gold rate today</h2>", html)
+        self.assertIn("<h2>IBJA gold rate today (India)</h2>", html)
+        self.assertIn("AED 416.25", html)                                   # 22K
+        self.assertIn("₹1,27,240", html)                                    # 10 g of 24K at the IBJA rate
+        self.assertIn("Rates in 3 countries", html)
+        ld = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+        self.assertEqual(ld[0]["@type"], "FAQPage")
+        for q in ld[0]["mainEntity"]:
+            self.assertIn(q["name"], html)
         bad = []
         sec.check_html(path, bad)
         self.assertEqual(bad, [], bad)

@@ -271,6 +271,21 @@ class SiteConfig(unittest.TestCase):
         self.assertEqual(u.DEFAULT_SALES_TAX["state"], next(x["rate"] for x in self.D["usStates"] if x["code"] == state))
         self.assertEqual(u.DEFAULT_SALES_TAX["province"], next(x["rate"] for x in self.D["caProvinces"] if x["code"] == prov))
         self.assertEqual(u.DEFAULT_CARD_FEE, self.D["paymentMethods"][0]["fee"])   # a new visitor's default
+        self.assertEqual(u.CUSTOMS_ALLOWANCE_INR, self.D["customs"]["allowanceInr"])  # product page FAQ = the site's rules
+        self.assertEqual(u.CUSTOMS_DUTY, self.D["customs"]["dutyRate"])
+        self.assertEqual(u.GOLD_JEWEL_FREE_G, self.D["gold"]["jewelFreeGrams"])     # gold page FAQ = the calculator's rules
+        self.assertEqual(u.GOLD_ELIGIBLE_RATE, self.D["gold"]["eligibleRate"])
+        self.assertEqual(u.GOLD_OTHER_RATE, self.D["gold"]["otherRate"])
+
+    def test_one_gold_page_in_search(self):
+        """gold.html (the calculator) and /p/gold/ competed for the same searches, both ranking poorly (Dec 2026).
+        /p/gold/ is the one in search: gold.html points its canonical there and the sitemap lists only it."""
+        gold = read_text(os.path.join(ROOT, "gold.html"))
+        self.assertIn('<link rel="canonical" href="https://pricebridge.co.in/p/gold/" />', gold)
+        updater = read_text(os.path.join(ROOT, "scripts", "update_prices.py"))
+        urls = updater[updater.index("    urls = [SITE"):].split("\n", 1)[0]
+        self.assertIn('"/p/gold/"', urls)
+        self.assertNotIn("gold.html", urls)
 
     def test_landed_cost_example(self):
         fx = {"INR": 90.0, "AED": 3.6725, "USD": 1.0}

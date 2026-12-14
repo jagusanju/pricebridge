@@ -573,8 +573,41 @@ def build_gold(fx, prev, stamp, problems):
     return gold
 
 
+# India customs on gold, same as data.js gold (tests/test_data.py keeps them in sync)
+GOLD_JEWEL_FREE_G = {"woman": 40, "other": 20}
+GOLD_ELIGIBLE_RATE = 15
+GOLD_OTHER_RATE = 38.5
+
+
+def gold_faq(gold, fx, india24, ae_inr24, stamp):
+    """Plain-text questions and answers for /p/gold/ (also sent as FAQPage JSON-LD)."""
+    india = gold["local"]["in"]
+    ae = gold["local"].get("ae")
+    faq = []
+    if ae:
+        d = india24 - ae_inr24
+        faq.append(("Is gold cheaper in Dubai than in India today?",
+                    f"{'Yes' if d > 0 else 'No'}. On {stamp[:10]}, 24K gold is AED {ae['k24']:,.2f} a gram in Dubai (about {money('in', ae_inr24)}, "
+                    f"before 5% VAT on jewellery) and {money('in', india24)} in India including 3% GST: "
+                    f"{money('in', abs(d))} a gram {'cheaper' if d > 0 else 'dearer'} in Dubai. Making charges and Indian customs duty "
+                    "can take away the difference, so compare the final price."))
+    faq.append(("What is today's IBJA gold rate?",
+                f"The India Bullion and Jewellers Association (IBJA) rate is {money('in', india['k24'])} a gram for 24K (999) gold"
+                + (f" and {money('in', india['k22'])} for 22K" if india.get("k22") else "")
+                + f", before 3% GST and making charges. 10 grams of 24K: {money('in', india['k24'] * 10)}."))
+    faq.append(("How much gold can I bring from Dubai to India duty-free?",
+                f"Only jewellery, and only if you have lived abroad for more than a year: {GOLD_JEWEL_FREE_G['woman']} g for women and "
+                f"{GOLD_JEWEL_FREE_G['other']} g for others (Baggage Rules 2026). Coins and bars have no duty-free allowance."))
+    faq.append(("How much customs duty is charged on gold brought from abroad?",
+                f"Passengers who have lived abroad for 6 months or more can bring up to 1 kg of gold in any form at a concessional "
+                f"{GOLD_ELIGIBLE_RATE}% duty, paid in foreign currency. Anyone else pays the general baggage rate, about {GOLD_OTHER_RATE:g}%, "
+                "on gold above the duty-free allowance. Rules change often: check with CBIC before you travel."))
+    return faq
+
+
 def write_gold_page(gold, fx, stamp):
-    """Static, search-friendly summary page at /p/gold/ (the interactive tool is /gold.html)."""
+    """Static, search-friendly gold page at /p/gold/: the one gold page in search (gold.html, the calculator,
+    points its canonical here). Built for what people search: Dubai's rate today, the IBJA rate, 22K, 10 g."""
     if not (gold.get("local", {}).get("in") and fx):
         return
     e = htmlmod.escape
@@ -588,13 +621,35 @@ def write_gold_page(gold, fx, stamp):
             continue
         per_g_inr = g["k24"] * inr(g["cur"])
         diff = "" if cc == "in" else f"{(india24 - per_g_inr) / india24 * 100:.1f}% cheaper" if per_g_inr < india24 else f"{(per_g_inr - india24) / india24 * 100:.1f}% dearer"
-        rows.append(f"<tr><td>{e(COUNTRY_NAME[cc])}</td><td>{e(money(cc, g['k24']))}</td><td>{e(money('in', per_g_inr))}</td><td>{e(diff)}</td></tr>")
+        k22 = money(cc, g["k22"]) if g.get("k22") else "—"
+        rows.append(f"<tr><td>{e(COUNTRY_NAME[cc])}</td><td>{e(money(cc, g['k24']))}</td><td>{e(k22)}</td>"
+                    f"<td>{e(money('in', per_g_inr * 10))}</td><td>{e(diff)}</td></tr>")
     ae = gold["local"].get("ae")
     ae_inr = ae["k24"] * inr("AED") if ae else None
-    title = f"Gold rate today: India vs Dubai, Singapore, US, UK & Thailand ({stamp[:10]}) | PriceBridge"
-    desc = (f"24K gold: {money('in', india['k24'])}/g in India (+3% GST)"
+    day = stamp[:10]
+    title = f"Gold rate today in Dubai vs India: 24K & 22K per gram, 10 g, IBJA rate ({day}) | PriceBridge"
+    desc = (f"24K gold today: {money('in', india['k24'])}/g in India (IBJA, +3% GST)"
             + (f" vs AED {ae['k24']:,.2f}/g in Dubai (≈ {money('in', ae_inr)}/g)" if ae else "")
-            + ". Compare gold rates and customs duty for bringing gold to India.")
+            + (f". 22K: {money('in', india['k22'])}/g in India" + (f", AED {ae['k22']:,.2f}/g in Dubai" if ae and ae.get("k22") else "") if india.get("k22") else "")
+            + f". Rates in {len(rows)} countries and the customs duty for bringing gold to India.")
+    sections = []
+    if ae:
+        d = india24 - ae_inr
+        sections.append(("Dubai gold rate today",
+                         f"Dubai City of Gold's suggested retail rate is AED {ae['k24']:,.2f} a gram for 24K"
+                         + (f" and AED {ae['k22']:,.2f} for 22K" if ae.get("k22") else "")
+                         + f", before 5% VAT and making charges. That's about {money('in', ae_inr)} a gram, or {money('in', ae_inr * 10)} for 10 grams of 24K, "
+                         f"{money('in', abs(d))} a gram {'less' if d > 0 else 'more'} than India's rate with GST."))
+    sections.append(("IBJA gold rate today (India)",
+                     f"The IBJA rate is {money('in', india['k24'])} a gram for 24K"
+                     + (f" and {money('in', india['k22'])} for 22K" if india.get("k22") else "")
+                     + f", excluding 3% GST and making charges: {money('in', india['k24'] * 10)} for 10 grams of 24K, "
+                     f"or {money('in', india24 * 10)} with GST."))
+    sec_html = "".join(f"<h2>{e(h)}</h2>\n<p>{e(t)}</p>\n" for h, t in sections)
+    faq = gold_faq(gold, fx, india24, ae_inr, stamp)
+    faq_html = "".join(f"<h3>{e(q)}</h3>\n<p>{e(a)}</p>\n" for q, a in faq)
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
     page = f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -602,19 +657,24 @@ def write_gold_page(gold, fx, stamp):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/p/gold/">
-<meta property="og:title" content="Gold rate today — India vs Dubai & more"><meta property="og:description" content="{e(desc)}">
+<meta property="og:title" content="Gold rate today — Dubai vs India"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{ld_json(faq_ld)}</script>
 <style>body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}}
 main{{max-width:760px;margin:0 auto;padding:28px 16px}}a.btn{{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}}
-table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0}}td,th{{padding:12px 14px;border-bottom:1px solid #e3e6ef;text-align:left}}small{{color:#8a90a6}}
+table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0;font-size:14px}}td,th{{padding:10px 12px;border-bottom:1px solid #e3e6ef;text-align:left}}small{{color:#8a90a6}}
+h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h2+p,h3+p{{margin-top:0;line-height:1.5}}
 @media (prefers-color-scheme:dark){{body{{background:#0b0d12;color:#f2f4fa}}table{{background:#14171f}}td,th{{border-color:#252a37}}}}</style>
 </head><body><main>
 <p><a href="/">← PriceBridge</a></p>
-<h1>Gold rate today: India vs abroad</h1>
+<h1>Gold rate today: Dubai vs India and {len(rows) - 2} more countries</h1>
 <p>{e(desc)}</p>
-<table><tr><th>Country</th><th>24K per gram</th><th>≈ in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table>
+<table><tr><th>Country</th><th>24K per gram</th><th>22K per gram</th><th>24K, 10 g in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table>
 <p><a class="btn" href="/gold.html">Calculate jewellery &amp; customs duty →</a></p>
-<p><small>Updated {stamp[:16].replace('T', ' ')} UTC. India: IBJA rate excl. 3% GST. Dubai: Dubai City of Gold suggested retail rate excl. VAT. Thailand: Gold Traders Association bar price. US, UK, Singapore, Australia, New Zealand, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Malaysia, Vietnam, South Korea, Saudi Arabia, Qatar, Oman: international gold price. Bringing gold into India: duty-free jewellery is 40 g (women) / 20 g (others) after 1+ year abroad; above that, customs duty applies — use the calculator.</small></p>
+{sec_html}
+<h2>Questions about buying gold abroad</h2>
+{faq_html}
+<p><small>Updated {stamp[:16].replace('T', ' ')} UTC. India: IBJA rate excl. 3% GST. Dubai: Dubai City of Gold suggested retail rate excl. VAT. Thailand: Gold Traders Association bar price. US, UK, Singapore, Australia, New Zealand, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Malaysia, Vietnam, South Korea, Saudi Arabia, Qatar, Oman: international gold price. Rates per gram, before making charges.</small></p>
 </main></body></html>
 """
     d = os.path.join(ROOT, "p", "gold")
@@ -909,9 +969,103 @@ def money(cc, a):
     return f"{sym}{a:,.2f}".replace(".00", "")
 
 
+# Countries Indians search for most ("iphone 17 price in dubai in indian rupees"): Search Console, Dec 2026.
+# They lead the title, description and per-country sections of the product pages.
+SEARCH_ORDER = ["ae", "us", "th", "sg", "uk", "jp", "my", "hk", "au", "ca", "nz", "vn", "kr", "sa", "fr", "de", "it", "es"]
+SEARCH_NAME = {"ae": "Dubai", "us": "USA", "uk": "UK"}          # the names people type; others as COUNTRY_NAME
+PROSE_NAME = {"us": "the USA", "uk": "the UK", "ae": "Dubai"}
+TAX_NAME = {"sg": "GST", "au": "GST", "nz": "GST", "jp": "consumption tax", "kr": "VAT", "ca": "HST"}
+# India customs for personal baggage, same as data.js customs (tests/test_data.py keeps them in sync)
+CUSTOMS_ALLOWANCE_INR = 75000
+CUSTOMS_DUTY = 38.5
+
+
+def search_name(cc):
+    return SEARCH_NAME.get(cc, COUNTRY_NAME[cc])
+
+
+def prose_name(cc):
+    return PROSE_NAME.get(cc, COUNTRY_NAME[cc])
+
+
+def tax_words(cc, local):
+    """How the rupee figure was reached, e.g. "with 5% VAT included, minus the tourist VAT refund"."""
+    included, vat, refund, sales = TAX_RULES[cc]
+    if not included:
+        where = "California sales tax" if sales == "state" else "Ontario HST"
+        return f"plus {DEFAULT_SALES_TAX[sales]:g}% {where}"
+    if not vat:
+        return "with no sales tax to add"
+    name = TAX_NAME.get(cc, "VAT")
+    words = f"with {vat}% {name} included"
+    if refund and local >= refund[2]:
+        words += f", minus the tourist {name} refund"
+    return words
+
+
+def compare_words(x, ref):
+    """"₹4,243 (4.2%) less" / "₹1,200 (1.3%) more" than ref."""
+    d = ref - x
+    pct = abs(d) / ref * 100
+    return f"{money('in', abs(d))} ({pct:.1f}%) {'less' if d > 0 else 'more'}"
+
+
+def product_faq(p, v, rows, best, in_price):
+    """Plain-text questions and answers for a product page (also sent as FAQPage JSON-LD)."""
+    name, label = p["name"], v["label"]
+    by_cc = {cc: (a, x) for cc, a, x in rows if cc != "in" and x}
+    faq = []
+    if p.get("notInIndia"):
+        a = f"Not officially: {p['brand']} doesn't sell the {name} in India."
+        if best:
+            a += f" The cheapest place to buy it is {prose_name(best[0])}, at {money(best[0], best[1])} (about {money('in', best[2])})."
+        faq.append((f"Is the {name} sold in India?", a))
+    elif "ae" in by_cc and in_price:
+        a_ae, x_ae = by_cc["ae"]
+        cheaper = x_ae < in_price
+        faq.append((f"Is the {name} cheaper in Dubai than in India?",
+                    f"{'Yes' if cheaper else 'No'}. The {name} ({label}) costs {money('ae', a_ae)} in Dubai: about {money('in', x_ae)} "
+                    f"{tax_words('ae', a_ae)} and a {DEFAULT_CARD_FEE}% card fee, which is {compare_words(x_ae, in_price)} than "
+                    f"{money('in', in_price)} in India."))
+    if by_cc:
+        top = sorted(by_cc.items(), key=lambda kv: kv[1][1])[:3]
+        parts = [f"{prose_name(cc)} (about {money('in', x)})" for cc, (_, x) in top]
+        listed = ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
+        a = f"Counting local tax, tourist refunds and a card fee, the cheapest {'are' if len(parts) > 1 else 'is'} {listed}."
+        if in_price and not p.get("notInIndia"):
+            a += f" In India it costs {money('in', in_price)}."
+        faq.append((f"Which country is the cheapest to buy the {name}?", a))
+    if p.get("importBan"):
+        faq.append((f"Can I bring the {name} from abroad to India?",
+                    "No. India bans importing drones, so customs usually detains or seizes one found in your baggage."))
+    elif best:
+        over = best[2] - CUSTOMS_ALLOWANCE_INR
+        a = (f"Each adult can bring goods worth up to {money('in', CUSTOMS_ALLOWANCE_INR)} into India duty-free in their own baggage "
+             f"(Baggage Rules 2026). Above that, customs charges about {CUSTOMS_DUTY:g}% on the amount over the allowance. ")
+        if over > 0:
+            a += (f"Bought in {prose_name(best[0])} for about {money('in', best[2])}, the {name} is {money('in', over)} over it, "
+                  f"so the duty would be about {money('in', over * CUSTOMS_DUTY / 100)}.")
+        else:
+            a += f"Bought in {prose_name(best[0])} for about {money('in', best[2])}, the {name} is within the allowance, so no duty is due."
+        faq.append((f"How much customs duty do I pay to bring the {name} from abroad?", a))
+    notes = [] if p.get("importBan") else (p.get("compat") or [])   # drones: the ban answer above says it all
+    if notes:
+        general = [n["text"] for n in notes if n.get("cc") == "*"]
+        local = []
+        for cc in ("ae", "us"):
+            for n in notes:
+                ccs = n.get("cc") if isinstance(n.get("cc"), list) else [n.get("cc")]
+                if cc in ccs:
+                    local.append(f"Bought in {prose_name(cc)}: {n['text']}")
+        a = " ".join(general + local)
+        if a:
+            faq.append((f"Will the {name} work in India if I buy it abroad?", a))
+    return faq
+
+
 def write_pages(products, fx, stamp):
     e = htmlmod.escape
-    urls = [SITE + "/", SITE + "/gold.html", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/", SITE + "/forex.html", SITE + "/celebrities.html"]
+    urls = [SITE + "/", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/", SITE + "/forex.html", SITE + "/celebrities.html"]
     for p in products:
         v = p["variants"][0]
         rows, best = [], None
@@ -924,22 +1078,42 @@ def write_pages(products, fx, stamp):
             if cc != "in" and approx and (best is None or approx < best[2]):
                 best = (cc, a, approx)
         in_price = v["p"].get("in", {}).get("a")
-        title = f"{p['name']} price: India vs US, Dubai, UK, Europe, Japan, Hong Kong & more | PriceBridge"
+        by_cc = {cc: (a, x) for cc, a, x in rows if cc != "in" and x}
+        lead = [cc for cc in SEARCH_ORDER if cc in by_cc][:3]
+        names = [search_name(cc) for cc in lead]
+        where = ", ".join(names[:-1]) + " & " + names[-1] if len(names) > 1 else (names[0] if names else "abroad")
+        quick = ", ".join(f"{search_name(cc)} {money(cc, by_cc[cc][0])} ≈ {money('in', by_cc[cc][1])}" for cc in lead)
+        cheapest = f"Cheapest: {prose_name(best[0])} ≈ {money('in', best[2])}." if best else ""
         if p.get("notInIndia"):
-            title = f"{p['name']} isn't sold in India - cheapest country to buy it | PriceBridge"
-            desc = (f"{p['name']} isn't sold officially in India. "
-                    + (f"Cheapest: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (about {money('in', best[2])} with tax, tourist refund and card fee). " if best else "")
-                    + "Compare the US, Dubai, Singapore, the UK, Thailand, Australia, New Zealand, Canada, Japan, Europe, Hong Kong, Malaysia, Vietnam, South Korea and Saudi Arabia with tax, tourist refunds and Indian customs duty.")
+            title = f"{p['name']} price in {where} in Indian rupees (not sold in India) | PriceBridge"
+            desc = (f"{p['name']} isn't sold officially in India. " + (f"{quick} (with tax, tourist refund and card fee). " if quick else "")
+                    + cheapest + " With Indian customs duty explained.")
         elif best:
-            desc = (f"{p['name']} {v['label']} costs {money('in', in_price)} in India. "
-                    f"Cheapest abroad: {COUNTRY_NAME[best[0]]} at {money(best[0], best[1])} (about {money('in', best[2])} with local tax, tourist refund and a {DEFAULT_CARD_FEE}% card fee). "
-                    f"Compare with GST, sales tax, tourist refunds and customs duty.")
+            title = f"{p['name']} price in {where} in Indian rupees vs India | PriceBridge"
+            desc = (f"{p['name']} {v['label']}: {money('in', in_price)} in India. "
+                    + (f"{quick} (with tax, tourist refund and card fee). " if quick else "") + cheapest)
         else:
+            title = f"{p['name']} price in India and abroad | PriceBridge"
             desc = f"{p['name']} price in India and abroad, with all taxes and customs duty."
         if p.get("importBan"):
-            desc = (f"{p['name']} {v['label']} costs {money('in', in_price)} in India. "
+            desc = (f"{p['name']} {v['label']}: {money('in', in_price)} in India. "
                     "Can you bring one from abroad? No - India bans importing drones, so customs usually detains or seizes them. "
-                    "Prices abroad for reference.")
+                    + (f"Prices abroad for reference: {quick}." if quick else ""))
+        # One short section per country, most-searched first: "iPhone 17 price in Dubai in Indian rupees"
+        ref = in_price if in_price and not p.get("notInIndia") else None
+        sections = []
+        for cc in [c for c in SEARCH_ORDER if c in by_cc]:
+            a, x = by_cc[cc]
+            line = (f"In {prose_name(cc)} the {p['name']} ({v['label']}) costs {money(cc, a)}. "
+                    f"{tax_words(cc, a)[0].upper() + tax_words(cc, a)[1:]} and a {DEFAULT_CARD_FEE}% card fee, you pay about {money('in', x)}")
+            line += f", {compare_words(x, ref)} than in India." if ref else "."
+            if best and cc == best[0]:
+                line += " That's the cheapest of all the countries compared."
+            sections.append(f"<h3>{e(p['name'])} price in {e(search_name(cc))} in Indian rupees</h3>\n<p>{e(line)}</p>")
+        faq = product_faq(p, v, rows, best, in_price)
+        faq_html = "".join(f"<h3>{e(q)}</h3>\n<p>{e(a)}</p>\n" for q, a in faq)
+        faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
         table = "".join(
             f"<tr><td>{e(COUNTRY_NAME[cc])}{' ★' if best and cc == best[0] else ''}</td><td>{e(money(cc, a))}</td><td>{e(money('in', x)) if x and cc != 'in' else '—'}</td></tr>"
             for cc, a, x in rows)
@@ -962,18 +1136,22 @@ def write_pages(products, fx, stamp):
 <meta property="og:image" content="{e(p.get('image') or SITE + '/og-image.png')}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ld_json(ld)}</script>
+{f'<script type="application/ld+json">{ld_json(faq_ld)}</script>' if faq else ''}
 <style>body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}}
 main{{max-width:760px;margin:0 auto;padding:28px 16px}}a.btn{{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}}
 table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0}}td,th{{padding:12px 14px;border-bottom:1px solid #e3e6ef;text-align:left}}
 img{{max-width:100%;border-radius:16px;background:#f5f5f7}}small{{color:#8a90a6}}
+h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h3+p{{margin-top:0;line-height:1.5}}
 @media (prefers-color-scheme:dark){{body{{background:#0b0d12;color:#f2f4fa}}table{{background:#14171f}}td,th{{border-color:#252a37}}}}</style>
 </head><body><main>
 <p><a href="/">← PriceBridge</a></p>
-<h1>{e(p['name'])} price: India vs abroad</h1>
+<h1>{e(p['name'])} price: India vs abroad, in Indian rupees</h1>
 {f'<img src="{e(p["image"])}" alt="{e(p["name"])}" width="800" height="420">' if p.get('image') else ''}
 <p>{e(desc)}</p>
 <table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>You pay, in rupees</th></tr>{table}</table>
 <p><a class="btn" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
+{f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + chr(10).join(sections) if sections else ''}
+{f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq else ''}
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
 </main></body></html>
 """
