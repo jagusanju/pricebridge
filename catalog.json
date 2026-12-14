@@ -2011,6 +2011,101 @@
       ]
     },
     {
+      "id": "insta360-x6",
+      "name": "Insta360 X6",
+      "brand": "Insta360",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "8K 360° camera with bigger sensors than the X5. Compared on the camera-only (standard) package.",
+      "variants": [
+        {
+          "label": "Standard",
+          "us": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/product/x6",
+            "sku": "6921"
+          },
+          "sg": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/sg/product/x6",
+            "sku": "6921"
+          },
+          "in": {
+            "type": "shopify",
+            "url": "https://www.insta360india.com/products/x6-standalone"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/au/product/x6",
+            "sku": "6921"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/ca/product/x6",
+            "sku": "6921"
+          },
+          "jp": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/jp/product/x6",
+            "sku": "6921"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/fr/product/x6",
+            "sku": "6921"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/de/product/x6",
+            "sku": "6921"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/it/product/x6",
+            "sku": "6921"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/es/product/x6",
+            "sku": "6921"
+          },
+          "hk": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/hk/product/x6",
+            "sku": "6921"
+          },
+          "kr": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/kr/product/x6",
+            "sku": "6921"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://store.insta360.com/gb/product/x6",
+            "sku": "6921"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Charges over USB-C (100–240 V) — works the same in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Insta360 warranty is usually serviced in the country of purchase — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries and power banks must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
       "id": "airtag",
       "name": "AirTag",
       "brand": "Apple",
@@ -3288,6 +3383,188 @@
           "cc": "us",
           "level": "warn",
           "text": "US Pixel 10 phones are eSIM-only (no SIM tray) — Jio and Airtel support eSIM."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google warranty is usually serviced in the country of purchase."
+        },
+        {
+          "cc": "uk",
+          "level": "ok",
+          "text": "UK model has a physical SIM tray and the same 5G bands used in India."
+        },
+        {
+          "cc": "au",
+          "level": "ok",
+          "text": "Australian model has a physical SIM tray and works on Indian networks."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese Pixel phones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European model has a physical SIM tray and works on Indian networks."
+        }
+      ]
+    },
+    {
+      "id": "pixel-11",
+      "name": "Pixel 11",
+      "brand": "Google",
+      "category": "phone",
+      "gst": 18,
+      "basis": "store",
+      "note": "Prices read live from the Google Store (US, India, UK, Australia), including any sale price shown there.",
+      "variants": [
+        {
+          "label": "256GB",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/pixel_11"
+          },
+          "in": {
+            "type": "google",
+            "url": "https://store.google.com/in/product/pixel_11"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/pixel_11"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/pixel_11"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/pixel_11"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/pixel_11"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/pixel_11"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/pixel_11"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/pixel_11"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/pixel_11"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US Pixel 11 phones are eSIM-only (no SIM tray) — Jio and Airtel support eSIM."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Google warranty is usually serviced in the country of purchase."
+        },
+        {
+          "cc": "uk",
+          "level": "ok",
+          "text": "UK model has a physical SIM tray and the same 5G bands used in India."
+        },
+        {
+          "cc": "au",
+          "level": "ok",
+          "text": "Australian model has a physical SIM tray and works on Indian networks."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Japanese Pixel phones always play the camera shutter sound — it can't be turned off."
+        },
+        {
+          "cc": [
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European model has a physical SIM tray and works on Indian networks."
+        }
+      ]
+    },
+    {
+      "id": "pixel-11-pro",
+      "name": "Pixel 11 Pro",
+      "brand": "Google",
+      "category": "phone",
+      "gst": 18,
+      "basis": "store",
+      "note": "Prices read live from the Google Store (US, India, UK, Australia), including any sale price shown there.",
+      "variants": [
+        {
+          "label": "256GB",
+          "us": {
+            "type": "google",
+            "url": "https://store.google.com/us/product/pixel_11_pro"
+          },
+          "in": {
+            "type": "google",
+            "url": "https://store.google.com/in/product/pixel_11_pro"
+          },
+          "uk": {
+            "type": "google",
+            "url": "https://store.google.com/gb/product/pixel_11_pro"
+          },
+          "au": {
+            "type": "google",
+            "url": "https://store.google.com/au/product/pixel_11_pro"
+          },
+          "ca": {
+            "type": "google",
+            "url": "https://store.google.com/ca/product/pixel_11_pro"
+          },
+          "jp": {
+            "type": "google",
+            "url": "https://store.google.com/jp/product/pixel_11_pro"
+          },
+          "fr": {
+            "type": "google",
+            "url": "https://store.google.com/fr/product/pixel_11_pro"
+          },
+          "de": {
+            "type": "google",
+            "url": "https://store.google.com/de/product/pixel_11_pro"
+          },
+          "it": {
+            "type": "google",
+            "url": "https://store.google.com/it/product/pixel_11_pro"
+          },
+          "es": {
+            "type": "google",
+            "url": "https://store.google.com/es/product/pixel_11_pro"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "US Pixel 11 phones are eSIM-only (no SIM tray) — Jio and Airtel support eSIM."
         },
         {
           "cc": "*",
@@ -4742,6 +5019,90 @@
       ]
     },
     {
+      "id": "garmin-fenix-9",
+      "name": "Garmin fēnix 9",
+      "brand": "Garmin",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "variants": [
+        {
+          "label": "47 mm, Titanium",
+          "in": {
+            "manual": 136990,
+            "page": "https://www.garmin-india.com/p/010-04762-01"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/en-US/p/2021193/"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/en-GB/p/2021193/"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/en-CA/p/2021193/"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/fr-FR/p/2021193/"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/de-DE/p/2021193/"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/it-IT/p/2021193/"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/es-ES/p/2021193/"
+          },
+          "kr": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/ko-KR/p/2021193/"
+          },
+          "vn": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/vi-VN/p/2021193/"
+          },
+          "au": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/en-AU/p/2021193/"
+          },
+          "nz": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/en-NZ/p/2021193/"
+          },
+          "th": {
+            "type": "jsonld",
+            "url": "https://www.garmin.com/th-TH/p/2021193/"
+          }
+        }
+      ],
+      "note": "Flagship multisport GPS watch. Compared on the 47 mm titanium model with a silicone band. Prices from Garmin's own stores (India price from Garmin India, entered by hand).",
+      "image": "https://res.garmin.com/en/products/010-04762-01/v/cf-lg.jpg",
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works the same in India with the Garmin Connect app; charges over USB."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Garmin India only services watches bought from authorised Indian sellers — a watch bought abroad is repaired in that country."
+        },
+        {
+          "cc": "kr",
+          "level": "warn",
+          "text": "Korean-market Garmin watches may ship with a Korean-only language set — check the box before buying."
+        }
+      ]
+    },
+    {
       "id": "dyson-airwrap-co-anda2x",
       "name": "Dyson Airwrap Co-anda2x",
       "brand": "Dyson",
@@ -5477,12 +5838,12 @@
       "category": "perfume",
       "gst": 18,
       "basis": "store",
-      "note": "Abroad: Jo Malone London's own store prices. India: jomalone.in sends shoppers to Nykaa Luxe and Tira, so the India price is Nykaa Luxe's selling price. Entered by hand on 5 Dec 2026.",
+      "note": "Abroad: Jo Malone London's own store prices. India: jomalone.in sends shoppers to Nykaa Luxe and Tira, so the India price is Nykaa Luxe's selling price. Entered by hand on 5 Dec 2026; India price re-checked 14 Dec 2026.",
       "variants": [
         {
           "label": "100 ml",
           "in": {
-            "manual": 13300,
+            "manual": 13900,
             "page": "https://www.nykaa.com/jo-malone-london-wood-sage-sea-salt-cologne/p/344678?skuId=344677"
           },
           "us": {
@@ -5887,7 +6248,7 @@
       "gst": 18,
       "basis": "store",
       "image": "https://india.ray-ban.com/media/catalog/product/cache/7800bb778a954cb4c97ef3c76a1a4610/0/r/0rb2140_901_58_030a_1.png",
-      "note": "Ray-Ban's best-known acetate frame. Compared on black with G-15 green polarized lenses (901/58). Ray-Ban India's store is read live. Ray-Ban's other stores block automated price checks, so the US price is the list price on ray-ban.com, entered by hand ($203, December 2026); US stores often discount it.",
+      "note": "Ray-Ban's best-known acetate frame. Compared on black with G-15 green polarized lenses (901/58). Ray-Ban India's store is read live. Ray-Ban's other stores block automated price checks, so the US price is the list price on ray-ban.com, entered by hand ($244, checked 14 Dec 2026); US stores often discount it.",
       "variants": [
         {
           "label": "Black, green polarized",
@@ -5896,7 +6257,7 @@
             "url": "https://india.ray-ban.com/0rb2140-green-901-58.html"
           },
           "us": {
-            "manual": 203,
+            "manual": 244,
             "page": "https://www.ray-ban.com/usa/sunglasses/RB2140%20MALE%20107-original%20wayfarer%20classic-black/805289126607"
           }
         }

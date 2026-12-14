@@ -74,7 +74,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Apple Vision Pro (Not sold in India tab) | — | apple.com | apple.com/ae, /sg, /uk, /au, /ca, /jp |
 | Ray-Ban Meta Gen 2 | entered by hand (Meta/Ray-Ban block automated access) | entered by hand | — |
 | Ray-Ban Aviator Classic, Original Wayfarer | india.ray-ban.com (JSON-LD) | list price on ray-ban.com, entered by hand (Ray-Ban's other stores block automated access) | — |
-| Pixel 10, 10 Pro, 10 Pro Fold, Watch 4, Buds Pro 2 | store.google.com/in | store.google.com/us | UK, Australia, Canada, Japan, France, Germany, Italy, Spain (Fold: France, Germany only): store.google.com |
+| Pixel 11, 11 Pro, 10, 10 Pro, 10 Pro Fold, Watch 4, Buds Pro 2 | store.google.com/in | store.google.com/us | UK, Australia, Canada, Japan, France, Germany, Italy, Spain (Fold: France, Germany only): store.google.com |
 | Bose QC Ultra Headphones (2nd gen) | boseindia.com | bose.com | UK, Australia, NZ, Canada, Japan, France, Germany: Bose regional stores |
 | ROG Xbox Ally X | rog.asus.com/in | rog.asus.com/us | UK, UAE (me-en), Thailand, Australia, Canada, Japan, France, Germany: rog.asus.com |
 | PlayStation Portal, PS VR2 | shopatsc.com (Sony India) | — (PlayStation Direct hides prices) | Singapore: store.sony.com.sg, Thailand: store.sony.co.th |
@@ -83,9 +83,11 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | GoPro HERO13 Black | videolinks.com (Indian retailer — GoPro doesn't sell direct) | gopro.com | UK, Australia, NZ, Canada, Japan, France, Germany, Italy, Spain: gopro.com |
 | DJI Osmo Pocket 3, Action 6, Nano | videolinks.com (Indian retailer — DJI doesn't sell direct) | us.store.dji.com | — |
 | Insta360 X5 | insta360india.com | store.insta360.com | Singapore, Australia, Canada, Japan, France, Germany, Italy, Spain: store.insta360.com |
+| Insta360 X6 | insta360india.com | store.insta360.com | UK, Singapore, Australia, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Korea: store.insta360.com |
 | Steam Deck OLED (Not sold in India tab) | — | Steam price API | UK, Canada, Australia, France, Germany, Italy, Spain: Steam price API |
 | PlayStation 5 Pro (Not sold in India tab) | — (grey-import price shown for reference) | direct.playstation.com (entered by hand — price isn't in the page HTML) | UK, France, Germany, Italy, Spain: PlayStation Direct; Singapore: store.sony.com.sg |
 | Garmin Forerunner 970 | garmin-india.com (entered by hand — bot checkpoint) | garmin.com | UK, Canada, France, Germany, Italy, Spain, Korea, Vietnam: garmin.com |
+| Garmin fēnix 9 (47 mm) | garmin-india.com (entered by hand — bot checkpoint) | garmin.com | UK, Thailand, Australia, New Zealand, Canada, France, Germany, Italy, Spain, Vietnam, Korea: garmin.com |
 | Dyson Airwrap Co-anda2x | dyson.in (entered by hand) | dyson.com (entered by hand) | UK: dyson.co.uk (entered by hand) — Dyson blocks automated price checks |
 | DJI Mini 5 Pro, Neo 2 (drones) | hobitech.in (+5% GST added), jetayugadgets.com — Indian DJI dealers | — (DJI US no longer sells drones) | Thailand: djistore-thailand.com |
 | DJI Mic Mini | jetayugadgets.com (Indian DJI dealer) | us.store.dji.com | Thailand: djistore-thailand.com |
