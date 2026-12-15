@@ -58,7 +58,7 @@ India has banned importing drones since February 2022 (DGFT), whatever their wei
 catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history.json, p/*, sitemap.xml  ──►  website
 (what to track)    (reads official stores)        (generated)
 ```
-- **Automatic:** `.github/workflows/update-prices.yml` refreshes prices about every 6 hours on GitHub Actions and commits the results; GitHub Pages redeploys. It is scheduled every 2 hours because GitHub drops many scheduled runs, and `scripts/price_freshness.py` skips a run when the prices on main are under 5 hours old. A failed scheduled run is retried once by `retry-prices.yml`.
+- **Automatic:** `.github/workflows/update-prices.yml` refreshes prices about every 6 hours on GitHub Actions and commits the results; GitHub Pages redeploys. It is scheduled every 2 hours because GitHub drops many scheduled runs, and `scripts/price_freshness.py` skips a run when the prices on main are under 5 hours old. A failed scheduled run is retried once by `retry-prices.yml`. Because GitHub still drops most scheduled runs, `keep-prices-fresh.yml` is a backup that doesn't rely on the schedule: each run sleeps until the prices are 5 hours old, starts an update if none is running, then starts its own next run (never more often than every 2 hours). If that chain ever stops, click "Run workflow" on it.
 - **Manual:** `python3 scripts/update_prices.py`
 - If a store can't be read, the last known price is kept (badge turns amber) — one failure never breaks the site.
 

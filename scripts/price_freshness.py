@@ -9,6 +9,10 @@ see about one visit every 6 hours, but a dropped run is made up 2 hours later, n
 
 Usage: python3 scripts/price_freshness.py [min_hours]
 Prints the age and, on GitHub Actions, writes due=true/false to $GITHUB_OUTPUT.
+
+       python3 scripts/price_freshness.py --wait
+Used by keep-prices-fresh.yml, the backup for dropped scheduled runs: writes wait=<seconds> (how long
+to sleep before the prices are due, between MIN_WAIT_HOURS and MAX_WAIT_HOURS) and due=true/false.
 Prices that can't be read count as due, so a broken file never stops updates.
 """
 import datetime as dt
@@ -19,6 +23,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRICES = os.path.join(ROOT, "prices.js")
 MIN_HOURS = 5
+MIN_WAIT_HOURS = 2   # the backup never starts runs more often than this, even while every run fails
+MAX_WAIT_HOURS = 5   # a GitHub job may run at most 6 hours
 
 
 def hours_since_update(path=PRICES, now=None):
@@ -39,16 +45,30 @@ def is_due(age, min_hours=MIN_HOURS):
     return age is None or age < 0 or age >= min_hours
 
 
+def wait_seconds(age, min_hours=MIN_HOURS):
+    """Seconds the backup should sleep before checking again: until the prices are due, but at least
+    MIN_WAIT_HOURS (so a run that keeps failing isn't restarted over and over) and at most MAX_WAIT_HOURS."""
+    left = 0 if is_due(age, min_hours) else min_hours - age
+    return int(min(max(left, MIN_WAIT_HOURS), MAX_WAIT_HOURS) * 3600)
+
+
 def main(argv):
+    wait = "--wait" in argv
+    argv = [a for a in argv if a != "--wait"]
     min_hours = float(argv[1]) if len(argv) > 1 else MIN_HOURS
     age = hours_since_update()
     due = is_due(age, min_hours)
     shown = "unknown" if age is None else f"{age:.1f} h"
     print(f"Prices on main are {shown} old; update {'due' if due else 'not due'} (minimum {min_hours} h).")
+    lines = [f"due={'true' if due else 'false'}"]
+    if wait:
+        secs = wait_seconds(age, min_hours)
+        print(f"Next check in {secs / 3600:.1f} h.")
+        lines.append(f"wait={secs}")
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
-            f.write(f"due={'true' if due else 'false'}\n")
+            f.write("".join(line + "\n" for line in lines))
     return 0
 
 

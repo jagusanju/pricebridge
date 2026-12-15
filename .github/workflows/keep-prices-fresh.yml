@@ -1,0 +1,60 @@
+name: Keep prices fresh
+
+# Backup for "Update prices": GitHub drops most of its scheduled runs (5 of about 48 ran from 11 to 15 Dec
+# 2026, so prices went 17 hours old). This workflow doesn't depend on the schedule. Each run sleeps until the
+# prices on main are due (5+ hours old, scripts/price_freshness.py), starts "Update prices" if they still are
+# and no update is already running, then starts the next run of itself. So there is always one run waiting.
+# It never starts updates more often than every 2 hours, even while every update fails.
+# If the chain ever stops, the daily schedule below, a "Run workflow" click, or the daily health check
+# starts it again. A run that starts while another is going waits for it (one chain, never two).
+on:
+  schedule:
+    - cron: "23 4 * * *"     # restarts the chain if it ever stopped (only if GitHub runs it)
+  workflow_dispatch:
+
+permissions:
+  actions: write   # only to start "Update prices" and the next run of this workflow
+  contents: read
+
+concurrency:
+  group: keep-prices-fresh
+  cancel-in-progress: false
+
+jobs:
+  wait-and-start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Work out how long to wait
+        id: plan
+        run: python3 scripts/price_freshness.py --wait
+
+      - name: Wait until the prices are due
+        env:
+          WAIT: ${{ steps.plan.outputs.wait }}
+        run: sleep "$WAIT"
+
+      - name: Start "Update prices" if the prices on main are still due
+        run: |
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD -- prices.js
+          due=$(python3 scripts/price_freshness.py | grep -c "update due" || true)
+          active=$(gh run list -w update-prices.yml -L 20 --json status -q '[.[] | select(.status != "completed")] | length')
+          if [ "$due" = "1" ] && [ "$active" = "0" ]; then
+            gh workflow run update-prices.yml --ref main
+            echo "::notice title=Price update started::The prices on main were 5+ hours old, so the backup started an update."
+          else
+            echo "Prices are fresh or an update is already running: nothing to start."
+          fi
+
+      - name: Start the next check
+        if: always()
+        run: gh workflow run keep-prices-fresh.yml --ref main

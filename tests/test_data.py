@@ -249,6 +249,40 @@ class SiteConfig(unittest.TestCase):
                 os.remove(tmp)
         self.assertIsNotNone(f.hours_since_update())                             # the real prices.js parses
 
+    def test_backup_keeps_prices_fresh_when_github_drops_scheduled_runs(self):
+        """GitHub ran 5 of about 48 scheduled price runs from 11 to 15 Dec 2026 and prices went 17 hours old.
+        keep-prices-fresh.yml doesn't rely on the schedule: each run sleeps until the prices are due, starts an
+        update only if they still are and none is running, then starts the next run of itself. One chain only,
+        never more often than every 2 hours, and it can only start workflows."""
+        import price_freshness as f
+        wf = read_text(os.path.join(ROOT, ".github", "workflows", "keep-prices-fresh.yml"))
+        self.assertIn("workflow_dispatch", wf)
+        self.assertIn("python3 scripts/price_freshness.py --wait", wf)
+        start = wf[wf.index('Start "Update prices"'):wf.index("Start the next check")]
+        self.assertIn("git checkout FETCH_HEAD -- prices.js", start)             # re-check the newest prices after sleeping
+        self.assertIn('"$active" = "0"', start)                                   # not while an update is running
+        self.assertEqual(start.count("gh workflow run update-prices.yml --ref main"), 1)
+        nxt = wf[wf.index("Start the next check"):]
+        self.assertIn("if: always()", nxt)                                        # the chain survives a failed step
+        self.assertIn("gh workflow run keep-prices-fresh.yml --ref main", nxt)
+        self.assertRegex(wf, r"concurrency:\n\s+group: keep-prices-fresh\n\s+cancel-in-progress: false")
+        perms = wf[wf.index("permissions:"):wf.index("\n\n", wf.index("permissions:"))]
+        self.assertEqual(re.findall(r"^\s+(\w[\w-]*):", perms, re.M), ["actions", "contents"])
+        self.assertIn("contents: read", perms)
+        self.assertIn("persist-credentials: false", wf)
+        self.assertNotIn("${{ steps.", wf[wf.index("run: sleep"):])               # outputs reach run: via env only
+        minutes = int(re.search(r"timeout-minutes: (\d+)", wf).group(1))
+        self.assertLess(f.MAX_WAIT_HOURS * 60, minutes)
+        self.assertLessEqual(minutes, 360)                                        # GitHub's job limit
+        H = 3600
+        self.assertEqual(f.wait_seconds(None), f.MIN_WAIT_HOURS * H)            # unreadable or old: soon, but never in a loop
+        self.assertEqual(f.wait_seconds(30), f.MIN_WAIT_HOURS * H)
+        self.assertEqual(f.wait_seconds(0.5), int(4.5 * H))                       # just updated: wait until 5 h old
+        self.assertEqual(f.wait_seconds(4), f.MIN_WAIT_HOURS * H)
+        self.assertEqual(f.wait_seconds(-1), f.MIN_WAIT_HOURS * H)                # from the future
+        self.assertLessEqual(f.MAX_WAIT_HOURS, f.MIN_HOURS)
+        self.assertGreaterEqual(f.MIN_WAIT_HOURS, 2)
+
     def test_a_failed_scheduled_price_update_is_retried_once(self):
         """A scheduled run that fails is started once more; the retry is a manual run, so it is never retried
         itself (no loops), and the retry workflow can only start workflows."""
