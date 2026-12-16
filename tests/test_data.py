@@ -277,7 +277,11 @@ class SiteConfig(unittest.TestCase):
         H = 3600
         self.assertEqual(f.wait_seconds(None), f.MIN_WAIT_HOURS * H)            # unreadable or old: soon, but never in a loop
         self.assertEqual(f.wait_seconds(30), f.MIN_WAIT_HOURS * H)
-        self.assertEqual(f.wait_seconds(0.5), int(4.5 * H))                       # just updated: wait until 5 h old
+        self.assertEqual(f.wait_seconds(0.5), int(4.75 * H))                      # just updated: wait until a bit past 5 h old
+        # Waking exactly when due found the prices 1 s short of 5 h and skipped the update (16 Dec 2026):
+        # after the wait, the prices must count as due even if the run started a few minutes early.
+        for age in (0.1, 1, 2.1, 2.9, 3.5):
+            self.assertTrue(f.is_due(age + f.wait_seconds(age) / H - 0.1), age)
         self.assertEqual(f.wait_seconds(4), f.MIN_WAIT_HOURS * H)
         self.assertEqual(f.wait_seconds(-1), f.MIN_WAIT_HOURS * H)                # from the future
         self.assertLessEqual(f.MAX_WAIT_HOURS, f.MIN_HOURS)

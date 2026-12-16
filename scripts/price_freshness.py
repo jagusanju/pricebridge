@@ -25,6 +25,7 @@ PRICES = os.path.join(ROOT, "prices.js")
 MIN_HOURS = 5
 MIN_WAIT_HOURS = 2   # the backup never starts runs more often than this, even while every run fails
 MAX_WAIT_HOURS = 5   # a GitHub job may run at most 6 hours
+WAIT_MARGIN_HOURS = 0.25  # sleep a little past the due time: waking exactly on it found the prices 1 s short
 
 
 def hours_since_update(path=PRICES, now=None):
@@ -48,7 +49,7 @@ def is_due(age, min_hours=MIN_HOURS):
 def wait_seconds(age, min_hours=MIN_HOURS):
     """Seconds the backup should sleep before checking again: until the prices are due, but at least
     MIN_WAIT_HOURS (so a run that keeps failing isn't restarted over and over) and at most MAX_WAIT_HOURS."""
-    left = 0 if is_due(age, min_hours) else min_hours - age
+    left = 0 if is_due(age, min_hours) else min_hours - age + WAIT_MARGIN_HOURS
     return int(min(max(left, MIN_WAIT_HOURS), MAX_WAIT_HOURS) * 3600)
 
 
