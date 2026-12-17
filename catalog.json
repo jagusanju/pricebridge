@@ -4371,14 +4371,16 @@
             "first": 2
           },
           "au": {
-            "type": "jsonld",
-            "url": "https://www.bose.com.au/en_au/products/headphones/noise_cancelling_headphones/quietcomfort-ultra-headphones-2nd-gen.html",
-            "sku": "890101"
+            "type": "regex",
+            "url": "https://www.bose.com.au/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
+            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
+            "first": 1
           },
           "nz": {
-            "type": "jsonld",
-            "url": "https://www.bose.co.nz/en_nz/products/headphones/noise_cancelling_headphones/quietcomfort-ultra-headphones-2nd-gen.html",
-            "sku": "890101"
+            "type": "regex",
+            "url": "https://www.bose.co.nz/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
+            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
+            "first": 1
           },
           "ca": {
             "type": "regex",
