@@ -11,7 +11,7 @@ on:
   workflow_dispatch:         # allow a manual "Run workflow" button
 
 permissions:
-  contents: write
+  contents: read   # each job asks for what it needs below
 
 concurrency:
   group: update-prices
@@ -21,6 +21,10 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write   # to push the new price files
+    outputs:
+      pushed: ${{ steps.publish.outputs.pushed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -44,6 +48,7 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch latest prices and publish them
+        id: publish
         if: steps.fresh.outputs.due == 'true'
         run: |
           git config user.name "price-bot"
@@ -56,7 +61,7 @@ jobs:
           # If someone pushed while the update ran, put the new prices on top of their commits (no need to
           # fetch every price again) and re-check the combined result before publishing.
           for attempt in 1 2 3 4 5; do
-            git push && exit 0
+            git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; }
             echo "Push rejected (new commits on main) - rebasing the new prices onto them"
             git fetch origin main
             if ! git rebase origin/main; then
@@ -71,3 +76,21 @@ jobs:
             python3 -m unittest discover -s tests -p 'test_*.py'
           done
           exit 1
+
+  # "Test and deploy" normally starts on its own when this workflow completes (workflow_run). GitHub doesn't send
+  # that event for runs started with the workflow token (the "Keep prices fresh" backup and the retry), nor a push
+  # event for the bot's push, so their prices reached main but not the live site (16 Dec 2026: the site served
+  # 9-hour-old prices while main had new ones). Start the deploy here for those runs only.
+  deploy:
+    needs: update
+    if: needs.update.outputs.pushed == 'true' && github.triggering_actor == 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write   # only to start "Test and deploy"
+    steps:
+      - name: Start "Test and deploy" for the new prices
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run deploy.yml --ref main

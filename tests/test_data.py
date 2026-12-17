@@ -287,6 +287,28 @@ class SiteConfig(unittest.TestCase):
         self.assertLessEqual(f.MAX_WAIT_HOURS, f.MIN_HOURS)
         self.assertGreaterEqual(f.MIN_WAIT_HOURS, 2)
 
+    def test_bot_started_price_updates_are_deployed(self):
+        """Runs started with the workflow token (the backup chain, the retry) send no workflow_run event, and the
+        bot's push sends no push event, so "Test and deploy" never ran for them and the live site kept 9-hour-old
+        prices while main had new ones (16 Dec 2026). The bot starts the deploy itself for those runs."""
+        wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
+        dep = read_text(os.path.join(ROOT, ".github", "workflows", "deploy.yml"))
+        self.assertIn("workflow_dispatch", dep)
+        publish = wf[wf.index("id: publish"):wf.index("\n  deploy:")]
+        self.assertIn('git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; }', publish)
+        self.assertIn("pushed: ${{ steps.publish.outputs.pushed }}", wf)
+        job = wf[wf.index("\n  deploy:"):]
+        self.assertIn("needs: update", job)
+        self.assertIn("needs.update.outputs.pushed == 'true'", job)
+        self.assertIn("github.triggering_actor == 'github-actions[bot]'", job)   # others already get workflow_run
+        self.assertEqual(job.count("gh workflow run deploy.yml --ref main"), 1)
+        self.assertEqual(wf.count("gh workflow run"), 1)
+        perms = job[job.index("permissions:"):job.index("steps:")]
+        self.assertEqual(re.findall(r"^\s+(\w[\w-]*):", perms, re.M), ["actions"])
+        self.assertNotIn("checkout", job)                                        # runs no code from the repo
+        top = wf[wf.index("\npermissions:"):wf.index("\nconcurrency")]
+        self.assertIn("contents: read", top)                                     # write only in the update job
+
     def test_a_failed_scheduled_price_update_is_retried_once(self):
         """A scheduled run that fails is started once more; the retry is a manual run, so it is never retried
         itself (no loops), and the retry workflow can only start workflows."""
