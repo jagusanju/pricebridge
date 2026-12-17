@@ -381,6 +381,7 @@ def _walk(node):
 def jsonld_offer(spec):
     page = fetch(spec["url"])
     want = (spec.get("sku") or "").upper()
+    listed = False  # the product is on the page, but with no offer at all: the store isn't selling it right now
     for block in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', page, re.S):
         try:
             data = json.loads(block.strip())
@@ -397,6 +398,8 @@ def jsonld_offer(spec):
                 ids.add(str(offer.get("sku") or "").upper())  # e.g. Insta360 puts the SKU on the offer
             if want and not any(i.startswith(want) for i in ids if i):
                 continue
+            if offer is None and any(ids - {""}):
+                listed = True  # e.g. Samsung drops "offers" while every colour of a size is out of stock
             if isinstance(offer, dict) and not offer.get("price") and offer.get("lowPrice"):
                 offer = dict(offer, price=offer["lowPrice"])  # AggregateOffer (e.g. Oura): the cheapest finish
             if not isinstance(offer, dict) or not offer.get("price") or float(offer["price"]) <= 0:
@@ -413,6 +416,8 @@ def jsonld_offer(spec):
                 img = "https:" + img
             return {"price": price, "list": mrp, "image": img, "cur": (offer.get("priceCurrency") or "").upper() or None,
                     "inStock": "instock" in str(offer.get("availability", "InStock")).lower()}  # schema.org URL or Samsung's bare "inStock"
+    if listed:
+        raise RuntimeError("listed on the store but not on sale online right now")
     raise RuntimeError(f"no matching product data for {want or spec['url']}")
 
 

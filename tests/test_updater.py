@@ -126,6 +126,24 @@ class StoreParsers(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 u.jsonld_offer({"url": "https://s.example.com/p"})
 
+    def test_jsonld_product_without_an_offer_is_reported_as_not_on_sale(self):
+        """Samsung UAE drops "offers" from the Galaxy Watch9 44mm page while both colours are out of stock
+        (17 Dec 2026). That's a stock gap, not a broken page, so say so; a page with no product stays a failure."""
+        ld = [{"@type": "Product", "name": "Galaxy Watch9 (Bluetooth, 44 mm)", "sku": "SM-L350NZSAMEA"},
+              {"@type": "Product", "review": [{"reviewBody": "ok"}]}]
+        page = f'<script type="application/ld+json">{json.dumps(ld[0])}</script>' \
+               f'<script type="application/ld+json">{json.dumps(ld[1])}</script>'
+        with mock.patch.object(u, "fetch", fake_fetch({"https://s.example.com/w": page})):
+            with self.assertRaisesRegex(RuntimeError, "not on sale online right now"):
+                u.jsonld_offer({"url": "https://s.example.com/w"})
+        reviews_only = f'<script type="application/ld+json">{json.dumps(ld[1])}</script>'
+        with mock.patch.object(u, "fetch", fake_fetch({"https://s.example.com/r": reviews_only})):
+            with self.assertRaisesRegex(RuntimeError, "no matching product data"):
+                u.jsonld_offer({"url": "https://s.example.com/r"})
+        with mock.patch.object(u, "fetch", fake_fetch({"https://s.example.com/w": page})):
+            with self.assertRaisesRegex(RuntimeError, "no matching product data"):     # another SKU's page
+                u.jsonld_offer({"url": "https://s.example.com/w", "sku": "SM-L340"})
+
     def test_shopify_variant(self):
         data = {"product": {"image": {"src": "https://cdn.example.com/x.jpg"}, "variants": [
             {"title": "Standard", "price": "299.00", "compare_at_price": None},
