@@ -34,7 +34,8 @@
     southShoes: { pub: "Asianet Newsable", date: "2021-01-02", url: "https://newsable.asianetnews.com/gallery/lifestyle/allu-arjun-to-naga-chaitanya-south-superstars-and-their-luxurious-shoe-collection-ank-qmaivi" },
     vdSlippers: { pub: "Pinkvilla", date: "2022-07-25", url: "https://www.pinkvilla.com/entertainment/south/exclusive-vijay-deverakonda-wore-slippers-worth-rs-199-liger-trailer-launch-stylist-harmann-reveals-why" },
     watches2026: { pub: ESQ, date: "2026-12-11", url: "https://www.esquireindia.co.in/style/watches-and-jewellery/celebrity-watches-of-2026-srks-otsuka-ranbir-kapoors-jacob-co-chalamets-urban-jurgensen-more" },
-    vdChelsea: { pub: "Pinkvilla", date: "2024-12-17", url: "https://www.pinkvilla.com/fashion/CelebFashion/vijay-deverakonda-steps-up-the-style-game-as-he-styles-his-formal-looks-with-a-cool-accessory-1363020" }
+    vdChelsea: { pub: "Pinkvilla", date: "2024-12-17", url: "https://www.pinkvilla.com/fashion/CelebFashion/vijay-deverakonda-steps-up-the-style-game-as-he-styles-his-formal-looks-with-a-cool-accessory-1363020" },
+    peaceHonours: { pub: "Free Press Journal", date: "2026-11-22", url: "https://www.freepressjournal.in/lifestyle/shah-rukh-khan-ranveer-singh-flaunt-luxury-watches-worth-nearly-5-crore-at-global-peace-honours-2026-in-mumbai" }
   };
   const SOUTH = new Set(["Jr NTR", "Allu Arjun", "Ram Charan", "Vijay Deverakonda", "Naga Chaitanya", "Akhil Akkineni", "Mammootty", "Samantha Ruth Prabhu", "Rashmika Mandanna"]);
   const LOOKS = [
@@ -51,6 +52,8 @@
     { who: "Abhishek Sharma", type: "watch", brand: "Rolex", item: "Oyster Perpetual", price: "About ₹6.5 lakh", seen: "Reported to be in his collection", src: S.abhishek },
     { who: "Abhishek Sharma", type: "watch", brand: "Audemars Piguet", item: "Royal Oak Jumbo Extra-Thin", price: "About ₹84.84 lakh", seen: "Reported to be in his collection", src: S.abhishek, similar: "tissot-prx-quartz" },
     { who: "Diljit Dosanjh", type: "watch", brand: "Audemars Piguet", item: "Royal Oak, iced out (diamond-set)", price: "About ₹2.25 crore (reported)", seen: "Live show in Mumbai, 2026", src: S.watches2026, similar: "tissot-prx-powermatic-80" },
+    { who: "Shah Rukh Khan", type: "watch", brand: "Audemars Piguet", item: "Royal Oak 'Jumbo' Extra-Thin, titanium and BMG, openworked dial", price: "About ₹3.49 crore (reported)", seen: "Global Peace Honours, Gateway of India, Mumbai, November 2026", src: S.peaceHonours, similar: "tissot-prx-powermatic-80" },
+    { who: "Ranveer Singh", type: "watch", brand: "Patek Philippe", item: "Aquanaut Chronograph, rose gold, brown dial (ref. 5968R-001)", price: "About ₹1.47 crore (reported)", seen: "Global Peace Honours, Gateway of India, Mumbai, November 2026", src: S.peaceHonours },
     // ---- bags
     { who: "Alia Bhatt", type: "bag", brand: "Gucci", item: "Gucci handbag (model not named)", price: "About ₹2,40,000 (estimate)", seen: "Mumbai airport, July 2026", src: S.alia },
     { who: "Karan Aujla", type: "bag", brand: "Hermès", item: "HAC Birkin Multi Pocket bag", price: "Not stated", seen: "Instagram post", src: S.menbags },
