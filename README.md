@@ -2,7 +2,7 @@
 
 **Live site: https://pricebridge.co.in**
 
-Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple accessories, Galaxy phones and earbuds, camera (Sony, GoPro, DJI, Insta360), travel gear, smart TV and headphone prices in **India** against the **US, Dubai (UAE), Singapore, the UK, Thailand, Australia, New Zealand, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Malaysia, Vietnam, South Korea and Saudi Arabia** (plus Qatar and Oman for gold and silver) — with GST, VAT, US sales tax, tourist tax refunds, live exchange rates and Indian customs duty.
+Compares iPhone, iPad, Mac (laptops and desktops), Apple Watch, AirPods, Apple accessories, Galaxy phones and earbuds, camera (Sony, Nikon, GoPro, DJI, Insta360), travel gear, smart TV and headphone prices in **India** against the **US, Dubai (UAE), Singapore, the UK, Thailand, Australia, New Zealand, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Malaysia, Vietnam, South Korea and Saudi Arabia** (plus Qatar and Oman for gold and silver) — with GST, VAT, US sales tax, tourist tax refunds, live exchange rates and Indian customs duty.
 
 ## Features
 - **19 countries, live prices** (21 on the gold and silver pages), picked from region tabs — Middle East, Asia, Europe, Americas, Oceania — read from the official Apple, Samsung, LG and Sony stores every 6 hours, with "Live · checked X ago" badges and links to the source pages
@@ -84,6 +84,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | DJI Osmo Pocket 3, Action 6, Nano | videolinks.com (Indian retailer — DJI doesn't sell direct) | us.store.dji.com | — |
 | Insta360 X5 | insta360india.com | store.insta360.com | Singapore, Australia, Canada, Japan, France, Germany, Italy, Spain: store.insta360.com |
 | Insta360 X6 | insta360india.com | store.insta360.com | UK, Singapore, Australia, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Korea: store.insta360.com |
+| Nikon Z70 (body) | nikon.co.in (by hand) | nikonusa.com | Canada: nikon.ca · UK, France, Germany: Nikon's own stores · Australia, Singapore: nikon.com.au / nikon.com.sg (by hand) |
 | Steam Deck OLED (Not sold in India tab) | — | Steam price API | UK, Canada, Australia, France, Germany, Italy, Spain: Steam price API |
 | PlayStation 5 Pro (Not sold in India tab) | — (grey-import price shown for reference) | direct.playstation.com (entered by hand — price isn't in the page HTML) | UK, France, Germany, Italy, Spain: PlayStation Direct; Singapore: store.sony.com.sg |
 | Garmin Forerunner 970 | garmin-india.com (entered by hand — bot checkpoint) | garmin.com | UK, Canada, France, Germany, Italy, Spain, Korea, Vietnam: garmin.com |

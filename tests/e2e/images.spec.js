@@ -67,8 +67,8 @@ test.describe("product photos", () => {
     expect(corsRequests).toEqual([]);                       // never asked with CORS, so no refused request in the console
   });
 
-  // other live photo hosts that send no Access-Control-Allow-Origin header (checked 9 Dec 2026)
-  for (const host of ["www.tissotwatches.com", "jetayugadgets.com", "lookaside.fbsbx.com", "india.ray-ban.com"]) {
+  // other live photo hosts that send no Access-Control-Allow-Origin header (checked 9 Dec 2026; Nikon USA's commercetools CDN checked 17 Dec 2026)
+  for (const host of ["www.tissotwatches.com", "jetayugadgets.com", "lookaside.fbsbx.com", "india.ray-ban.com", "images.cdn.us-central1.gcp.commercetools.com"]) {
     test(`${host} photos load without a CORS request`, async ({ page }) => {
       const id = await withPhoto(page, `https://${host}/test-photo.png`, false);
       const corsRequests = [];

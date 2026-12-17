@@ -1659,6 +1659,80 @@
       ]
     },
     {
+      "id": "nikon-z70",
+      "name": "Nikon Z70 (body)",
+      "brand": "Nikon",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "41 MP APS-C mirrorless camera with 8K video, launched December 2026. Compared body-only at Nikon's own store prices (regular price, not a sale; on pre-order or back-order at launch). India, Australia and Singapore prices are entered by hand from Nikon's official sites, which block automated checks.",
+      "image": "https://images.cdn.us-central1.gcp.commercetools.com/f7c8f2bb-aff1-4581-a826-1ad2527be222/z70-34-left-8-maySfCmN.png",
+      "variants": [
+        {
+          "label": "Body",
+          "in": {
+            "manual": 219995,
+            "page": "https://www.nikon.co.in/z70-body"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.nikonusa.com/p/z70/2029/overview",
+            "sku": "2029"
+          },
+          "ca": {
+            "type": "jsonld",
+            "url": "https://en.nikon.ca/p/z70/2029/overview",
+            "sku": "2029"
+          },
+          "uk": {
+            "type": "regex",
+            "url": "https://www.nikon.co.uk/en_GB/product/cameras/mirrorless/z70-VOA160AE",
+            "pattern": "\"offers\":\\{\"@type\":\"Offer\",\"availability\":\"[^\"]*\",\"price\":\"([0-9.]+)\",\"priceCurrency\":\"GBP\"\\},\"sku\":\"VOA160AE\""
+          },
+          "de": {
+            "type": "regex",
+            "url": "https://www.nikon.de/de_DE/product/cameras/mirrorless/z70-VOA160AE",
+            "pattern": "\"offers\":\\{\"@type\":\"Offer\",\"availability\":\"[^\"]*\",\"price\":\"([0-9.]+)\",\"priceCurrency\":\"EUR\"\\},\"sku\":\"VOA160AE\""
+          },
+          "fr": {
+            "type": "regex",
+            "url": "https://www.nikon.fr/fr_FR/product/cameras/mirrorless/z70-VOA160AE",
+            "pattern": "\"offers\":\\{\"@type\":\"Offer\",\"availability\":\"[^\"]*\",\"price\":\"([0-9.]+)\",\"priceCurrency\":\"EUR\"\\},\"sku\":\"VOA160AE\""
+          },
+          "au": {
+            "manual": 3499,
+            "page": "https://www.nikon.com.au/z70-body"
+          },
+          "sg": {
+            "manual": 2999,
+            "page": "https://www.nikon.com.sg/z70-body"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Check the charger's label says 100–240 V before using it in India, and use a plug adapter."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Switches between NTSC and PAL frame rates in the menu."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Nikon warranty is usually serviced in the country of purchase — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
       "id": "fujifilm-x100vi",
       "name": "Fujifilm X100VI",
       "brand": "Fujifilm",
