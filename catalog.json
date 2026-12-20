@@ -412,7 +412,8 @@
       "source": {
         "type": "samsung",
         "slug": "galaxy-s26-ultra",
-        "model": "SM-S948"
+        "model": "SM-S948",
+        "usModel": "SM-S948U"
       },
       "variants": [
         "256GB",

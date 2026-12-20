@@ -237,6 +237,29 @@ class StoreParsers(unittest.TestCase):
             r = u.steam_package({"package": 946113, "steamcc": "us"})
         self.assertEqual((r["price"], r["list"], r["cur"]), (549.0, None, "USD"))
 
+    def test_samsung_us_reads_prices_by_sku_despite_carrier_offers(self):
+        """Samsung US lists carrier (AT&T/Verizon) SKUs and other models on the S26 Ultra page, so counting unique
+        price pairs broke ("expected 3 US variants, found 6", Dec 2026). Matching the usModel SKU must still work."""
+        def item(sku, size, msrp, cur):
+            return (f'{{"consumerUrl":"/us/smartphones/galaxy-s26-ultra/buy/galaxy-s26-ultra-{size}-sku-{sku}/",'
+                    f'"msrpPrice":{msrp},"currentPrice":{cur}}}')
+        page = "".join([
+            item("sm-s948uzkaxaa", "256gb", 1399.99, 1149.99), item("sm-s948uzkaatt", "256gb", 1499.99, 1499.99),
+            item("sm-s948uzkexaa", "512gb", 1599.99, 1299.99), item("sm-s948uzkevzw", "512gb", 1699.99, 1449.99),
+            item("sm-s948uzkfxaa", "1tb", 1999.99, 1599.99), item("sm-s947uzkaxaa", "256gb", 999.99, 899.99)])
+        url = "https://www.samsung.com/us/smartphones/galaxy-s26-ultra/buy/"
+        prod = {"id": "galaxy-s26-ultra", "variants": ["256GB", "512GB", "1TB"]}
+        src = {"type": "samsung", "slug": "galaxy-s26-ultra", "model": "SM-S948"}
+        with mock.patch.object(u, "fetch", fake_fetch({url: page})):
+            with self.assertRaises(RuntimeError):  # the old price-pair count can't tell carrier offers apart
+                u.samsung(src, prod, "us")
+            out = u.samsung(dict(src, usModel="SM-S948U"), prod, "us")[0]
+        self.assertEqual(out, {"256GB": {"a": 1399.99, "sale": 1149.99}, "512GB": {"a": 1599.99, "sale": 1299.99},
+                               "1TB": {"a": 1999.99, "sale": 1599.99}})
+        cat = json.loads(read_text(os.path.join(ROOT, "catalog.json")))
+        ultra = next(p for p in (cat["products"] if isinstance(cat, dict) else cat) if p["id"] == "galaxy-s26-ultra")
+        self.assertEqual(ultra["source"].get("usModel"), "SM-S948U")
+
     def test_fetch_refuses_plain_http(self):
         with self.assertRaises(RuntimeError):
             u.fetch("http://insecure.example.com/")
