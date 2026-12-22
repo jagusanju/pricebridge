@@ -185,6 +185,45 @@ test.describe("celebrity look photos", () => {
     await expect(card.locator(".media img")).toHaveAttribute("src", "https://www.cartier.com/test-santos.png");
   });
 
+  test("named watches show the brand's own photo, from the brand's own image host", async ({ page }) => {
+    await page.route(/^https:\/\/(media\.rolex\.com|dynamicmedia\.audemarspiguet\.com|patek-res\.cloudinary\.com|media\.richardmille\.com|www-breitling\.eu\.saleor\.cloud)\//,
+      (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG, headers: { "Access-Control-Allow-Origin": "*" } }));
+    await page.goto("/celebrities.html");
+    const looks = await page.evaluate(() => window.PB_LOOKS.filter((l) => l.img).map((l) => ({ who: l.who, item: l.item, img: l.img })));
+    expect(looks.length).toBeGreaterThanOrEqual(18);                  // 5 before 22 Dec 2026, 13 Rolex/AP/Patek/RM/Breitling added
+    const OFFICIAL = ["media.rolex.com", "dynamicmedia.audemarspiguet.com", "patek-res.cloudinary.com", "media.richardmille.com",
+      "www.casio.com", "www.cartier.com", "img.alange-soehne.com", "www-breitling.eu.saleor.cloud"];
+    for (const l of looks) {
+      const u = new URL(l.img);
+      expect(u.protocol, `${l.who}: ${l.item}`).toBe("https:");
+      expect(OFFICIAL, `${l.who}: ${l.item} (${u.hostname}) is not a brand's own image host`).toContain(u.hostname);
+    }
+    for (const item of ["Day-Date 40", "RM 67-02 Alexis Pinturault", "5968R-001", "67630BA", "Navitimer B01"]) {
+      const card = page.locator("#looks .card", { hasText: item }).first();
+      await card.scrollIntoViewIfNeeded();                                  // photos load lazily
+      await expect(card.locator(".media img")).toHaveCount(1);
+    }
+  });
+
+  test("photos from hosts that don't allow CORS load plainly, with no refused request @mobile", async ({ page }) => {
+    const host = "www-breitling.eu.saleor.cloud";
+    const corsRequests = [];
+    page.on("request", (r) => { if (r.url().includes(host) && r.headers()["origin"]) corsRequests.push(r.url()); });
+    await page.route(new RegExp(host.replace(/\./g, "\\.")), (route) => {
+      if (route.request().headers()["origin"]) return route.abort("accessdenied");   // like the real host: no CORS
+      return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
+    });
+    await page.goto("/celebrities.html");
+    await page.selectOption("#whoSelect", "Allu Arjun");
+    const card = page.locator("#looks .card", { hasText: "Navitimer B01" });
+    await card.scrollIntoViewIfNeeded();
+    const img = card.locator(".media img");
+    await expect(img).not.toHaveAttribute("crossorigin", /.*/);
+    await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(300);
+    await expect(card.locator(".celeb__imgnote")).toContainText("dial wasn't reported");
+    expect(corsRequests).toEqual([]);
+  });
+
   test("a note says when the photo shows a close version, not the exact one", async ({ page }) => {
     await page.goto("/celebrities.html");
     await page.route(/cartier\.com\/dam/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG }));

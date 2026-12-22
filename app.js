@@ -214,10 +214,8 @@
   }
 
   // ---------- Media ----------
-  // Image hosts known not to allow measuring (no CORS): load their photos plainly, so the browser
-  // doesn't log a refused CORS request before frame.js falls back.
-  const NO_CORS_HOSTS = ["dlcdnwebimgs.asus.com", "www.cartier.com", "www.longchamp.com", "www.tissotwatches.com", "jetayugadgets.com", "lookaside.fbsbx.com", "india.ray-ban.com", "images.cdn.us-central1.gcp.commercetools.com", "p1-ofp.static.pub", "p4-ofp.static.pub"];
-  const measurable = (u) => { try { return !NO_CORS_HOSTS.includes(new URL(u).hostname); } catch { return false; } };
+  // Photos from hosts that allow it are measured and framed (frame.js keeps the list of hosts that don't).
+  const measurable = (u) => typeof window.PB_MEASURABLE === "function" && window.PB_MEASURABLE(u);
   function mediaHTML(p, cls = "media") {
     return `<div class="${cls}">
       ${p.image ? `<img src="${esc(safeUrl(p.image, ""))}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" ${measurable(p.image) ? 'crossorigin="anonymous" data-frame' : ""} data-hide-broken>` : ""}

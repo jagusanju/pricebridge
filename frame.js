@@ -5,6 +5,10 @@
 // Photos marked data-hide-broken are removed if they fail to load (the frame's icon shows instead).
 (() => {
   "use strict";
+  // Image hosts known not to allow measuring (no CORS): their photos are loaded plainly, so the browser
+  // doesn't log a refused CORS request before the fallback below. Shared by app.js and celebrities.js.
+  const NO_CORS_HOSTS = ["dlcdnwebimgs.asus.com", "www.cartier.com", "www.longchamp.com", "www.tissotwatches.com", "jetayugadgets.com", "lookaside.fbsbx.com", "india.ray-ban.com", "images.cdn.us-central1.gcp.commercetools.com", "p1-ofp.static.pub", "p4-ofp.static.pub", "img.alange-soehne.com", "www-breitling.eu.saleor.cloud"];
+  window.PB_MEASURABLE = (u) => { try { return !NO_CORS_HOSTS.includes(new URL(u).hostname); } catch { return false; } };
   const FRAMES = new Map();   // src -> {x0, y0, x1, y1 (product, 0..1), bg, clip} | null
   function measureFrame(img) {
     const key = img.currentSrc || img.src;
