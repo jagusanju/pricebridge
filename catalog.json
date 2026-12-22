@@ -3674,6 +3674,85 @@
       ]
     },
     {
+      "id": "motorola-signature-27",
+      "name": "Motorola Signature 27",
+      "brand": "Motorola",
+      "category": "phone",
+      "gst": 18,
+      "basis": "store",
+      "note": "Motorola's 2026 flagship (Snapdragon 8 Elite Extreme Gen 6, 200 MP periscope zoom), on sale in India since December 2026. Compared at 512GB, read live from Motorola's own stores: the India model has 16GB RAM, the US, UK and European models 12GB. India price is Motorola India's selling price, not the higher MRP printed on the page.",
+      "image": "https://p1-ofp.static.pub/fes/cms/2026/11/02/jijfgushgkeehpzrzm46lzdkje2i2r204164.png",
+      "variants": [
+        {
+          "label": "512GB",
+          "in": {
+            "type": "regex",
+            "url": "https://www.motorola.in/api/catalog_system/pub/products/search/smartphones-motorola-signature-27/p",
+            "pattern": "\"name\":\"motorola signature 27 16\\+512 ?GB[^\"]*\"(?:(?!\"itemId\").){0,20000}?\"Price\":([0-9.]+),",
+            "must": "motorola signature 27"
+          },
+          "us": {
+            "type": "jsonld",
+            "url": "https://www.motorola.com/us/en/p/phones/signature/motorola-signature/pmipmka46mo",
+            "sku": "PMIPMKA46MO"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://www.motorola.com/gb/en/p/phones/motorola-signature/motorola-signature-27/pmipmka46mm",
+            "sku": "PMIPMKA46MM"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://www.motorola.com/fr/fr/p/phones/motorola-signature/motorola-signature-27/pmipmka46mm",
+            "sku": "PMIPMKA46MM"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://www.motorola.com/de/de/p/phones/motorola-signature/motorola-signature-27/pmipmka46mm",
+            "sku": "PMIPMKA46MM"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://www.motorola.com/it/it/p/phones/motorola-signature/motorola-signature-27/pmipmka46mm",
+            "sku": "PMIPMKA46MM"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://www.motorola.com/es/es/p/phones/motorola-signature/motorola-signature-27/pmipmka46mm",
+            "sku": "PMIPMKA46MM"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "Check the US model's 5G bands and eSIM support with your Indian carrier before buying; Motorola's US warranty doesn't cover India."
+        },
+        {
+          "cc": [
+            "uk",
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "level": "ok",
+          "text": "European models take a physical SIM and use the same main 4G/5G bands as Jio and Airtel."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Motorola warranty is usually serviced only in the country of purchase — keep the invoice."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "The charger works on India's 230 V; you'll need a plug adapter for US/UK/EU pins."
+        }
+      ]
+    },
+    {
       "id": "pixel-watch-4",
       "name": "Pixel Watch 4",
       "brand": "Google",

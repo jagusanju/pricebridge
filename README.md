@@ -75,6 +75,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Ray-Ban Meta Gen 2 | entered by hand (Meta/Ray-Ban block automated access) | entered by hand | — |
 | Ray-Ban Aviator Classic, Original Wayfarer | india.ray-ban.com (JSON-LD) | list price on ray-ban.com, entered by hand (Ray-Ban's other stores block automated access) | — |
 | Pixel 11, 11 Pro, 10, 10 Pro, 10 Pro Fold, Watch 4, Buds Pro 2 | store.google.com/in | store.google.com/us | UK, Australia, Canada, Japan, France, Germany, Italy, Spain (Fold: France, Germany only): store.google.com |
+| Motorola Signature 27 (512GB) | motorola.in (Motorola India's store data) | motorola.com/us | UK, France, Germany, Italy, Spain: motorola.com |
 | Bose QC Ultra Headphones (2nd gen) | boseindia.com | bose.com | UK, Australia, NZ, Canada, Japan, France, Germany: Bose regional stores |
 | ROG Xbox Ally X | rog.asus.com/in | rog.asus.com/us | UK, UAE (me-en), Thailand, Australia, Canada, Japan, France, Germany: rog.asus.com |
 | PlayStation Portal, PS VR2 | shopatsc.com (Sony India) | — (PlayStation Direct hides prices) | Singapore: store.sony.com.sg, Thailand: store.sony.co.th |
