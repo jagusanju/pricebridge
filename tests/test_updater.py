@@ -551,6 +551,99 @@ class GeneratedPages(unittest.TestCase):
         self.assertNotIn("customs duty do I pay", html)
         self.assertNotIn("Will the Test Drone work in India", html)
 
+    def routes(self, products):
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_pages(products, self.fx(), "2026-12-05T00:00:00+00:00")
+        return lambda rel: read_text(os.path.join(self.tmp, rel))
+
+    def test_route_page_answers_dubai_vs_india_with_customs_duty(self):
+        """Searches like "iphone 17 dubai vs india": one page per product and country, with the whole sum.
+        AED 3,799 is cheaper than ₹99,900 on the tag, but over the ₹75,000 allowance the duty makes it dearer."""
+        phone = {"id": "test-phone", "name": "Test Phone", "brand": "Acme",
+                 "compat": [{"cc": ["ae"], "text": "Same SIM setup as the Indian model."}, {"cc": ["us"], "text": "US only note."}],
+                 "variants": [{"label": "256GB", "p": {"in": {"a": 99900}, "ae": {"a": 3799}, "jp": {"a": 600}}}]}
+        cheap = {"id": "test-buds", "name": "Test Buds", "brand": "Acme",
+                 "variants": [{"label": "Std", "p": {"in": {"a": 27900}, "ae": {"a": 949}}}]}
+        read = self.routes([phone, cheap])
+        html = read("p/test-phone/dubai/index.html")
+        self.assertIn("<title>Test Phone price in Dubai vs India: is it cheaper? | PriceBridge</title>", html)
+        f = u.route_facts(phone, "ae", self.fx())
+        self.assertGreater(f["in"], f["x"])                                          # cheaper in the shop...
+        self.assertAlmostEqual(f["duty"], (f["x"] - 75000) * 0.385)
+        self.assertLess(f["save"], 0)                                                # ...but not after duty
+        self.assertIn("Only on the price tag.", html)
+        self.assertIn('class="verdict no"', html)
+        self.assertIn("Same SIM setup as the Indian model.", html)
+        self.assertNotIn("US only note.", html)
+        self.assertIn('href="/trip/dubai/"', html)
+        self.assertIn("/p/test-phone/japan/", html)                                  # cheaper in Japan, linked
+        buds = read("p/test-buds/dubai/index.html")
+        self.assertIn("Yes. Buying the Test Buds in Dubai saves about", buds)        # under the allowance: no duty
+        self.assertIn('class="verdict yes"', buds)
+        self.assertIn("so no duty is due", buds)
+        self.assertIn('href="/p/test-phone/dubai/"', read("p/test-phone/index.html"))   # product page links to it
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "p", "test-phone", "france")))  # only the most-searched countries
+        for rel in ("p/test-phone/dubai/index.html", "p/test-buds/dubai/index.html"):
+            bad = []
+            sec.check_html(os.path.join(self.tmp, rel), bad)
+            self.assertEqual(bad, [], bad)
+
+    def test_trip_guide_lists_what_is_worth_buying(self):
+        """"What to buy in Dubai cheaper than India": savings after duty, biggest first; dearer items left out."""
+        def item(pid, inr, aed, **kw):
+            return dict({"id": pid, "name": pid.replace("-", " ").title(), "brand": "B",
+                         "variants": [{"label": "Std", "p": {"in": {"a": inr}, "ae": {"a": aed}}}]}, **kw)
+        products = [item("small-save", 14900, 549), item("big-save", 109900, 3199), item("dearer", 20000, 1500),
+                    item("duty-eats", 99900, 3799), item("drone-x", 90000, 1000, importBan=True),
+                    item("only-abroad", 0, 500, notInIndia=True)]
+        read = self.routes(products)
+        html = read("trip/dubai/index.html")
+        self.assertIn("<h1>Going to Dubai? What's cheaper than in India</h1>", html)
+        worth = html[html.index("Worth buying in Dubai"):html.index("Cheaper on the price tag")]
+        self.assertLess(worth.index("Big Save"), worth.index("Small Save"))           # biggest saving first
+        for name in ("Dearer", "Duty Eats", "Drone X", "Only Abroad"):
+            self.assertNotIn(name, worth)
+        self.assertIn('href="/p/duty-eats/dubai/">Duty Eats</a>', html)               # in the "not after duty" list
+        self.assertIn("Not sold in India", html)
+        self.assertIn("don&#x27;t buy one abroad", html)
+        self.assertIn("claim back about 87%", html)                                   # Dubai's VAT refund rule
+        self.assertIn('href="/forex.html"', html)
+        self.assertIn('href="/trip/usa/"', html)
+        index = read("trip/index.html")
+        self.assertIn('href="/trip/dubai/">Dubai</a>: 2 products cheaper', index)
+        sitemap = read("sitemap.xml")
+        for url in ("/trip/", "/trip/dubai/", "/trip/vietnam/", "/p/big-save/dubai/"):
+            self.assertIn(f"{u.SITE}{url}</loc>", sitemap)
+        for rel in ("trip/index.html", "trip/dubai/index.html", "trip/usa/index.html"):
+            bad = []
+            sec.check_html(os.path.join(self.tmp, rel), bad)
+            self.assertEqual(bad, [], bad)
+
+    def test_route_and_trip_pages_escape_names(self):
+        nasty = 'Evil </script><img src=x> "Cam" & Co'
+        p = {"id": "evil-cam", "name": nasty, "brand": "B<b>", "compat": [{"cc": "*", "text": "<b>bold</b>"}],
+             "variants": [{"label": "<i>Std</i>", "p": {"in": {"a": 100000}, "ae": {"a": 400}}}]}
+        read = self.routes([p])
+        for rel in ("p/evil-cam/dubai/index.html", "trip/dubai/index.html"):
+            html = read(rel)
+            self.assertNotIn("<img src=x", html, rel)
+            self.assertNotIn("<b>bold</b>", html, rel)
+            self.assertNotIn("<i>Std</i>", html, rel)
+            bad = []
+            sec.check_html(os.path.join(self.tmp, rel), bad)
+            self.assertEqual(bad, [], bad)
+
+    def test_route_page_goes_when_the_price_does(self):
+        p = {"id": "test-phone", "name": "Test Phone", "brand": "B",
+             "variants": [{"label": "Std", "p": {"in": {"a": 50000}, "ae": {"a": 1500}, "us": {"a": 500}}}]}
+        self.routes([p])
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, "p", "test-phone", "usa", "index.html")))
+        del p["variants"][0]["p"]["us"]
+        read = self.routes([p])
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "p", "test-phone", "usa")))
+        self.assertNotIn("/p/test-phone/usa/", read("sitemap.xml"))
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, "p", "test-phone", "dubai", "index.html")))
+
     def test_gold_page_answers_dubai_and_ibja_searches(self):
         """Search Console (Dec 2026): gold searches are "dubai gold rate today", "IBJA gold rate", 22K and 10 g."""
         gold = {"local": {"in": {"k24": 12724.0, "k22": 11655.0, "cur": "INR"}, "ae": {"k24": 449.75, "k22": 416.25, "cur": "AED"},

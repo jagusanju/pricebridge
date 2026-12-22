@@ -21,7 +21,7 @@ PUBLIC_FILES = [
     "history.json", "og-image.png", "robots.txt", "sitemap.xml", "CNAME",
 ]
 PUBLIC_GLOBS = ["google*.html"]          # Search Console verification
-PUBLIC_DIRS = ["p", ".well-known"]
+PUBLIC_DIRS = ["p", "trip", ".well-known"]
 
 
 def build(out):

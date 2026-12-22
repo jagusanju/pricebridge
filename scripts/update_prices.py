@@ -1156,6 +1156,7 @@ h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h3+p
 <p>{e(desc)}</p>
 <table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>You pay, in rupees</th></tr>{table}</table>
 <p><a class="btn" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
+{f'<p>Compare with one country: ' + ' · '.join(f'<a href="/p/{e(p["id"])}/{country_slug(c)}/">{e(search_name(c))}</a>' for c in ROUTE_COUNTRIES if c in by_cc) + '</p>' if any(c in by_cc for c in ROUTE_COUNTRIES) else ''}
 {f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + chr(10).join(sections) if sections else ''}
 {f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq else ''}
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
@@ -1166,11 +1167,284 @@ h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h3+p
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(page)
         urls.append(f"{SITE}/p/{p['id']}/")
+    urls += write_route_pages(products, fx, stamp)
+    urls += write_trip_pages(products, fx, stamp)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
             f.write(f"  <url><loc>{u}</loc><lastmod>{stamp[:10]}</lastmod><changefreq>daily</changefreq></url>\n")
         f.write("</urlset>\n")
+
+
+# ---------------------------------------------------------------- route and trip pages
+# People search "<product> Dubai vs India" and "what to buy in Dubai cheaper than India" before a trip.
+# Route pages answer the first for each product in the most-searched countries (/p/<id>/<country>/);
+# trip guides answer the second, one per country (/trip/<country>/), from the same prices and rules.
+ROUTE_COUNTRIES = SEARCH_ORDER[:8]          # Dubai, USA, Thailand, Singapore, UK, Japan, Malaysia, Hong Kong
+COUNTRY_SLUG = {"ae": "dubai", "us": "usa", "uk": "uk", "hk": "hong-kong", "nz": "new-zealand", "kr": "south-korea",
+                "sa": "saudi-arabia"}
+GEN_STYLE = """<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}
+main{max-width:760px;margin:0 auto;padding:28px 16px}a{color:#4b3fe0}a.btn{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0}td,th{padding:12px 14px;border-bottom:1px solid #e3e6ef;text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}tr.total td{font-weight:700}img{max-width:100%;border-radius:16px;background:#f5f5f7}small{color:#8a90a6}
+.verdict{font-size:18px;line-height:1.5;padding:16px 18px;border-radius:14px;background:#fff;border-left:6px solid #8a90a6}.verdict.yes{border-color:#14a44d}.verdict.no{border-color:#e5484d}
+h2{font-size:21px;margin:30px 0 8px}h3{font-size:16px;margin:20px 0 4px}h3+p{margin-top:0;line-height:1.5}li{margin:6px 0;line-height:1.5}
+.scroll{overflow-x:auto}.scroll table{min-width:560px}@media (max-width:520px){td,th{padding:9px 8px}.verdict{font-size:16px}}
+@media (prefers-color-scheme:dark){body{background:#0b0d12;color:#f2f4fa}a{color:#a99fff}table,.verdict{background:#14171f}td,th{border-color:#252a37}}</style>"""
+
+
+def country_slug(cc):
+    return COUNTRY_SLUG.get(cc, COUNTRY_NAME[cc].lower().replace(" ", "-"))
+
+
+def duty_inr(x):
+    """Indian customs duty on one item worth x rupees brought back in personal baggage (nothing else bought)."""
+    return max(0, x - CUSTOMS_ALLOWANCE_INR) * CUSTOMS_DUTY / 100
+
+
+def route_facts(p, cc, fx):
+    """What buying the product's first variant in cc costs, all in, against India. None if there's no price there."""
+    v = p["variants"][0]
+    if cc not in v["p"]:
+        return None
+    a = v["p"][cc]["a"]
+    x = landed_inr(cc, a, fx)
+    duty = 0 if p.get("importBan") else duty_inr(x)
+    in_price = None if p.get("notInIndia") else v["p"].get("in", {}).get("a")
+    total = x + duty
+    return {"cc": cc, "a": a, "x": x, "duty": duty, "total": total, "in": in_price, "label": v["label"],
+            "save": (in_price - total) if in_price else None, "shop_cheaper": bool(in_price and x < in_price)}
+
+
+def route_url(pid, cc):
+    return f"/p/{pid}/{country_slug(cc)}/"
+
+
+def route_verdict(p, f):
+    """(css class, one-sentence answer) for "is it cheaper in <country> than in India?"."""
+    where, name = prose_name(f["cc"]), p["name"]
+    if p.get("importBan"):
+        return "no", (f"Don't buy it abroad: India bans importing drones, so customs usually detains or seizes any {name} "
+                      f"found in your baggage, even though it costs about {money('in', f['x'])} in {where}.")
+    if f["in"] is None:
+        return "", (f"{p['brand']} doesn't sell the {name} in India. In {where} it costs about {money('in', f['x'])}, "
+                    f"or about {money('in', f['total'])} with Indian customs duty.")
+    if f["save"] > 0:
+        return "yes", (f"Yes. Buying the {name} in {where} saves about {money('in', f['save'])} "
+                       f"({f['save'] / f['in'] * 100:.0f}%) compared with India, even after customs duty.")
+    if f["shop_cheaper"]:
+        return "no", (f"Only on the price tag. The {name} is {money('in', f['in'] - f['x'])} cheaper in {where}, but customs duty of "
+                      f"about {money('in', f['duty'])} makes it {money('in', -f['save'])} more than buying it in India.")
+    return "no", f"No. The {name} costs about {money('in', -f['save'])} more in {where} than in India, before any customs duty."
+
+
+def gen_page(title, desc, canonical, body, lds=()):
+    e = htmlmod.escape
+    ld_tags = "".join(f'<script type="application/ld+json">{ld_json(x)}</script>\n' for x in lds)
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{PAGE_SECURITY}
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}{canonical}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PriceBridge">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}{canonical}">
+<meta property="og:image" content="{SITE}/og-image.png">
+{ld_tags}{GEN_STYLE}
+</head><body><main>
+{body}
+</main></body></html>
+"""
+
+
+def faq_ld(faq):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+
+
+def write_file(rel_dir, html):
+    d = os.path.join(ROOT, rel_dir)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+
+
+def checked(stamp):
+    return f"checked {stamp[:16].replace('T', ' ')} UTC"
+
+
+def write_route_pages(products, fx, stamp):
+    """/p/<id>/<country>/: "<product> price in Dubai vs India" with the full sum, customs duty included."""
+    e = htmlmod.escape
+    urls = []
+    for p in products:
+        facts = {cc: f for cc in COUNTRIES if cc != "in" for f in [route_facts(p, cc, fx)] if f}
+        made = set()
+        for cc in ROUTE_COUNTRIES:
+            f = facts.get(cc)
+            if not f:
+                continue
+            name, where, label = p["name"], search_name(cc), f["label"]
+            cls, verdict = route_verdict(p, f)
+            title = f"{name} price in {where} vs India: is it cheaper? | PriceBridge"
+            desc = (f"{name} {label}: {money(cc, f['a'])} in {where} ≈ {money('in', f['x'])}"
+                    + (f" vs {money('in', f['in'])} in India. " if f["in"] else ". ") + verdict)
+            rows = [(f"Store price in {where}", money(cc, f["a"])),
+                    (f"In rupees, {tax_words(cc, f['a'])} and a {DEFAULT_CARD_FEE}% card fee", money("in", f["x"]))]
+            if not p.get("importBan"):
+                rows.append((f"Indian customs duty ({CUSTOMS_DUTY:g}% above the {money('in', CUSTOMS_ALLOWANCE_INR)} allowance)",
+                             money("in", f["duty"])))
+            table = "".join(f"<tr><td>{e(k)}</td><td class=\"n\">{e(val)}</td></tr>" for k, val in rows)
+            table += f"<tr class=\"total\"><td>Total if bought in {e(where)}</td><td class=\"n\">{e(money('in', f['total']))}</td></tr>"
+            if f["in"]:
+                table += f"<tr><td>Price in India</td><td class=\"n\">{e(money('in', f['in']))}</td></tr>"
+            # Cheaper elsewhere?
+            better = sorted((g for g in facts.values() if g["total"] < f["total"] and g["cc"] != cc), key=lambda g: g["total"])[:3]
+            others = ""
+            if better and not p.get("importBan"):
+                items = "".join(
+                    f"<li><a href=\"{route_url(p['id'], g['cc']) if g['cc'] in ROUTE_COUNTRIES else '/p/' + p['id'] + '/'}\">"
+                    f"{e(COUNTRY_NAME[g['cc']])}</a>: about {e(money('in', g['total']))} with customs duty</li>" for g in better)
+                others = f"<h2>Cheaper in another country?</h2>\n<ul>{items}</ul>"
+            notes = []
+            for n in ([] if p.get("importBan") else p.get("compat") or []):
+                ccs = n.get("cc") if isinstance(n.get("cc"), list) else [n.get("cc")]
+                if "*" in ccs or cc in ccs:
+                    notes.append(n["text"])
+            notes_html = (f"<h2>Will the {e(name)} from {e(where)} work in India?</h2>\n<ul>"
+                          + "".join(f"<li>{e(t)}</li>" for t in notes) + "</ul>") if notes else ""
+            faq = [(f"Is the {name} cheaper in {where} than in India?", verdict)]
+            if not p.get("importBan"):
+                faq.append((f"How much customs duty do I pay on the {name} from {where}?",
+                            f"Each adult can bring goods worth up to {money('in', CUSTOMS_ALLOWANCE_INR)} into India duty-free. "
+                            + (f"At about {money('in', f['x'])}, the {name} is {money('in', f['x'] - CUSTOMS_ALLOWANCE_INR)} over it, "
+                               f"so the duty is about {money('in', f['duty'])} if it's the only thing you bring back."
+                               if f["duty"] else f"At about {money('in', f['x'])}, the {name} is within it, so no duty is due "
+                               "if it's the only thing you bring back.")))
+            body = f"""<p><a href="/">← PriceBridge</a> · <a href="/p/{e(p['id'])}/">{e(name)}: all countries</a> · <a href="/trip/{country_slug(cc)}/">Trip guide: {e(where)}</a></p>
+<h1>{e(name)} price in {e(where)} vs India, in rupees</h1>
+{f'<img src="{e(p["image"])}" alt="{e(name)}" width="800" height="420">' if p.get('image') else ''}
+<p class="verdict {cls}">{e(verdict)}</p>
+<table><tr><th>{e(name)} ({e(label)})</th><th class="n">Amount</th></tr>{table}</table>
+{others}
+{notes_html}
+<h2>Questions</h2>
+{''.join(f'<h3>{e(q)}</h3>{chr(10)}<p>{e(a)}</p>{chr(10)}' for q, a in faq)}
+<p><a class="btn" href="/#p={e(p['id'])}&amp;c={cc}">Change the card, state or tax settings →</a></p>
+<p><small>Prices from official stores, {checked(stamp)}. Worked out like the full comparison with its default settings: local tax, the tourist tax refund where there is one, a {DEFAULT_CARD_FEE}% card fee at the mid-market rate, and India's baggage rules ({money('in', CUSTOMS_ALLOWANCE_INR)} duty-free per adult, about {CUSTOMS_DUTY:g}% duty above it), assuming this is the only thing you bring back.</small></p>"""
+            slug = country_slug(cc)
+            write_file(os.path.join("p", p["id"], slug), gen_page(title, desc, f"/p/{p['id']}/{slug}/", body, [faq_ld(faq)]))
+            made.add(slug)
+            urls.append(f"{SITE}/p/{p['id']}/{slug}/")
+        # a price that disappeared (or a country dropped from the list) takes its old page with it
+        d = os.path.join(ROOT, "p", p["id"])
+        for slug in {country_slug(c) for c in COUNTRIES if c != "in"} - made:
+            old = os.path.join(d, slug, "index.html")
+            if os.path.isfile(old):
+                os.remove(old)
+                os.rmdir(os.path.dirname(old))
+    return urls
+
+
+def trip_tax_words(cc):
+    included, vat, refund, sales = TAX_RULES[cc]
+    if not included:
+        return ("Shelf prices don't include sales tax; it's added at the till and varies by state. The figures here use California's "
+                f"{DEFAULT_SALES_TAX['state']:g}%." if sales == "state" else
+                f"Shelf prices don't include sales tax; it's added at the till. The figures here use Ontario's {DEFAULT_SALES_TAX['province']:g}% HST.")
+    if not vat:
+        return "There's no sales tax or VAT to add, so the shelf price is what you pay."
+    name = TAX_NAME.get(cc, "VAT")
+    if not refund:
+        return f"Prices include {vat}% {name}, and tourists can't claim it back."
+    share, fee, minimum = refund
+    s = f"Prices include {vat}% {name}. As a tourist you can claim back about {share * 100:.0f}% of it"
+    s += f" (less a fee of {money(cc, fee)})" if fee else ""
+    s += f" on purchases of at least {money(cc, minimum)}" if minimum >= 1 else " on your purchases"
+    return s + "; the figures here already take the refund off."
+
+
+def write_trip_pages(products, fx, stamp):
+    """/trip/<country>/: what's worth buying there, after customs duty, plus the rules that decide it."""
+    e = htmlmod.escape
+    urls, summary = [], []
+    for cc in SEARCH_ORDER:
+        where = search_name(cc)
+        rows = [(p, f) for p in products for f in [route_facts(p, cc, fx)] if f]
+        worth = sorted(((p, f) for p, f in rows if f["save"] and f["save"] > 0 and not p.get("importBan")),
+                       key=lambda pf: -pf[1]["save"])
+        duty_eats = [(p, f) for p, f in rows if f["shop_cheaper"] and f["save"] <= 0 and not p.get("importBan")]
+        not_in_india = [(p, f) for p, f in rows if p.get("notInIndia")]
+        compared = sum(1 for _, f in rows if f["in"])
+
+        def link(p):
+            return route_url(p["id"], cc) if cc in ROUTE_COUNTRIES else f"/p/{p['id']}/"
+
+        worth_html = ("<div class=\"scroll\"><table><tr><th>Product</th><th class=\"n\">In " + e(where) + "</th><th class=\"n\">You pay, with duty</th>"
+                      "<th class=\"n\">India</th><th class=\"n\">You save</th></tr>" + "".join(
+                          f"<tr><td><a href=\"{link(p)}\">{e(p['name'])}</a> <small>{e(f['label'])}</small></td>"
+                          f"<td class=\"n\">{e(money(cc, f['a']))}</td><td class=\"n\">{e(money('in', f['total']))}</td>"
+                          f"<td class=\"n\">{e(money('in', f['in']))}</td><td class=\"n\">{e(money('in', f['save']))}</td></tr>"
+                          for p, f in worth) + "</table></div>") if worth else \
+            f"<p>None of the {compared} products we compare is cheaper in {e(prose_name(cc))} than in India once tax, card fees and customs duty are counted.</p>"
+        duty_html = (f"<h2>Cheaper on the price tag, but not after customs duty</h2>\n<ul>" + "".join(
+            f"<li><a href=\"{link(p)}\">{e(p['name'])}</a>: {e(money('in', f['in'] - f['x']))} less in the shop, "
+            f"then about {e(money('in', f['duty']))} duty</li>" for p, f in sorted(duty_eats, key=lambda pf: pf[1]["save"], reverse=True)) + "</ul>") if duty_eats else ""
+        nii_html = (f"<h2>Not sold in India</h2>\n<ul>" + "".join(
+            f"<li><a href=\"{link(p)}\">{e(p['name'])}</a>: {e(money(cc, f['a']))}, about {e(money('in', f['x']))}</li>"
+            for p, f in not_in_india) + "</ul>") if not_in_india else ""
+        drones = any(p.get("importBan") for p, _ in rows)
+        top = [f"{p['name']} (save about {money('in', f['save'])})" for p, f in worth[:5]]
+        answer = (f"Of the {compared} products compared, {len(worth)} cost less in {prose_name(cc)} than in India after local tax, "
+                  f"a {DEFAULT_CARD_FEE}% card fee and customs duty" + (": the biggest savings are on " + ", ".join(top) + "." if top else "."))
+        faq = [(f"What is cheaper in {where} than in India?", answer),
+               (f"How much can I bring back from {where} without paying customs duty?",
+                f"Each adult can bring goods worth up to {money('in', CUSTOMS_ALLOWANCE_INR)} into India duty-free in their baggage "
+                f"(Baggage Rules 2026). Above that, customs charges about {CUSTOMS_DUTY:g}% on the amount over the allowance.")]
+        title = f"What to buy in {where}: cheaper than India? Prices in rupees | PriceBridge"
+        desc = answer + f" With {where}'s tax refund rules and India's customs allowance."
+        others = " · ".join(f"<a href=\"/trip/{country_slug(c)}/\">{e(search_name(c))}</a>" for c in SEARCH_ORDER if c != cc)
+        body = f"""<p><a href="/">← PriceBridge</a> · <a href="/trip/">All trip guides</a></p>
+<h1>Going to {e(where)}? What's cheaper than in India</h1>
+<p class="verdict {'yes' if worth else 'no'}">{e(answer)}</p>
+<h2>Worth buying in {e(where)}</h2>
+{worth_html}
+<p><small>"You pay" counts local tax, the tourist refund, a {DEFAULT_CARD_FEE}% card fee and customs duty as if the item were the only thing you bring back. Buying several things? The {e(money('in', CUSTOMS_ALLOWANCE_INR))} allowance is shared, so add {CUSTOMS_DUTY:g}% of everything over it.</small></p>
+{duty_html}
+{nii_html}
+<h2>Before you go</h2>
+<ul>
+<li><strong>Tax:</strong> {e(trip_tax_words(cc))}</li>
+<li><strong>Customs back home:</strong> {e(faq[1][1])}</li>
+<li><strong>Paying:</strong> an Indian credit or debit card adds about {DEFAULT_CARD_FEE}% (markup plus GST), which the figures include. A forex card is usually cheaper: <a href="/forex.html">compare forex cards</a>. Always pay in {e(CURRENCY[cc])}, not rupees, at the card machine.</li>
+{'<li><strong>Drones:</strong> India bans importing them, so don&#x27;t buy one abroad.</li>' if drones else ''}
+</ul>
+<h2>Questions</h2>
+{''.join(f'<h3>{e(q)}</h3>{chr(10)}<p>{e(a)}</p>{chr(10)}' for q, a in faq)}
+<h2>Other trip guides</h2>
+<p>{others}</p>
+<p><small>Prices from official stores, {checked(stamp)}. Tourist refund and customs rules are simplified; check official guidance before you travel.</small></p>"""
+        slug = country_slug(cc)
+        write_file(os.path.join("trip", slug), gen_page(title, desc, f"/trip/{slug}/", body, [faq_ld(faq)]))
+        urls.append(f"{SITE}/trip/{slug}/")
+        summary.append((cc, len(worth), worth[0] if worth else None))
+    items = "".join(
+        f"<li><a href=\"/trip/{country_slug(cc)}/\">{e(search_name(cc))}</a>: "
+        + (f"{n} product{'s' if n != 1 else ''} cheaper than in India, the most on the {e(best[0]['name'])} (about {e(money('in', best[1]['save']))})"
+           if n else "nothing cheaper than in India after customs duty") + "</li>"
+        for cc, n, best in summary)
+    body = f"""<p><a href="/">← PriceBridge</a></p>
+<h1>Shopping abroad: what's cheaper than in India, country by country</h1>
+<p>Pick where you're going to see which phones, laptops, cameras and gadgets cost less there than in India once local tax, the tourist refund, card fees and Indian customs duty are counted.</p>
+<ul>{items}</ul>
+<p><small>Prices from official stores, {checked(stamp)}.</small></p>"""
+    write_file("trip", gen_page("Shopping abroad: what's cheaper than in India? Trip guides | PriceBridge",
+                                "Which phones, laptops and gadgets cost less in Dubai, the USA, Thailand, Singapore and 14 more countries "
+                                "than in India, after tax refunds, card fees and customs duty.", "/trip/", body))
+    return [f"{SITE}/trip/"] + urls
 
 
 def main():

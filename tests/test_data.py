@@ -486,6 +486,20 @@ class ProductPagesAndSitemap(unittest.TestCase):
         for extra in ("gold", "silver"):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "p", extra, "index.html")))
 
+    def test_trip_guides_and_country_pages_are_published_and_in_the_sitemap(self):
+        sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
+        self.assertIn(f"{u.SITE}/trip/</loc>", sitemap)
+        for cc in u.SEARCH_ORDER:                                           # one guide per country compared
+            slug = u.country_slug(cc)
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "trip", slug, "index.html")), slug)
+            self.assertIn(f"{u.SITE}/trip/{slug}/</loc>", sitemap)
+        routes = re.findall(re.escape(u.SITE) + r"/p/([a-z0-9-]+)/([a-z-]+)/</loc>", sitemap)
+        self.assertGreater(len(routes), 100)
+        for pid, slug in routes:                                            # every listed page exists
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "p", pid, slug, "index.html")), f"{pid}/{slug}")
+        for nav in ("index.html", "gold.html", "silver.html", "celebrities.html", "forex.html"):
+            self.assertIn('href="trip/"', read_text(os.path.join(ROOT, nav)), nav)
+
     def test_html_pages_load_their_scripts(self):
         for page, script in (("index.html", "app.js"), ("gold.html", "gold.js"), ("silver.html", "silver.js")):
             html = read_text(os.path.join(ROOT, page))

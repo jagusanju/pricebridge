@@ -210,6 +210,8 @@ def run():
         bad += validate_catalog(json.load(f))
     html = sorted(f for f in glob.glob(os.path.join(ROOT, "*.html")) if not os.path.basename(f).startswith("google"))   # every public page
     html += sorted(glob.glob(os.path.join(ROOT, "p", "*", "index.html")))
+    html += sorted(glob.glob(os.path.join(ROOT, "p", "*", "*", "index.html")))     # one-country pages
+    html += sorted(glob.glob(os.path.join(ROOT, "trip", "**", "index.html"), recursive=True))   # trip guides
     for path in html:
         check_html(path, bad)
     for path in glob.glob(os.path.join(ROOT, "*.js")) + glob.glob(os.path.join(ROOT, "p", "*.js")):

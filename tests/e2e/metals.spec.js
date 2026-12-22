@@ -128,3 +128,30 @@ test.describe("static product pages", () => {
     }
   });
 });
+
+test.describe("trip guides and one-country pages", () => {
+  test("the menu leads to a trip guide, and on to a product's one-country page @mobile", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".section-tabs a[href='trip/']").click();
+    await expect(page.locator("h1")).toContainText("country by country");
+    await page.locator("a[href='/trip/dubai/']").first().click();
+    await expect(page.locator("h1")).toHaveText("Going to Dubai? What's cheaper than in India");
+    await expect(page.locator(".verdict")).toContainText("products compared");
+    const first = page.locator(".scroll table a").first();
+    await expect(first).toHaveAttribute("href", /^\/p\/[a-z0-9-]+\/dubai\/$/);
+    await first.click();
+    await expect(page.locator("h1")).toContainText("price in Dubai vs India");
+    await expect(page.locator(".verdict.yes")).toContainText("saves about");    // listed as worth buying, so it says yes
+    await expect(page.locator("tr.total")).toContainText("₹");
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(wide).toBe(false);                                                  // nothing spills sideways on a phone
+  });
+
+  test("a product page links to its one-country pages", async ({ page }) => {
+    await page.goto("/p/iphone-17/");
+    await page.locator("a[href='/p/iphone-17/usa/']").click();
+    await expect(page.locator("h1")).toContainText("iPhone 17 price in USA vs India");
+    await expect(page.locator("a[href='/trip/usa/']")).toBeVisible();
+  });
+});
+
