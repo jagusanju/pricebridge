@@ -64,7 +64,7 @@
     { who: "Nita Ambani", type: "bag", brand: "Hermès", item: "Himalayan crocodile Birkin", price: "Launched at over $400,000", seen: "Reported to be in her collection", src: S.resale },
     // ---- shoes
     { who: "Alia Bhatt", type: "shoes", brand: "adidas x Gucci", item: "Sneakers (appear to be the adidas x Gucci collaboration)", price: "About ₹75,000 (estimate)", seen: "Mumbai airport, July 2026", src: S.alia },
-    { who: "Janhvi Kapoor", type: "shoes", brand: "Balenciaga", item: "Triple S sneakers", price: "Roughly ₹95,000 in 2026", priceSrc: S.luxsneakers, seen: "Los Angeles", src: S.sneakers },
+    { who: "Janhvi Kapoor", type: "shoes", brand: "Balenciaga", item: "Triple S sneakers", price: "Roughly ₹95,000 in 2026", priceSrc: S.luxsneakers, seen: "Los Angeles", src: S.sneakers, img: "https://balenciaga.dam.kering.com/m/3854d991a1d9606c/Medium-524039W2FW19700_F.jpg?v=5", imgNote: "Beige shown — the colour wasn't reported" },
     { who: "Ranveer Singh", type: "shoes", brand: "adidas", item: "Dame 8", price: "Not stated", seen: "NBA All-Star game, 2022", src: S.sneakers },
     { who: "RajKummar Rao", type: "shoes", brand: "Nike", item: "Air Jordan 1 Retro High 'University Blue'", price: "Not stated", seen: "Badhaai Do promotions, 2022", src: S.sneakers },
     { who: "Diljit Dosanjh", type: "shoes", brand: "Bottega Veneta", item: "Puddle Bomber", price: "Not stated", seen: "His favourite pair (2022)", src: S.sneakers },
