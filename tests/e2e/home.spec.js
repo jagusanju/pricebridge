@@ -226,6 +226,42 @@ test.describe("home page", () => {
     }
   });
 
+  test("Save picture downloads a square share card of the comparison", async ({ page }) => {
+    await openHome(page, "/", { all: true });
+    await card(page, "iphone-17").locator('[data-action="detail"]').click();
+    await page.locator('#detailBody [data-act="share"]').click();
+    const save = page.locator('#shareBar [data-act="savecard"]');
+    await expect(save).toBeVisible();
+    const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
+    expect(download.suggestedFilename()).toBe("iphone-17-pricebridge.png");
+    const png = require("fs").readFileSync(await download.path());
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1080]);   // square, for WhatsApp/Instagram
+    await expect(page.locator("#toast")).toContainText("Picture saved");
+  });
+
+  test("on a phone, Share sends the picture with the link as its caption @mobile", async ({ page, isMobile }) => {
+    await page.addInitScript(() => {
+      window.__shared = [];
+      navigator.canShare = (d) => !!(d && d.files && d.files.every((f) => f.type === "image/png"));
+      navigator.share = async (d) => { window.__shared.push({ text: d.text, files: (d.files || []).map((f) => [f.name, f.type, f.size]) }); };
+    });
+    await openHome(page, "/", { all: true });
+    await card(page, "iphone-17").locator('[data-action="detail"]').click();
+    await page.locator('#detailBody [data-act="share"]').click();
+    if (!isMobile) {                                          // computers get the row of buttons instead
+      await expect(page.locator('#shareBar [data-act="savecard"]')).toBeVisible();
+      expect(await page.evaluate(() => window.__shared.length)).toBe(0);
+      return;
+    }
+    await expect.poll(() => page.evaluate(() => window.__shared.length)).toBe(1);
+    const shared = await page.evaluate(() => window.__shared[0]);
+    expect(shared.files).toHaveLength(1);
+    expect(shared.files[0].slice(0, 2)).toEqual(["iphone-17-pricebridge.png", "image/png"]);
+    expect(shared.files[0][2]).toBeGreaterThan(10000);
+    expect(shared.text).toMatch(/iPhone 17 .*₹.* in India vs ₹.*\/p\/iphone-17\//);
+  });
+
   test("compare tray and compare table", async ({ page }) => {
     await openHome(page);
     const ids = await page.locator("#grid .card").evaluateAll((cs) => cs.slice(0, 2).map((c) => c.dataset.id));

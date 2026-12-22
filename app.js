@@ -698,6 +698,47 @@
       : `${p.name} price in India vs abroad`;
     return { url, text, title: `${p.name} — PriceBridge` };
   }
+  // ---------- Share card (a picture of the comparison; drawn by sharecard.js) ----------
+  function cardData(p) {
+    if (p.notInIndia || !window.PB_SHARECARD) return null;
+    const r = calc(p, variantIndex(p), detail ? detail.cc : "best");
+    if (!r.t || !isFinite(r.inr) || !isFinite(r.t.landed)) return null;
+    const where = r.t.c.short;
+    const parts = ["local tax"];
+    if (state.refund) parts.push("the tourist refund");
+    parts.push(`a ${state.forexFee}% card fee`);
+    if (state.customs) parts.push("Indian customs duty");
+    const listed = parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+    const gen = P.generatedAt ? new Date(P.generatedAt) : null;
+    return {
+      brand: p.brand, name: p.name, label: r.v.label, india: inr(r.inr), where, abroad: inr(r.t.landed),
+      abroadLocal: money(r.t.c.cur, r.t.local), save: r.diff,
+      verdict: r.diff > 0 ? `Save ${inr(r.diff)} by buying in ${where}` : `${inr(-r.diff)} cheaper in India`,
+      note: `${where} price in rupees counts ${listed}${state.customs ? "" : "; Indian customs duty not included"}.`,
+      checked: gen && !isNaN(gen) ? `Prices of ${gen.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "",
+    };
+  }
+  async function shareCardFile(p) {
+    const d = cardData(p);
+    if (!d) return null;
+    const img = $("#detailBody .media--sheet img");
+    const blob = await window.PB_SHARECARD.make(d, img);
+    return new File([blob], `${p.id}-pricebridge.png`, { type: "image/png" });
+  }
+  async function saveCard(p) {
+    try {
+      const f = await shareCardFile(p);
+      if (!f) return toast(tr("No picture for this one — share the link instead"));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(f);
+      a.download = f.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      toast(tr("Picture saved — share it on WhatsApp or Instagram"));
+    } catch { toast(tr("Couldn't make the picture — share the link instead")); }
+  }
   async function copyShare(p) {
     const { url, text } = shareInfo(p);
     try { await navigator.clipboard.writeText(`${text} ${url}`); toast(tr("Link copied — paste it in WhatsApp or anywhere")); }
@@ -706,9 +747,15 @@
   async function share(p) {
     const info = shareInfo(p);
     // Phones & tablets: the system share sheet (WhatsApp, Telegram, Messages…)
+    // Phones send a picture of the comparison with the link as its caption, when the share sheet takes files.
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share(info); } catch { /* cancelled */ }
-      return;
+      let data = info;
+      try {
+        const f = await shareCardFile(p);
+        if (f && navigator.canShare && navigator.canShare({ files: [f] })) data = { files: [f], text: `${info.text} ${info.url}`, title: info.title };
+      } catch { /* no picture: share the link */ }
+      try { await navigator.share(data); return; }
+      catch (e) { if (!(e && e.name === "NotAllowedError")) return; }   // cancelled; or too slow for the tap, so offer the buttons
     }
     // Computers: a row of share targets under the title
     const bar = $("#shareBar");
@@ -721,6 +768,7 @@
       <a class="sharebar__btn" href="https://x.com/intent/post?text=${msg}" target="_blank" rel="noopener">X</a>
       <a class="sharebar__btn" href="mailto:?subject=${encodeURIComponent(info.title)}&body=${msg}">${tr("Email")}</a>
       <button class="sharebar__btn" type="button" data-act="copylink">${tr("Copy link")}</button>
+      ${cardData(p) ? `<button class="sharebar__btn" type="button" data-act="savecard">🖼️ ${tr("Save picture")}</button>` : ""}
       ${navigator.share ? `<button class="sharebar__btn" type="button" data-act="nativeshare">${tr("More…")}</button>` : ""}`;
     bar.hidden = false;
   }
@@ -1080,6 +1128,7 @@
       else if (act === "cc") openDetail(p.id, b.dataset.cc);
       else if (act === "share") share(p);
       else if (act === "copylink") copyShare(p);
+      else if (act === "savecard") saveCard(p);
       else if (act === "nativeshare") navigator.share(shareInfo(p)).catch(() => {});
       else if (act === "watch") { toggleWatch(p, variantIndex(p)); openDetail(p.id, detail.cc); renderChips(); state.category === "watching" ? renderGrid() : updateCard(p.id); }
       else if (act === "basket") addToBasket(p, variantIndex(p), detail.cc);
