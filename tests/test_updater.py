@@ -506,7 +506,7 @@ class BuyOrWait(unittest.TestCase):
         head, said = u.wait_words(self.prod(1000), w)
         self.assertEqual(head, "Consider waiting")
         self.assertIn("Samsung usually announces new Galaxy S phones in January or February: the next ones are likely in "
-                      "January or February 2027, about 1 month away.", said[1])
+                      "January or February 2027, about a month away.", said[1])
         later = self.signal([1000] * 20, next=dict(nx, months=[9]))
         self.assertEqual((later["lv"], later["f"][1]["k"]), ("buy", "later"))
         self.assertIn("aren't expected before September 2027", u.wait_words(self.prod(1000), later)[1][1])

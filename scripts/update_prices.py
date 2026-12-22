@@ -463,7 +463,7 @@ def wait_words(p, w):
             usual = f"{f['brand']} usually announces new {f['line']} in {month_list(f['months'])}"
             ym = (month_list([m for m in f["months"] if m >= int(f["when"][5:])]) if f["k"] != "later" else MONTHS[int(f["when"][5:]) - 1]) + " " + f["when"][:4]
             out.append({"season": f"{usual}. This is that time of year, so check whether a new model has just been announced.",
-                        "soon": f"{usual}: the next ones are likely in {ym}, about {f['n']} month{'s' if f['n'] != 1 else ''} away. "
+                        "soon": f"{usual}: the next ones are likely in {ym}, about {'a month' if f['n'] == 1 else str(f['n']) + ' months'} away. "
                                 "A new model could be worth waiting for, or bring this one's price down.",
                         "next": f"{usual}; the next ones are likely in {ym}.",
                         "later": f"{usual}, so the next ones aren't expected before {ym}."}[k])
