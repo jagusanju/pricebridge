@@ -844,3 +844,14 @@ a.btn { text-decoration: none; text-align: center; justify-content: center; }
 .mx-stay__rate { font-size: 24px; font-weight: 800; color: var(--tone); line-height: 1.2; }
 .mx-stay__what { font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
 @media (max-width: 760px) { .mx-stay__steps { grid-template-columns: 1fr; } }
+
+/* Buy now or wait? */
+.waitbox { border: 1px solid var(--border); border-left: 5px solid var(--text-3); border-radius: var(--radius-sm); padding: 12px 14px; margin: 14px 0; background: var(--bg-elev); }
+.waitbox--wait { border-left-color: #f5a524; }
+.waitbox--buy { border-left-color: var(--good); }
+.waitbox__title { font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.waitbox__title b { font-size: 15px; }
+.waitbox--wait .waitbox__title b { color: #c27c00; }
+.waitbox--buy .waitbox__title b { color: var(--good); }
+.waitbox ul { margin: 8px 0 0; padding-left: 18px; }
+.waitbox li { margin: 4px 0; line-height: 1.45; font-size: 14px; color: var(--text-2); }

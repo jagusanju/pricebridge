@@ -191,3 +191,53 @@ test.describe("Hindi", () => {
     expect(await prices()).toEqual(en);
   });
 });
+
+test.describe("buy now or wait?", () => {
+  // The price bot writes v.w; the tests give iPhone 17 a known signal so they don't depend on today's history.
+  async function withSignal(page, w) {
+    await page.addInitScript((w) => {
+      let P;
+      Object.defineProperty(window, "PRICES", {
+        configurable: true,
+        get: () => P,
+        set: (v) => { const p = v.products.find((x) => x.id === "iphone-17"); if (p) p.variants[0].w = w; P = v; },
+      });
+    }, w);
+  }
+
+  test("the breakdown says whether to wait, and why @mobile", async ({ page }) => {
+    await withSignal(page, { lv: "wait", f: [
+      { k: "above", since: "2026-11-26", by: 4000, on: "2026-12-03" },
+      { k: "soon", brand: "Apple", line: "iPhones", months: [9], n: 2, when: "2027-09" },
+      { k: "nope", junk: "<img src=x>" },                                   // unknown facts are ignored
+    ] });
+    await openHome(page, "/#p=iphone-17&v=256GB");
+    const box = page.locator("#waitBox");
+    await expect(box).toBeVisible();
+    await expect(box).toHaveClass(/waitbox--wait/);
+    await expect(box.locator(".waitbox__title")).toContainText("Buy now or wait?");
+    await expect(box.locator(".waitbox__title b")).toHaveText("Consider waiting");
+    await expect(box.locator("li")).toHaveCount(2);
+    await expect(box.locator("li").nth(0)).toHaveText("The India price is ₹4,000 more than on 3 Dec 2026, the lowest since we started tracking it on 26 Nov 2026, so it may come down again.");
+    await expect(box.locator("li").nth(1)).toContainText("Apple usually announces new iPhones in September: the next ones are likely in September 2027, about 2 months away.");
+    await expect(box.locator("img")).toHaveCount(0);
+  });
+
+  test("it follows the language picker", async ({ page }) => {
+    await withSignal(page, { lv: "buy", f: [{ k: "later", brand: "Apple", line: "iPhones", months: [9], n: 9, when: "2027-09" }] });
+    await openHome(page, "/#p=iphone-17&v=256GB");
+    await expect(page.locator("#waitBox .waitbox__title b")).toHaveText("Fine to buy now");
+    await page.locator("#detailBody [data-close]").click();
+    await page.selectOption("#langSelect", "hi");
+    await page.goto("/#p=iphone-17&v=256GB");
+    await expect(page.locator("#waitBox .waitbox__title b")).toHaveText("अभी खरीदना ठीक है");
+    await expect(page.locator("#waitBox li")).toContainText("सितंबर 2027");
+  });
+
+  test("no signal, no box", async ({ page }) => {
+    await withSignal(page, undefined);
+    await openHome(page, "/#p=iphone-17&v=256GB");
+    await expect(page.locator("#detailDialog")).toBeVisible();
+    await expect(page.locator("#waitBox")).toHaveCount(0);
+  });
+});

@@ -579,6 +579,7 @@
         }).join("")}
       </div>
 
+      ${waitHTML(r.v)}
       ${p.importBan ? `<div class="note note--ban"><span>⛔</span><span><b>${tr("Can't bring it home:")}</b> ${esc(BAN_TEXT())}</span></div>` : ""}
       ${t ? `
       <div class="big-verdict ${tone}">
@@ -698,6 +699,59 @@
       : `${p.name} price in India vs abroad`;
     return { url, text, title: `${p.name} — PriceBridge` };
   }
+  // ---------- Buy now or wait? (facts worked out by the price bot: v.w = {lv, f: [...]}) ----------
+  const LOCALE = { en: "en-IN", hi: "hi-IN", te: "te-IN" };
+  function locale() { return LOCALE[L.lang()] || "en-IN"; }
+  function day(iso) {
+    const d = new Date(String(iso).slice(0, 10) + "T00:00:00Z");
+    return isNaN(d) ? "" : d.toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  }
+  function monthName(m) {
+    return new Date(Date.UTC(2026, m - 1, 1)).toLocaleDateString(locale(), { month: "long", timeZone: "UTC" });
+  }
+  function monthsText(ms) {
+    const names = ms.filter((m) => Number.isInteger(m) && m >= 1 && m <= 12).map(monthName);
+    return names.length > 1 ? tr("{a} or {b}", { a: names.slice(0, -1).join(", "), b: names[names.length - 1] }) : names[0] || "";
+  }
+  function waitFact(f) {
+    const num = (n) => typeof n === "number" && isFinite(n) && n >= 0 && n < 1e8;
+    const date = esc(day(f.since));
+    switch (f.k) {
+      case "flat": return tr("The India price hasn't changed since {date}, when we started tracking it.", { date });
+      case "low": return num(f.was) ? tr("The India price is the lowest we've seen since {date} (it was up to {was}).", { date, was: inr(f.was) }) : "";
+      case "above":
+        if (!num(f.by)) return "";
+        return f.on === f.since
+          ? tr("The India price is {by} more than when we started tracking it on {date}, so it may come down again.", { by: inr(f.by), date })
+          : tr("The India price is {by} more than on {on}, the lowest since we started tracking it on {date}, so it may come down again.", { by: inr(f.by), on: esc(day(f.on)), date });
+      case "range": return num(f.lo) && num(f.hi) ? tr("Since {date} the India price has been between {lo} and {hi}.", { date, lo: inr(f.lo), hi: inr(f.hi) }) : "";
+      default: {
+        if (!Array.isArray(f.months) || !/^\d{4}-\d{2}$/.test(String(f.when))) return "";
+        const vars = { brand: esc(f.brand), line: esc(f.line), months: esc(monthsText(f.months)) };
+        const wm = Number(f.when.slice(5)), wy = f.when.slice(0, 4);
+        const when = esc(`${f.k === "later" ? monthName(wm) : monthsText(f.months.filter((m) => m >= wm))} ${wy}`);
+        if (f.k === "season") return tr("{brand} usually announces new {line} in {months}. This is that time of year, so check whether a new model has just been announced.", vars);
+        if (f.k === "soon") return tr(f.n === 1
+          ? "{brand} usually announces new {line} in {months}: the next ones are likely in {when}, about a month away. A new model could be worth waiting for, or bring this one's price down."
+          : "{brand} usually announces new {line} in {months}: the next ones are likely in {when}, about {n} months away. A new model could be worth waiting for, or bring this one's price down.", { ...vars, when, n: Number(f.n) || 2 });
+        if (f.k === "next") return tr("{brand} usually announces new {line} in {months}; the next ones are likely in {when}.", { ...vars, when });
+        if (f.k === "later") return tr("{brand} usually announces new {line} in {months}, so the next ones aren't expected before {when}.", { ...vars, when });
+        return "";
+      }
+    }
+  }
+  function waitHTML(v) {
+    const w = v && v.w;
+    if (!w || !Array.isArray(w.f)) return "";
+    const head = { wait: tr("Consider waiting"), buy: tr("Fine to buy now"), hold: tr("Nothing to wait for on price") }[w.lv];
+    const facts = w.f.map(waitFact).filter(Boolean);
+    if (!head || !facts.length) return "";
+    return `<div class="waitbox waitbox--${w.lv}" id="waitBox">
+        <div class="waitbox__title">⏳ ${tr("Buy now or wait?")} <b>${head}</b></div>
+        <ul>${facts.map((t) => `<li>${t}</li>`).join("")}</ul>
+      </div>`;
+  }
+
   // ---------- Share card (a picture of the comparison; drawn by sharecard.js) ----------
   function cardData(p) {
     if (p.notInIndia || !window.PB_SHARECARD) return null;

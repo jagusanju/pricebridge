@@ -367,6 +367,108 @@ def mark_drops(products, hist, today):
                     e["lo"] = {"d": datetime.fromisoformat(today).toordinal() - first + 1, "was": hi}
 
 
+
+# ---------------------------------------------------------------- "buy now or wait?"
+# Two kinds of fact, both checkable: where today's India price sits in our own history (we only have
+# what the bot has recorded, so every claim says "since <first day>"), and, for product lines that launch
+# at the same time each year (catalog "next": {"brand", "line", "months"}), how far away that is.
+# Nothing here predicts sales or prices.
+WAIT_MIN_DAYS = 14        # history needed before saying anything about the price
+WAIT_ABOVE_PCT = 3        # this far above the recent low counts as "it was cheaper recently"
+WAIT_SOON_MONTHS = 2      # a launch this close: consider waiting
+WAIT_LATER_MONTHS = 5     # this far off: no new model soon
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+
+
+def months_until(today, months):
+    """(months to the next launch month, "YYYY-MM" of it); 0 when this is a launch month."""
+    y, m = int(today[:4]), int(today[5:7])
+    if m in months:
+        return 0, f"{y}-{m:02d}"
+    later = sorted(x for x in months if x > m)
+    nm, ny = (later[0], y) if later else (min(months), y + 1)
+    return (ny - y) * 12 + nm - m, f"{ny}-{nm:02d}"
+
+
+def wait_signal(p, v, hist, today):
+    """{"lv": "wait" | "buy" | "hold", "f": [fact, ...]} for one variant's India price, or None."""
+    facts = []
+    e = v["p"].get("in")
+    if e and not e.get("m") and not p.get("notInIndia"):
+        series = hist.get(f"{p['id']}|{v['label']}|in", [])
+        first = series[0][0] if series else today
+        days = datetime.fromisoformat(today).toordinal() - datetime.fromisoformat(first).toordinal() + 1
+        if len(series) >= WAIT_MIN_DAYS and days >= WAIT_MIN_DAYS:
+            vals = [x[1] for x in series]
+            lo, hi, now = min(vals), max(vals), e["a"]
+            lod = next(x[0] for x in reversed(series) if x[1] == lo)
+            if hi - lo < hi * 0.005:
+                facts.append({"k": "flat", "since": first})
+            elif now <= lo * 1.001:
+                facts.append({"k": "low", "since": first, "was": hi})
+            elif now >= lo * (1 + WAIT_ABOVE_PCT / 100):
+                facts.append({"k": "above", "since": first, "by": round(now - lo), "on": lod})
+            else:
+                facts.append({"k": "range", "since": first, "lo": lo, "hi": hi})
+    nx = p.get("next")
+    if nx:
+        n, when = months_until(today, nx["months"])
+        k = "season" if n == 0 else "soon" if n <= WAIT_SOON_MONTHS else "later" if n >= WAIT_LATER_MONTHS else "next"
+        facts.append({"k": k, "brand": nx["brand"], "line": nx["line"], "months": nx["months"], "n": n, "when": when})
+    if not facts:
+        return None
+    ks = {f["k"] for f in facts}
+    lv = "wait" if ks & {"season", "soon", "above"} else "buy" if ks & {"low", "later"} else "hold"
+    return {"lv": lv, "f": facts}
+
+
+def mark_wait(products, hist, today):
+    for p in products:
+        for v in p["variants"]:
+            v.pop("w", None)
+            w = wait_signal(p, v, hist, today)
+            if w:
+                v["w"] = w
+
+
+def nice_date(iso):
+    d = datetime.fromisoformat(iso[:10])
+    return f"{d.day} {MONTHS[d.month - 1][:3]} {d.year}"
+
+
+def month_list(months):
+    names = [MONTHS[m - 1] for m in months]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
+
+
+def wait_words(p, w):
+    """(heading, sentences) in English for the product pages, from wait_signal()."""
+    head = {"wait": "Consider waiting", "buy": "Fine to buy now", "hold": "Nothing to wait for on price"}[w["lv"]]
+    out = []
+    for f in w["f"]:
+        k = f["k"]
+        if k == "flat":
+            out.append(f"The India price hasn't changed since {nice_date(f['since'])}, when we started tracking it.")
+        elif k == "low":
+            out.append(f"The India price is the lowest we've seen since {nice_date(f['since'])} (it was up to {money('in', f['was'])}).")
+        elif k == "above":
+            out.append(f"The India price is {money('in', f['by'])} more than when we started tracking it on {nice_date(f['since'])}, so it may come down again."
+                       if f["on"] == f["since"] else
+                       f"The India price is {money('in', f['by'])} more than on {nice_date(f['on'])}, the lowest since we started tracking it on "
+                       f"{nice_date(f['since'])}, so it may come down again.")
+        elif k == "range":
+            out.append(f"Since {nice_date(f['since'])} the India price has been between {money('in', f['lo'])} and {money('in', f['hi'])}.")
+        else:
+            usual = f"{f['brand']} usually announces new {f['line']} in {month_list(f['months'])}"
+            ym = (month_list([m for m in f["months"] if m >= int(f["when"][5:])]) if f["k"] != "later" else MONTHS[int(f["when"][5:]) - 1]) + " " + f["when"][:4]
+            out.append({"season": f"{usual}. This is that time of year, so check whether a new model has just been announced.",
+                        "soon": f"{usual}: the next ones are likely in {ym}, about {f['n']} month{'s' if f['n'] != 1 else ''} away. "
+                                "A new model could be worth waiting for, or bring this one's price down.",
+                        "next": f"{usual}; the next ones are likely in {ym}.",
+                        "later": f"{usual}, so the next ones aren't expected before {ym}."}[k])
+    return head, out
+
 # ================================================================ store-price products (TVs, Sony)
 def _walk(node):
     if isinstance(node, dict):
@@ -1118,6 +1220,12 @@ def write_pages(products, fx, stamp):
             sections.append(f"<h3>{e(p['name'])} price in {e(search_name(cc))} in Indian rupees</h3>\n<p>{e(line)}</p>")
         faq = product_faq(p, v, rows, best, in_price)
         faq_html = "".join(f"<h3>{e(q)}</h3>\n<p>{e(a)}</p>\n" for q, a in faq)
+        wait_html = ""
+        if v.get("w"):                    # its own section; also in the FAQ markup (same words as on the page)
+            head, said = wait_words(p, v["w"])
+            q = f"Should I buy the {p['name']} now or wait?"
+            faq.append((q, f"{head}. " + " ".join(said)))
+            wait_html = f"<h2>{e(q)}</h2>\n<p><strong>{e(head)}.</strong> {e(' '.join(said))}</p>"
         faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
         table = "".join(
@@ -1158,7 +1266,8 @@ h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h3+p
 <p><a class="btn" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
 {f'<p>Compare with one country: ' + ' · '.join(f'<a href="/p/{e(p["id"])}/{country_slug(c)}/">{e(search_name(c))}</a>' for c in ROUTE_COUNTRIES if c in by_cc) + '</p>' if any(c in by_cc for c in ROUTE_COUNTRIES) else ''}
 {f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + chr(10).join(sections) if sections else ''}
-{f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq else ''}
+{wait_html}
+{f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq_html else ''}
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
 </main></body></html>
 """
@@ -1465,7 +1574,7 @@ def main():
         if not variants:
             problems.append(f"{p['id']}: no comparable variants - product skipped")
             continue
-        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan", "notInIndia", "inRef") if k in p}
+        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan", "notInIndia", "inRef", "next") if k in p}
         base.update(basis=p.get("basis", "list"), image=pick_image(p, image, prev.get(p["id"], {}).get("image")),
                     variants=variants)
         if p.get("source", {}).get("type", "").startswith("apple") and "in" in variants[0]["p"]:
@@ -1486,6 +1595,7 @@ def main():
     silver = build_silver(fx, load_previous(), stamp, problems)
     hist = update_history(products, stamp, gold, silver)
     mark_drops(products, hist, stamp[:10])
+    mark_wait(products, hist, stamp[:10])
     out = {"generatedAt": stamp, "fx": fx, "gold": gold, "silver": silver, "products": products, "problems": problems}
     with open(OUTPUT, "w", encoding="utf-8") as f:
         f.write("/* Generated by scripts/update_prices.py - do not edit by hand. Edit catalog.json instead. */\n")

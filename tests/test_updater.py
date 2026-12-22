@@ -4,6 +4,7 @@ the currency guard, generated pages and catalog validation. No network access.
     python3 -m unittest discover -s tests -p 'test_*.py'
 """
 import json
+from datetime import datetime
 import re
 import os
 import shutil
@@ -461,6 +462,72 @@ class PriceDrops(unittest.TestCase):
         self.assertNotIn("lo", ps[0]["variants"][0]["p"]["in"])
 
 
+class BuyOrWait(unittest.TestCase):
+    """"Should I buy now or wait?": facts from our own price history and yearly launch months, nothing guessed."""
+    def series(self, values, start="2026-11-26"):
+        d0 = datetime.fromisoformat(start).toordinal()
+        return [[datetime.fromordinal(d0 + i).date().isoformat(), x] for i, x in enumerate(values)]
+
+    def prod(self, now, **kw):
+        return dict({"id": "t", "name": "T", "brand": "B", "variants": [{"label": "S", "p": {"in": {"a": now}}}]}, **kw)
+
+    def signal(self, values, now=None, today="2026-12-22", **kw):
+        p = self.prod(values[-1] if now is None else now, **kw)
+        return u.wait_signal(p, p["variants"][0], {"t|S|in": self.series(values)}, today)
+
+    def test_months_until_wraps_the_year(self):
+        self.assertEqual(u.months_until("2026-12-22", [9]), (9, "2027-09"))
+        self.assertEqual(u.months_until("2026-12-22", [1, 2]), (1, "2027-01"))
+        self.assertEqual(u.months_until("2026-07-05", [7, 8]), (0, "2026-07"))
+        self.assertEqual(u.months_until("2026-06-30", [7, 8]), (1, "2026-07"))
+
+    def test_price_facts(self):
+        self.assertEqual(self.signal([1000] * 20)["f"], [{"k": "flat", "since": "2026-11-26"}])
+        self.assertEqual(self.signal([1000] * 20)["lv"], "hold")
+        low = self.signal([1100] * 10 + [1000] * 10)
+        self.assertEqual((low["lv"], low["f"][0]["k"], low["f"][0]["was"]), ("buy", "low", 1100))
+        above = self.signal([1000] * 5 + [1100] * 15)
+        self.assertEqual((above["lv"], above["f"][0]["k"], above["f"][0]["by"], above["f"][0]["on"]), ("wait", "above", 100, "2026-11-30"))
+        mid = self.signal([1000] * 5 + [1100] * 5 + [1010] * 10)                 # 1% above the low: not a signal
+        self.assertEqual((mid["lv"], mid["f"][0]["k"]), ("hold", "range"))
+
+    def test_says_nothing_without_enough_history_or_for_hand_entered_prices(self):
+        self.assertIsNone(self.signal([1000] * 10))                               # under two weeks recorded
+        p = self.prod(1000)
+        p["variants"][0]["p"]["in"]["m"] = True
+        self.assertIsNone(u.wait_signal(p, p["variants"][0], {"t|S|in": self.series([1000] * 30)}, "2026-12-22"))
+        self.assertIsNone(self.signal([1000] * 30, notInIndia=True))
+
+    def test_launch_month_facts(self):
+        nx = {"brand": "Samsung", "line": "Galaxy S phones", "months": [1, 2]}
+        w = self.signal([1000] * 20, next=nx)                                     # December: a month to go
+        self.assertEqual(w["lv"], "wait")
+        self.assertEqual({k: w["f"][1][k] for k in ("k", "n", "when")}, {"k": "soon", "n": 1, "when": "2027-01"})
+        head, said = u.wait_words(self.prod(1000), w)
+        self.assertEqual(head, "Consider waiting")
+        self.assertIn("Samsung usually announces new Galaxy S phones in January or February: the next ones are likely in "
+                      "January or February 2027, about 1 month away.", said[1])
+        later = self.signal([1000] * 20, next=dict(nx, months=[9]))
+        self.assertEqual((later["lv"], later["f"][1]["k"]), ("buy", "later"))
+        self.assertIn("aren't expected before September 2027", u.wait_words(self.prod(1000), later)[1][1])
+        season = self.signal([1000] * 20, today="2027-09-10", next=dict(nx, months=[9]))
+        self.assertEqual((season["lv"], season["f"][1]["k"]), ("wait", "season"))
+        self.assertEqual(self.signal([1000] * 3, next=nx)["f"][0]["k"], "soon")   # launch facts need no history
+
+    def test_launch_months_in_the_catalog_are_sane(self):
+        catalog = json.load(open(os.path.join(ROOT, "catalog.json"), encoding="utf-8"))
+        with_next = [p for p in catalog["products"] if "next" in p]
+        self.assertGreaterEqual(len(with_next), 15)
+        for p in with_next:
+            nx = p["next"]
+            self.assertEqual(set(nx), {"brand", "line", "months"}, p["id"])
+            self.assertTrue(nx["months"] and all(isinstance(m, int) and 1 <= m <= 12 for m in nx["months"]), p["id"])
+        ids = {p["id"] for p in catalog["products"]}
+        for old, new in (("pixel-10", "pixel-11"), ("pixel-10-pro", "pixel-11-pro")):   # already replaced: no "fine to buy"
+            if new in ids:
+                self.assertNotIn("next", next(p for p in catalog["products"] if p["id"] == old))
+
+
 class GeneratedPages(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -643,6 +710,23 @@ class GeneratedPages(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "p", "test-phone", "usa")))
         self.assertNotIn("/p/test-phone/usa/", read("sitemap.xml"))
         self.assertTrue(os.path.isfile(os.path.join(self.tmp, "p", "test-phone", "dubai", "index.html")))
+
+    def test_product_page_answers_buy_now_or_wait(self):
+        p = {"id": "test-phone", "name": "Test Phone", "brand": "Acme",
+             "variants": [{"label": "256GB", "p": {"in": {"a": 99900}, "ae": {"a": 3799}},
+                           "w": {"lv": "wait", "f": [{"k": "flat", "since": "2026-11-26"},
+                                                     {"k": "soon", "brand": "Acme", "line": "Test phones", "months": [1, 2], "n": 1, "when": "2027-01"}]}}]}
+        path, html = self.page(p)
+        self.assertIn("<h2>Should I buy the Test Phone now or wait?</h2>", html)
+        self.assertIn("<strong>Consider waiting.</strong> The India price hasn&#x27;t changed since 26 Nov 2026", html)
+        lds = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+        faq = next(x for x in lds if x["@type"] == "FAQPage")
+        q = next(x for x in faq["mainEntity"] if x["name"] == "Should I buy the Test Phone now or wait?")
+        self.assertTrue(q["acceptedAnswer"]["text"].startswith("Consider waiting. The India price hasn't changed"))
+        self.assertEqual(html.count("Should I buy the Test Phone now or wait?</h"), 1)      # its own section, not repeated
+        bad = []
+        sec.check_html(path, bad)
+        self.assertEqual(bad, [], bad)
 
     def test_gold_page_answers_dubai_and_ibja_searches(self):
         """Search Console (Dec 2026): gold searches are "dubai gold rate today", "IBJA gold rate", 22K and 10 g."""

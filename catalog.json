@@ -72,7 +72,14 @@
           "level": "warn",
           "text": "Korean iPhones always play the camera shutter sound — it can't be turned off."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Apple",
+        "line": "iPhones",
+        "months": [
+          9
+        ]
+      }
     },
     {
       "id": "iphone-18-pro",
@@ -148,7 +155,14 @@
           "level": "warn",
           "text": "Korean iPhones always play the camera shutter sound — it can't be turned off."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Apple",
+        "line": "iPhones",
+        "months": [
+          9
+        ]
+      }
     },
     {
       "id": "iphone-duo",
@@ -258,7 +272,14 @@
           "level": "warn",
           "text": "Japanese iPhones always play the camera shutter sound — it can't be turned off."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Apple",
+        "line": "iPhones",
+        "months": [
+          9
+        ]
+      }
     },
     {
       "id": "iphone-17",
@@ -329,7 +350,14 @@
           "level": "warn",
           "text": "Korean iPhones always play the camera shutter sound — it can't be turned off."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Apple",
+        "line": "iPhones",
+        "months": [
+          9
+        ]
+      }
     },
     {
       "id": "iphone-17e",
@@ -466,7 +494,15 @@
           "level": "warn",
           "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Samsung",
+        "line": "Galaxy S phones",
+        "months": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "galaxy-z-fold8",
@@ -531,7 +567,15 @@
           "level": "warn",
           "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Samsung",
+        "line": "Galaxy Z foldables",
+        "months": [
+          7,
+          8
+        ]
+      }
     },
     {
       "id": "galaxy-z-flip8",
@@ -595,7 +639,15 @@
           "level": "warn",
           "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Samsung",
+        "line": "Galaxy Z foldables",
+        "months": [
+          7,
+          8
+        ]
+      }
     },
     {
       "id": "ipad-pro-11",
@@ -1298,7 +1350,14 @@
           "level": "warn",
           "text": "Some health features depend on regional approval."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Apple",
+        "line": "Apple Watch models",
+        "months": [
+          9
+        ]
+      }
     },
     {
       "id": "apple-watch-ultra",
@@ -1328,7 +1387,14 @@
           "level": "warn",
           "text": "Some health features depend on regional approval."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Apple",
+        "line": "Apple Watch models",
+        "months": [
+          9
+        ]
+      }
     },
     {
       "id": "airpods-pro-3",
@@ -2630,7 +2696,14 @@
           "level": "warn",
           "text": "Some health features depend on regional approval."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Apple",
+        "line": "Apple Watch models",
+        "months": [
+          9
+        ]
+      }
     },
     {
       "id": "apple-pencil-pro",
@@ -2818,7 +2891,15 @@
           "level": "warn",
           "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Samsung",
+        "line": "Galaxy S phones",
+        "months": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "galaxy-s26-plus",
@@ -2883,7 +2964,15 @@
           "level": "warn",
           "text": "Korean models (single SIM + eSIM) always play the camera shutter sound and may miss some Indian network bands — check before buying."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Samsung",
+        "line": "Galaxy S phones",
+        "months": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "galaxy-buds4-pro",
@@ -3489,7 +3578,14 @@
           "level": "ok",
           "text": "European model has a physical SIM tray and works on Indian networks."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Google",
+        "line": "Pixel phones and watches",
+        "months": [
+          8
+        ]
+      }
     },
     {
       "id": "pixel-11",
@@ -3580,7 +3676,14 @@
           "level": "ok",
           "text": "European model has a physical SIM tray and works on Indian networks."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Google",
+        "line": "Pixel phones and watches",
+        "months": [
+          8
+        ]
+      }
     },
     {
       "id": "pixel-11-pro",
@@ -3671,7 +3774,14 @@
           "level": "ok",
           "text": "European model has a physical SIM tray and works on Indian networks."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Google",
+        "line": "Pixel phones and watches",
+        "months": [
+          8
+        ]
+      }
     },
     {
       "id": "motorola-signature-27",
@@ -3816,7 +3926,14 @@
           "level": "warn",
           "text": "Google warranty is usually serviced in the country of purchase."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Google",
+        "line": "Pixel phones and watches",
+        "months": [
+          8
+        ]
+      }
     },
     {
       "id": "galaxy-watch-9",
@@ -3994,7 +4111,15 @@
           "level": "warn",
           "text": "Samsung's watch warranty is usually limited to the country of purchase."
         }
-      ]
+      ],
+      "next": {
+        "brand": "Samsung",
+        "line": "Galaxy Watch models",
+        "months": [
+          7,
+          8
+        ]
+      }
     },
     {
       "id": "oura-ring-4",
