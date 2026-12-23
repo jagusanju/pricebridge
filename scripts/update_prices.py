@@ -1022,8 +1022,9 @@ def build_store(p, old_vars, stamp, problems):
 def pick_image(p, scraped, previous):
     """Photo for a product. Store products use the shop's photo and fall back to the catalog one. For
     Apple/Samsung pages a catalog `image` wins, because their share image is sometimes an accessory
-    (HomeView's is its power adapter)."""
-    if p.get("basis") != "store" and p.get("image"):
+    (HomeView's is its power adapter). `pinImage` does the same for a store product whose shop shares
+    something else (Motorola's share image is a white "signature 27" logo, invisible on the site)."""
+    if p.get("image") and (p.get("pinImage") or p.get("basis") != "store"):
         return p["image"]
     return scraped or previous or p.get("image")
 

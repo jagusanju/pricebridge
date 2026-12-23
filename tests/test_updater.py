@@ -388,6 +388,14 @@ class ProductImage(unittest.TestCase):
         self.assertEqual(u.pick_image(p, "https://img/shop.jpg", None), "https://img/shop.jpg")
         self.assertEqual(u.pick_image(p, None, None), "https://img/catalog.jpg")
 
+    def test_pinned_photo_beats_the_shops_share_image(self):
+        # Motorola's product pages share a white logo, not the phone
+        p = {"id": "x", "basis": "store", "image": "https://img/phone.png", "pinImage": True}
+        self.assertEqual(u.pick_image(p, "https://img/logo.png", "https://img/logo.png"), "https://img/phone.png")
+        with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
+            moto = next(q for q in json.load(f)["products"] if q["id"] == "motorola-signature-27")
+        self.assertIn("render", u.pick_image(moto, "https://p4-ofp.static.pub/logo.png", None))
+
 
 class BankOffers(unittest.TestCase):
     """Apple India instant cashback, read from the offer data behind "Explore No Cost EMI and instant cashback"."""
