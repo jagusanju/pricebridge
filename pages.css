@@ -36,6 +36,8 @@
 details.more > summary { display: flex; list-style: none; width: fit-content; margin: 14px auto; cursor: pointer; color: var(--text); }
 details.more > summary::-webkit-details-marker { display: none; }
 details.more[open] > summary > :first-child, details.more:not([open]) > summary > :last-child { display: none; }
+.gen .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.gen .pills a { padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-elev); font-size: 14px; font-weight: 600; text-decoration: none; }
 .dropcard details.more > summary { margin: 0 auto; }
 .dropcard details.more[open] { display: grid; gap: 12px; }
 .dropcard details.more .droprow + .droprow { margin-top: 12px; }

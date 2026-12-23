@@ -12,10 +12,10 @@ for (const metal of ["gold", "silver"]) {
       expect(await world.locator(".world-flags span").count()).toBeGreaterThanOrEqual(15);
       expect(await page.locator("#ratesTable tbody tr").count()).toBeLessThanOrEqual(6);
       await expect(page.locator("#results")).toContainText("Buy in India");
-      // top 5 countries shown, the rest behind "Show all"
-      await expect(page.locator("#results > .gres:not(.gres--india)")).toHaveCount(5);
+      // top 4 countries shown, the rest behind "Show more"
+      await expect(page.locator("#results > .gres:not(.gres--india)")).toHaveCount(4);
       const more = page.locator("#results .gres-more");
-      await expect(more.locator("> summary")).toContainText("Show all");
+      await expect(more.locator("> summary")).toContainText("more countries");
       await more.locator("> summary").click();
       expect(await page.locator("#results .gres:not(.gres--india)").count()).toBeGreaterThan(5);
       await expect(page.locator("#customsBox")).toContainText("customs");

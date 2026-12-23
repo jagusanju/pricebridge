@@ -59,7 +59,7 @@ PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-sr
 
 # The generated pages wear the same header, menu, fonts and styles as the rest of the site.
 # styles.css / theme.css / theme.js versions follow index.html; bump PAGES_V when pages.css or page.js change.
-PAGES_V = 2
+PAGES_V = 3
 
 
 def site_asset(name):
@@ -816,7 +816,8 @@ def write_gold_page(gold, fx, stamp):
 <p class="crumbs"><a href="/">← All products</a></p>
 <h1>Gold rate today: Dubai vs India and {len(rows) - 2} more countries</h1>
 <p>{e(desc)}</p>
-<div class="scroll"><table><tr><th>Country</th><th>24K per gram</th><th>22K per gram</th><th>24K, 10 g in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table></div>
+<div class="scroll"><table><tr><th>Country</th><th>24K per gram</th><th>22K per gram</th><th>24K, 10 g in rupees</th><th>vs India (incl. GST)</th></tr>{fold_rows(rows)}</table></div>
+{more_button(len(rows) - TABLE_SHOWN)}
 <p><a class="btn btn--primary" href="/gold.html">Calculate jewellery &amp; customs duty →</a></p>
 {sec_html}
 <h2>Questions about buying gold abroad</h2>
@@ -909,7 +910,8 @@ def write_silver_page(sv, fx, stamp):
 <p class="crumbs"><a href="/">← All products</a></p>
 <h1>Silver rate today: India vs abroad</h1>
 <p>{e(desc)}</p>
-<div class="scroll"><table><tr><th>Country</th><th>999 silver per kg</th><th>≈ in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table></div>
+<div class="scroll"><table><tr><th>Country</th><th>999 silver per kg</th><th>≈ in rupees</th><th>vs India (incl. GST)</th></tr>{fold_rows(rows)}</table></div>
+{more_button(len(rows) - TABLE_SHOWN)}
 <p><a class="btn btn--primary" href="/silver.html">Calculate VAT &amp; customs duty →</a></p>
 <p><small>Updated {stamp[:16].replace('T', ' ')} UTC. India: IBJA 999 silver rate excl. 3% GST. Other countries: international silver price before VAT and dealer premium. Silver bars and coins get no duty-free allowance when brought into India; use the calculator for duty.</small></p>
 {SITE_BOTTOM}
@@ -1267,8 +1269,7 @@ def write_pages(products, fx, stamp, hist=None):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
         # India first, then the cheapest countries; the rest wait behind a button (page.js), so the page stays short
         ranked = [r for r in rows if r[0] == "in"] + sorted((r for r in rows if r[0] != "in"), key=lambda r: r[2] or 0)
-        extra = len(ranked) - TABLE_SHOWN
-        extra = extra if extra > 1 else 0
+        extra = max(0, len(ranked) - TABLE_SHOWN)
         table = "".join(
             f"<tr{' hidden' if extra and i >= TABLE_SHOWN else ''}><td>{e(COUNTRY_NAME[cc])}{' ★' if best and cc == best[0] else ''}</td><td>{e(money(cc, a))}</td><td>{e(money('in', x)) if x and cc != 'in' else '—'}</td></tr>"
             for i, (cc, a, x) in enumerate(ranked))
@@ -1300,11 +1301,11 @@ def write_pages(products, fx, stamp, hist=None):
 {f'<img src="{e(p["image"])}" alt="{e(p["name"])}" width="800" height="420">' if p.get('image') else ''}
 <p>{e(desc)}</p>
 <table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>You pay, in rupees</th></tr>{table}</table>
-{f'<button class="btn more" type="button" data-more aria-expanded="false">Show {extra} more countries</button>' if extra else ''}
+{more_button(extra)}
 <p><a class="btn btn--primary" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
-{f'<p>Compare with one country: ' + ' · '.join(f'<a href="/p/{e(p["id"])}/{country_slug(c)}/">{e(search_name(c))}</a>' for c in ROUTE_COUNTRIES if c in by_cc) + '</p>' if any(c in by_cc for c in ROUTE_COUNTRIES) else ''}
+{'<p>Compare with one country:</p>' + folded([f'<a href="/p/{e(p["id"])}/{country_slug(c)}/">{e(search_name(c))}</a>' for c in ROUTE_COUNTRIES if c in by_cc], sep=' ', wrap='<p class="pills">{}</p>') if any(c in by_cc for c in ROUTE_COUNTRIES) else ''}
 {alert_box(f'/p/{p["id"]}/feed.xml', f'Hear when the {p["name"]} gets at least {FEED_DROP_PCT}% cheaper in India or abroad. Free, no sign-up.', '<a href="/drops/">See all recent price drops →</a>')}
-{f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + folded(sections, SECTIONS_SHOWN) if sections else ''}
+{f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + folded(sections) if sections else ''}
 {wait_html}
 {f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq_html else ''}
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
@@ -1547,7 +1548,7 @@ def write_trip_pages(products, fx, stamp):
                 f"(Baggage Rules 2026). Above that, customs charges about {CUSTOMS_DUTY:g}% on the amount over the allowance.")]
         title = f"What to buy in {where}: cheaper than India? Prices in rupees | PriceBridge"
         desc = answer + f" With {where}'s tax refund rules and India's customs allowance."
-        others = " · ".join(f"<a href=\"/trip/{country_slug(c)}/\">{e(search_name(c))}</a>" for c in SEARCH_ORDER if c != cc)
+        others = folded([f"<a href=\"/trip/{country_slug(c)}/\">{e(search_name(c))}</a>" for c in SEARCH_ORDER if c != cc], sep=" ", wrap='<p class="pills">{}</p>')
         body = f"""<p class="crumbs"><a href="/">← All products</a> · <a href="/trip/">All trip guides</a></p>
 <h1>Going to {e(where)}? What's cheaper than in India</h1>
 <p class="verdict {'yes' if worth else 'no'}">{e(answer)}</p>
@@ -1566,21 +1567,21 @@ def write_trip_pages(products, fx, stamp):
 <h2>Questions</h2>
 {''.join(f'<h3>{e(q)}</h3>{chr(10)}<p>{e(a)}</p>{chr(10)}' for q, a in faq)}
 <h2>Other trip guides</h2>
-<p>{others}</p>
+{others}
 <p><small>Prices from official stores, {checked(stamp)}. Tourist refund and customs rules are simplified; check official guidance before you travel.</small></p>"""
         slug = country_slug(cc)
         write_file(os.path.join("trip", slug), gen_page(title, desc, f"/trip/{slug}/", body, [faq_ld(faq)], "/trip/"))
         urls.append(f"{SITE}/trip/{slug}/")
         summary.append((cc, len(worth), worth[0] if worth else None))
-    items = "".join(
+    items = folded([
         f"<li><a href=\"/trip/{country_slug(cc)}/\">{e(search_name(cc))}</a>: "
         + (f"{n} product{'s' if n != 1 else ''} cheaper than in India, the most on the {e(best[0]['name'])} (about {e(money('in', best[1]['save']))})"
            if n else "nothing cheaper than in India after customs duty") + "</li>"
-        for cc, n, best in summary)
+        for cc, n, best in summary], wrap="<ul>{}</ul>")
     body = f"""<p class="crumbs"><a href="/">← All products</a></p>
 <h1>Shopping abroad: what's cheaper than in India, country by country</h1>
 <p>Pick where you're going to see which phones, laptops, cameras and gadgets cost less there than in India once local tax, the tourist refund, card fees and Indian customs duty are counted.</p>
-<ul>{items}</ul>
+{items}
 <p><small>Prices from official stores, {checked(stamp)}.</small></p>"""
     write_file("trip", gen_page("Shopping abroad: what's cheaper than in India? Trip guides | PriceBridge",
                                 "Which phones, laptops and gadgets cost less in Dubai, the USA, Thailand, Singapore and 14 more countries "
@@ -1676,18 +1677,32 @@ def text_slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "x"
 
 
-TABLE_SHOWN = 6       # rows on a product page before "Show more countries": India and the 5 cheapest
-SECTIONS_SHOWN = 3    # country paragraphs
-DROPS_SHOWN = 3       # rows on a price-drops card
+COUNTRIES_SHOWN = 4                    # in every country list, before "Show more" (app.js: ABROAD_SHOWN)
+TABLE_SHOWN = COUNTRIES_SHOWN + 1      # price tables also have India's row
 
 
-def folded(items, shown, what="countries"):
-    """The first few items, with the rest behind a "Show more" that works without JavaScript."""
-    if len(items) <= shown + 1:                  # not worth a click for one more
-        return "\n".join(items)
-    rest = items[shown:]
-    return ("\n".join(items[:shown]) + f'\n<details class="more"><summary class="btn"><span>Show {len(rest)} more {what}</span>'
-            '<span>Show fewer</span></summary>\n' + "\n".join(rest) + "\n</details>")
+def show_more(n, one, many):
+    return f"Show {n} more {one if n == 1 else many}"
+
+
+def folded(items, shown=COUNTRIES_SHOWN, words=("country", "countries"), sep="\n", wrap="{}"):
+    """The first few items, with the rest behind a "Show more" that works without JavaScript. wrap: e.g. "<ul>{}</ul>"."""
+    first, rest = items[:shown], items[shown:]
+    html = wrap.replace("{}", sep.join(first))
+    if rest:
+        html += (f'\n<details class="more"><summary class="btn"><span>{show_more(len(rest), *words)}</span><span>Show less</span></summary>\n'
+                 + wrap.replace("{}", sep.join(rest)) + "\n</details>")
+    return html
+
+
+def more_button(n):
+    """Goes right after a table whose extra rows are hidden; page.js opens them."""
+    return f'<button class="btn more" type="button" data-more aria-expanded="false">{show_more(n, "country", "countries")}</button>' if n > 0 else ""
+
+
+def fold_rows(rows):
+    """Table rows with everything after India and the first few countries hidden."""
+    return "".join(r if i < TABLE_SHOWN else r.replace("<tr", "<tr hidden", 1) for i, r in enumerate(rows))
 
 
 def alert_box(feed, intro, more):
@@ -1733,7 +1748,7 @@ def drop_cards(drops, fx):
                if p.get("image") else "")
         cards.append(f"""<article class="dropcard">{img}
 <div><div class="card__brand">{e(p['brand'])}</div><h3><a href="/p/{e(p['id'])}/">{e(p['name'])}</a></h3></div>
-{folded(rows, DROPS_SHOWN, "drops")}</article>""")
+{folded(rows, words=("drop", "drops"))}</article>""")
     return f'<div class="grid">{chr(10).join(cards)}</div>'
 
 

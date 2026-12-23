@@ -549,12 +549,16 @@ class DropAlerts(unittest.TestCase):
             u.write_pages([p], self.fx, "2026-12-23T10:00:00+00:00", {})
         html = read_text(os.path.join(self.tmp, "p", "test-phone", "index.html"))
         rows = re.findall(r"<tr( hidden)?><td>([^<]+)</td>", html)
-        self.assertEqual([bool(h) for h, _ in rows], [False] * 6 + [True] * 3)
+        self.assertEqual([bool(h) for h, _ in rows], [False] * 5 + [True] * 4)
         self.assertEqual(rows[0][1], "India")
         self.assertIn("★", rows[1][1])                                           # the cheapest is never hidden
-        self.assertIn(">Show 3 more countries</button>", html)
-        self.assertEqual(html.count('<details class="more">'), 1)
-        self.assertEqual(u.folded(["a", "b", "c", "d"], 3), "a\nb\nc\nd")       # no button for just one more
+        self.assertIn(">Show 4 more countries</button>", html)
+        paragraphs = html[html.index("price in each country"):]
+        self.assertEqual(paragraphs[:paragraphs.index('<details class="more">')].count("<h3>"), 4)
+        self.assertEqual(u.folded(["a", "b", "c", "d"]), "a\nb\nc\nd")          # nothing to fold
+        self.assertIn("<span>Show 1 more country</span>", u.folded(["a", "b", "c", "d", "e"]))
+        trips = read_text(os.path.join(self.tmp, "trip", "index.html"))
+        self.assertEqual(trips[:trips.index('<details class="more">')].count("<li>"), 4)
 
     def test_product_page_links_its_feed(self):
         with mock.patch.object(u, "ROOT", self.tmp):

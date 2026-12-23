@@ -329,17 +329,77 @@ test.describe("alert and price-drop pages match the site", () => {
 test("a product page shows a few countries first, and the rest on a click @mobile", async ({ page }) => {
   await page.goto("/p/galaxy-watch-9/");
   const rows = page.locator(".gen table tr:visible");
-  await expect(rows).toHaveCount(7);                                            // heading, India and the 5 cheapest
+  await expect(rows).toHaveCount(6);                                            // heading, India and the 4 cheapest
   const btn = page.locator("[data-more]");
   await expect(btn).toHaveText(/^Show \d+ more countries$/);
   await btn.click();
   expect(await rows.count()).toBeGreaterThan(10);
-  await expect(btn).toHaveText("Show fewer");
+  await expect(btn).toHaveText("Show less");
   await btn.click();
-  await expect(rows).toHaveCount(7);
+  await expect(rows).toHaveCount(6);
 
-  const text = page.locator("details.more"), h3 = text.locator("h3").first();
+  const text = page.locator("details.more", { has: page.locator("h3") }), h3 = text.locator("h3").first();
   await expect(h3).toBeHidden();
   await text.locator("summary").click();
   await expect(h3).toBeVisible();
+});
+
+test.describe("country lists show 4, then Show more", () => {
+  test("the breakdown's ranking @mobile", async ({ page }) => {
+    await openHome(page, "/#p=iphone-17&v=256GB");
+    const abroad = page.locator("#detailBody .breakdown--rank .rank:not(.is-india):visible");
+    const all = await page.locator("#detailBody .breakdown--rank .rank:not(.is-india)").count();
+    await expect(abroad).toHaveCount(4);
+    await expect(page.locator("#detailBody .rank.is-india")).toBeVisible();       // India's place always shows
+    const btn = page.locator("#detailBody [data-foldbtn]");
+    await expect(btn).toHaveText(`Show ${all - 4} more countries`);
+    await btn.click();
+    await expect(abroad).toHaveCount(all);
+    await abroad.last().click();                                                  // picking a country keeps the list open
+    await expect(abroad).toHaveCount(all);
+    await btn.click();
+    await expect(abroad).toHaveCount(5);                                          // the 4 cheapest and the one picked
+    await expect(page.locator("#detailBody .rank.is-sel")).toBeVisible();
+  });
+
+  test("the tax rules table", async ({ page }) => {
+    await openHome(page);
+    const rows = page.locator("#rulesTable tbody tr:visible");
+    await expect(rows).toHaveCount(5);                                            // India and 4 countries
+    await page.click("#rulesMore button");
+    await expect(rows).toHaveCount(19);
+  });
+
+  test("the side-by-side table never hides the cheapest country", async ({ page }) => {
+    await openHome(page);
+    for (const id of await page.locator("#grid .card").evaluateAll((cs) => cs.slice(0, 2).map((c) => c.dataset.id))) {
+      await card(page, id).locator('[data-action="detail"]').click();
+      await page.locator('#detailBody [data-act="compare"]').click();
+      await page.locator("#detailBody [data-close]").click();
+    }
+    await page.click("#trayCompare");
+    const rows = page.locator("#compareBody tbody tr:visible");
+    await expect(rows).toHaveCount(6);                                            // India, 4 countries, best saving
+    await expect(page.locator("#compareBody td.is-good:visible", { hasText: "★" })).toHaveCount(2);
+    await page.click("#compareBody [data-foldbtn]");
+    expect(await rows.count()).toBeGreaterThan(6);
+  });
+
+  test("trip guides, gold, silver and forex pages @mobile", async ({ page }) => {
+    await page.goto("/trip/");
+    await expect(page.locator(".gen li:visible")).toHaveCount(4);
+    await page.locator("details.more summary").click();
+    await expect(page.locator(".gen li:visible")).toHaveCount(18);
+    for (const m of ["gold", "silver"]) {
+      await page.goto(`/p/${m}/`);
+      await expect(page.locator(".gen table tr:visible")).toHaveCount(6);         // heading, India and 4 countries
+      await page.click("[data-more]");
+      expect(await page.locator(".gen table tr:visible").count()).toBeGreaterThan(15);
+    }
+    await page.goto("/forex.html");
+    const tips = page.locator("article:visible h3", { hasText: "Forex card for" });
+    await expect(tips).toHaveCount(4);
+    await page.locator(".tips-more summary").click();
+    await expect(tips).toHaveCount(9);
+  });
 });

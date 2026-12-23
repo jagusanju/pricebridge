@@ -586,7 +586,12 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
 .rank-list .rank__c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
 .rank-list .rank__d { min-width: 0; text-align: left; }
 .rank-list .rank__local { white-space: nowrap; }
-.rank-list .rank[hidden] { display: none; }
+.rank[hidden] { display: none; }
+.breakdown .rank-more, [data-fold] > .rank-more, #rulesMore .rank-more { margin: 10px 0 4px 4px; }
+.tips-more { margin-top: 14px; }
+.tips-more > summary { display: flex; width: fit-content; margin-bottom: 14px; cursor: pointer; list-style: none; }
+.tips-more > summary::-webkit-details-marker { display: none; }
+.tips-more[open] > summary > :first-child, .tips-more:not([open]) > summary > :last-child { display: none; }
 .rank-more { align-self: flex-start; margin: -4px 0 8px 10px; padding: 4px 0; border: 0; background: none; cursor: pointer;
   color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .grad--silver { background: linear-gradient(90deg, #8e9aaf, #cbd5e1 50%, #64748b); -webkit-background-clip: text; background-clip: text; }

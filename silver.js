@@ -187,8 +187,8 @@
         <div class="row"><span>GST (3% on silver${ind.making ? ", 5% on making" : ""})</span><span>+ ${inr(ind.gst)}</span></div>
       </div>
       <div class="gres__label">Buy abroad &amp; bring it home <small>tap a country for details</small></div>
-      ${rows.slice(0, 5).map(item).join("")}
-      ${rows.length > 5 ? `<details class="gres-more"><summary>Show all ${rows.length} countries</summary>${rows.slice(5).map(item).join("")}</details>` : ""}
+      ${rows.slice(0, 4).map(item).join("")}
+      ${rows.length > 4 ? `<details class="gres-more"><summary>Show ${rows.length - 4} more countries</summary>${rows.slice(4).map(item).join("")}</details>` : ""}
       ${ind.total - best.landed <= 0 ? `<div class="note"><span>💡</span><span>With VAT and customs duty, buying in India works out cheaper for this amount.${best.cu.eligible ? "" : " Short trips pay the high baggage rate on silver."}</span></div>` : ""}`;
   }
 

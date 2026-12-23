@@ -316,8 +316,26 @@
     </article>`;
   }
 
+  // ---------- Long country lists: the first few, then "Show more" ----------
+  // Extra rows carry data-extra and start hidden; the button sits inside the same [data-fold] box.
+  const ABROAD_SHOWN = 4;            // countries listed before "Show more"
+  const extra = (on, open) => (on ? ` data-extra${open ? "" : " hidden"}` : "");
+  function foldBtn(n, open = false) {
+    if (n < 1) return "";
+    return `<button class="rank-more" type="button" data-foldbtn="${n}" aria-expanded="${open}">${open ? tr("Show less") : tr("Show {n} more countries", { n })}</button>`;
+  }
+  let rankOpen = false;              // the breakdown's ranking stays open while you tap through countries
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-foldbtn]");
+    if (!b) return;
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.closest("[data-fold]").querySelectorAll("[data-extra]").forEach((x) => { x.hidden = !open; });
+    b.setAttribute("aria-expanded", String(open));
+    b.textContent = open ? tr("Show less") : tr("Show {n} more countries", { n: +b.dataset.foldbtn });
+    if (b.closest("#detailDialog")) rankOpen = open;
+  });
+
   // ---------- Not sold in India ----------
-  const ABROAD_SHOWN = 4;            // countries listed on a card before "Show more"
   const openRanks = new Set();       // cards whose full country list is open
   function abroadCardHTML(p, i) {
     const vi = variantIndex(p);
@@ -469,11 +487,12 @@
       <thead><tr><th>${tr("Country")}</th><th>${tr("Tax in shop price")}</th><th>${tr("Tourist refund")}</th><th>${tr("Notes")}</th></tr></thead>
       <tbody>
         <tr><td>🇮🇳 ${tr("India")}</td><td>${tr("18% GST included")}</td><td>—</td><td>${tr("MRP always includes GST")}</td></tr>
-        ${COUNTRIES.map((c) => `<tr><td>${c.flag} ${esc(c.name)}</td>
+        ${COUNTRIES.map((c, i) => `<tr${extra(i >= ABROAD_SHOWN)}><td>${c.flag} ${esc(c.name)}</td>
           <td>${c.taxIncluded ? (c.taxText ? esc(c.taxText) : tr("{n}% {tax} included", { n: c.vat, tax: esc(c.taxName) })) : c.salesTax === "province" ? tr("GST/HST added at checkout (5–15% by province)") : tr("Sales tax added at checkout (0–10% by state)")}</td>
           <td>${c.refund ? `✅ ${tr("~{n}% of price", { n: Math.round((c.vat / (100 + c.vat)) * c.refund.share * 100 * 10) / 10 })}` : `❌ ${tr("None")}`}</td>
           <td>${esc(c.refundNote)}</td></tr>`).join("")}
       </tbody>`;
+    $("#rulesMore").innerHTML = foldBtn(COUNTRIES.length - ABROAD_SHOWN);
   }
 
   // One line at the top of the settings panel that sums up what the prices assume
@@ -542,6 +561,8 @@
     const watched = !!state.watch[wkey(p, r.v)];
     const rank = [{ cc: "in", landed: r.inr, local: r.inr, cur: "INR" }, ...r.all.map((x) => ({ cc: x.cc, landed: x.landed, local: x.local, cur: x.c.cur, manual: x.e.m }))]
       .sort((a, b) => a.landed - b.landed);
+    // the 4 cheapest countries, plus India and the country being compared wherever they rank
+    const shown = new Set(["in", t && t.cc, ...rank.filter((x) => x.cc !== "in").slice(0, ABROAD_SHOWN).map((x) => x.cc)]);
     const compat = t ? compatFor(p, t.cc) : [];
     return `
       <div class="grabber"></div>
@@ -564,13 +585,13 @@
         ${p.variants.map((x, j) => `<button class="variant" data-act="variant" data-v="${j}" aria-pressed="${j === vi}">${esc(x.label)}</button>`).join("")}
       </div>` : ""}
 
-      <div class="breakdown breakdown--rank">
+      <div class="breakdown breakdown--rank" data-fold>
         <div class="breakdown__title">🌍 ${tr("Where is it cheapest?")} <small>${tr("landed cost in ₹ · tap a country")}</small></div>
         ${rank.map((x, i) => {
           const ci = cinfo(x.cc);
           const sel = t && x.cc === t.cc;
           const d = x.cc === "in" ? "" : r.inr - x.landed;
-          return `<button class="rank${sel ? " is-sel" : ""}${x.cc === "in" ? " is-india" : ""}" data-act="cc" data-cc="${x.cc}" ${x.cc === "in" ? "disabled" : ""}>
+          return `<button class="rank${sel ? " is-sel" : ""}${x.cc === "in" ? " is-india" : ""}" data-act="cc" data-cc="${x.cc}" ${x.cc === "in" ? "disabled" : ""}${extra(!shown.has(x.cc), rankOpen)}>
             <span class="rank__n">${i + 1}</span>
             <span class="rank__c">${ci.flag} ${esc(ci.short)}${x.manual ? ` <small>${tr("(manual)")}</small>` : ""}</span>
             <span class="rank__local">${esc(money(x.cur, x.local))}</span>
@@ -578,6 +599,7 @@
             <span class="rank__d ${d > 0 ? "is-good" : d < 0 ? "is-bad" : ""}">${x.cc === "in" ? tr("India") : (d > 0 ? "−" : "+") + inr(Math.abs(d))}</span>
           </button>`;
         }).join("")}
+        ${foldBtn(rank.filter((x) => !shown.has(x.cc)).length, rankOpen)}
       </div>
 
       ${waitHTML(r.v)}
@@ -857,6 +879,10 @@
       const isBest = r.best && r.best.cc === cc;
       return `<td class="${isBest ? "is-good" : ""}">${inr(x.landed)}${isBest ? " ★" : ""}</td>`;
     };
+    // countries that are cheapest for one of the products come first, so a ★ is never hidden
+    const wins = (c) => rows.some((r) => r.best && r.best.cc === c.code);
+    const list = COUNTRIES.filter((c) => rows.some((r) => r.all.some((a) => a.cc === c.code))).sort((a, b) => wins(b) - wins(a));
+    const first = Math.max(ABROAD_SHOWN, list.filter(wins).length);
     $("#compareBody").innerHTML = `
       <div class="grabber"></div>
       <div class="sheet__head">
@@ -864,16 +890,16 @@
         <div class="price__sub">${tr("Landed cost in ₹")}${state.refund ? ` · ${tr("with tourist refunds")}` : ""}${state.customs ? ` · ${tr("incl. customs")}` : ""} · ★ ${tr("cheapest")}</div></div>
         <div class="sheet__actions"><button class="icon-btn" data-close aria-label="${tr("Close")}">${I.close}</button></div>
       </div>
-      <div class="table-wrap">
+      <div data-fold><div class="table-wrap">
         <table class="cmp">
           <thead><tr><th></th>${rows.map((r) => `<th>${esc(r.p.name)}<br><small style="font-weight:500;color:var(--text-3)">${esc(r.v.label)}</small></th>`).join("")}</tr></thead>
           <tbody>
             <tr class="strong"><td>🇮🇳 ${tr("India")}</td>${rows.map((r) => `<td>${inr(r.inr)}</td>`).join("")}</tr>
-            ${COUNTRIES.map((c) => `<tr><td>${c.flag} ${esc(c.short)}</td>${rows.map((r) => cell(r, c.code)).join("")}</tr>`).join("")}
+            ${list.map((c, i) => `<tr${extra(i >= first)}><td>${c.flag} ${esc(c.short)}</td>${rows.map((r) => cell(r, c.code)).join("")}</tr>`).join("")}
             <tr class="strong"><td>${tr("Best saving")}</td>${rows.map((r) => r.best ? `<td class="${r.inr - r.best.landed > 0 ? "is-good" : "is-bad"}">${r.inr - r.best.landed > 0 ? "" : "−"}${inr(Math.abs(r.inr - r.best.landed))}<br><small>${r.best.c.flag} ${esc(r.best.c.short)}</small></td>` : "<td>—</td>").join("")}</tr>
           </tbody>
         </table>
-      </div>`;
+      </div>${foldBtn(list.length - first)}</div>`;
     $("#compareDialog").showModal();
   }
 
@@ -1190,7 +1216,7 @@
       else if (act === "basket") addToBasket(p, variantIndex(p), detail.cc);
       else if (act === "compare") { toggleCompare(p.id); openDetail(p.id, detail.cc); }
     });
-    dd.addEventListener("close", () => { detail = null; clearHash(); });
+    dd.addEventListener("close", () => { detail = null; rankOpen = false; clearHash(); });
 
     // Compare
     const cd = $("#compareDialog");
