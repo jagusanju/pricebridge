@@ -186,19 +186,19 @@ test.describe("celebrity look photos", () => {
   });
 
   test("named watches show the brand's own photo, from the brand's own image host", async ({ page }) => {
-    await page.route(/^https:\/\/(media\.rolex\.com|dynamicmedia\.audemarspiguet\.com|patek-res\.cloudinary\.com|media\.richardmille\.com|www-breitling\.eu\.saleor\.cloud|balenciaga\.dam\.kering\.com)\//,
+    await page.route(/^https:\/\/(media\.rolex\.com|dynamicmedia\.audemarspiguet\.com|patek-res\.cloudinary\.com|media\.richardmille\.com|www-breitling\.eu\.saleor\.cloud|balenciaga\.dam\.kering\.com|bottega-veneta\.dam\.kering\.com)\//,
       (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG, headers: { "Access-Control-Allow-Origin": "*" } }));
     await page.goto("/celebrities.html");
     const looks = await page.evaluate(() => window.PB_LOOKS.filter((l) => l.img).map((l) => ({ who: l.who, item: l.item, img: l.img })));
-    expect(looks.length).toBeGreaterThanOrEqual(19);                  // 5 before 22 Dec 2026, 13 Rolex/AP/Patek/RM/Breitling + Balenciaga added
+    expect(looks.length).toBeGreaterThanOrEqual(20);                  // 5 before 22 Dec 2026, 13 Rolex/AP/Patek/RM/Breitling + Balenciaga, Bottega Veneta (23 Dec)
     const OFFICIAL = ["media.rolex.com", "dynamicmedia.audemarspiguet.com", "patek-res.cloudinary.com", "media.richardmille.com",
-      "www.casio.com", "www.cartier.com", "img.alange-soehne.com", "www-breitling.eu.saleor.cloud", "balenciaga.dam.kering.com"];
+      "www.casio.com", "www.cartier.com", "img.alange-soehne.com", "www-breitling.eu.saleor.cloud", "balenciaga.dam.kering.com", "bottega-veneta.dam.kering.com"];
     for (const l of looks) {
       const u = new URL(l.img);
       expect(u.protocol, `${l.who}: ${l.item}`).toBe("https:");
       expect(OFFICIAL, `${l.who}: ${l.item} (${u.hostname}) is not a brand's own image host`).toContain(u.hostname);
     }
-    for (const item of ["Day-Date 40", "RM 67-02 Alexis Pinturault", "5968R-001", "67630BA", "Navitimer B01", "Triple S"]) {
+    for (const item of ["Day-Date 40", "RM 67-02 Alexis Pinturault", "5968R-001", "67630BA", "Navitimer B01", "Triple S", "Getaway Briefcase"]) {
       const card = page.locator("#looks .card", { hasText: item }).first();
       await card.scrollIntoViewIfNeeded();                                  // photos load lazily
       await expect(card.locator(".media img")).toHaveCount(1);

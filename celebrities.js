@@ -36,6 +36,7 @@
     watches2026: { pub: ESQ, date: "2026-12-11", url: "https://www.esquireindia.co.in/style/watches-and-jewellery/celebrity-watches-of-2026-srks-otsuka-ranbir-kapoors-jacob-co-chalamets-urban-jurgensen-more" },
     vdChelsea: { pub: "Pinkvilla", date: "2024-12-17", url: "https://www.pinkvilla.com/fashion/CelebFashion/vijay-deverakonda-steps-up-the-style-game-as-he-styles-his-formal-looks-with-a-cool-accessory-1363020" },
     diljitKolkata: { pub: ESQ, date: "2026-12-18", url: "https://www.esquireindia.co.in/style/watches-and-jewellery/diljit-dosanjh-kolkata-concert-audemars-piguet-royal-oak-watch-price-aura-india-tour-date" },
+    bagsDec: { pub: ESQ, date: "2026-12-07", url: "https://www.esquireindia.co.in/style/grooming/celebrity-bags-spotted-in-december-2026-ranbir-kapoor-haaland-more" },
     peaceHonours: { pub: "Free Press Journal", date: "2026-11-22", url: "https://www.freepressjournal.in/lifestyle/shah-rukh-khan-ranveer-singh-flaunt-luxury-watches-worth-nearly-5-crore-at-global-peace-honours-2026-in-mumbai" }
   };
   const SOUTH = new Set(["Jr NTR", "Allu Arjun", "Ram Charan", "Vijay Deverakonda", "Naga Chaitanya", "Akhil Akkineni", "Mammootty", "Samantha Ruth Prabhu", "Rashmika Mandanna"]);
@@ -59,6 +60,7 @@
     { who: "Shah Rukh Khan", type: "watch", brand: "Ōtsuka", item: "Ōtsuka watch (model not named)", price: "Not stated", seen: "Instagram, 2026", src: S.watches2026 },
     // ---- bags
     { who: "Alia Bhatt", type: "bag", brand: "Gucci", item: "Gucci handbag (model not named)", price: "About ₹2,40,000 (estimate)", seen: "Mumbai airport, July 2026", src: S.alia },
+    { who: "Ranbir Kapoor", type: "bag", brand: "Bottega Veneta", item: "Getaway Briefcase", price: "₹3,90,000", seen: "Carried with an Indian look, December 2026", src: S.bagsDec, img: "https://bottega-veneta.dam.kering.com/m/4cca1f2d74dfd960/Medium-766361V2HL18803_A.jpg?v=3", imgNote: "Black calfskin version shown — the exact colour wasn't reported" },
     { who: "Karan Aujla", type: "bag", brand: "Hermès", item: "HAC Birkin Multi Pocket bag", price: "Not stated", seen: "Instagram post", src: S.menbags },
     { who: "Karan Johar", type: "bag", brand: "Hermès", item: "HAC à Dos Multipockets backpack", price: "Not stated", seen: "Instagram, all-black look", src: S.menbags },
     { who: "Nita Ambani", type: "bag", brand: "Hermès", item: "Himalayan crocodile Birkin", price: "Launched at over $400,000", seen: "Reported to be in her collection", src: S.resale },
