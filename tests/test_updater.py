@@ -523,6 +523,24 @@ class DropAlerts(unittest.TestCase):
         self.assertNotIn("<entry>", xml)
         self.assertIn("No price drops in the last 30 days", read_text(os.path.join(self.tmp, "drops", "index.html")))
 
+    def test_generated_pages_wear_the_site_design(self):
+        """The alert and price-drop pages had their own bare style: no header, menu, fonts or cards (Dec 2026)."""
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_pages([self.phone()], self.fx, "2026-12-23T10:00:00+00:00", self.hist())
+        index = read_text(os.path.join(u.ROOT, "index.html"))
+        for path in ("p/test-phone", "p/test-phone/dubai", "trip", "trip/dubai", "drops"):
+            html = read_text(os.path.join(self.tmp, path, "index.html"))
+            for part in ('<header class="topbar">', 'class="section-tabs"', 'id="themeToggle"', '<footer class="footer">',
+                         'href="/pages.css?v=', 'src="/page.js?v='):
+                self.assertIn(part, html, path)
+            for asset in ("styles.css", "theme.css", "theme.js"):                # same version as the home page
+                self.assertIn("/" + re.search(re.escape(asset) + r"\?v=\d+", index).group(0), html, path)
+            self.assertNotIn("<style>", html, path)
+        drops = read_text(os.path.join(self.tmp, "drops", "index.html"))
+        self.assertIn("🌍 Cheaper abroad", drops)
+        self.assertNotIn("Cheaper in India", drops)                              # no empty sections
+        self.assertIn("🇦🇪 Dubai", drops)
+
     def test_product_page_links_its_feed(self):
         with mock.patch.object(u, "ROOT", self.tmp):
             u.write_pages([self.phone()], self.fx, "2026-12-23T10:00:00+00:00", self.hist())

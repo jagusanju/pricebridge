@@ -52,8 +52,52 @@ _cache = {}
 # Security headers for the generated static pages (GitHub Pages can't send HTTP headers,
 # so they go in <meta> tags). No inline scripts: the share-link forwarder lives in /p/go.js.
 PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; '
-                 'style-src \'unsafe-inline\'; img-src https: data:; base-uri \'none\'; form-action \'none\'; '
+                 'style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; '
+                 'img-src https: data:; base-uri \'none\'; form-action \'none\'; '
                  'upgrade-insecure-requests">\n<meta name="referrer" content="strict-origin-when-cross-origin">')
+
+
+# The generated pages wear the same header, menu, fonts and styles as the rest of the site.
+# styles.css / theme.css / theme.js versions follow index.html; bump PAGES_V when pages.css or page.js change.
+PAGES_V = 1
+
+
+def site_asset(name):
+    """/name?v=N with the version index.html uses."""
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "index.html"), encoding="utf-8") as f:
+        m = re.search(re.escape(name) + r"\?v=(\d+)", f.read())
+    return f"/{name}?v={m.group(1)}" if m else f"/{name}"
+
+
+SITE_HEAD = f"""<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{site_asset('styles.css')}">
+<link rel="stylesheet" href="{site_asset('theme.css')}">
+<link rel="stylesheet" href="/pages.css?v={PAGES_V}">
+<script src="{site_asset('theme.js')}"></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236d5efc'/><path d='M9 20l5-5 4 4 6-7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">"""
+SITE_NAV = (("/", "📱 Electronics"), ("/gold.html", "🪙 Gold"), ("/silver.html", "🥈 Silver"),
+            ("/celebrities.html", "⭐ Celebrity style"), ("/forex.html", "💳 Forex cards"), ("/trip/", "✈️ Trip guides"))
+
+
+def site_top(section="", wide=False):
+    """Everything from <body> to the start of the article. section: the menu entry this page belongs to."""
+    nav = "".join(f'<a href="{href}"{" aria-current=" + chr(34) + "page" + chr(34) if href == section else ""}>{label}</a>' for href, label in SITE_NAV)
+    return f"""<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="container topbar__inner">
+<a class="brand" href="/" aria-label="PriceBridge home"><span class="brand__logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l5-5 4 4 7-8"/></svg></span><span class="brand__name">Price<b>Bridge</b></span></a>
+<div class="topbar__actions"><button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode"><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+</div></header>
+<main id="main" class="container gen{' gen--wide' if wide else ''}">
+<div class="gen-nav"><nav class="section-tabs" aria-label="Sections">{nav}</nav></div>"""
+
+
+SITE_BOTTOM = f"""</main>
+<footer class="footer"><div class="container">© <span id="year">2026</span> PriceBridge · Made for smart shoppers · <a href="/">Electronics</a> · <a href="/drops/">Price drops</a> · <a href="/gold.html">Gold rates</a> · <a href="/forex.html">Forex cards</a></div></footer>
+<script src="/page.js?v={PAGES_V}"></script>
+</body></html>"""
 
 
 def ld_json(obj):
@@ -767,22 +811,18 @@ def write_gold_page(gold, fx, stamp):
 <meta property="og:title" content="Gold rate today — Dubai vs India"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ld_json(faq_ld)}</script>
-<style>body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}}
-main{{max-width:760px;margin:0 auto;padding:28px 16px}}a.btn{{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}}
-table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0;font-size:14px}}td,th{{padding:10px 12px;border-bottom:1px solid #e3e6ef;text-align:left}}small{{color:#8a90a6}}
-h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h2+p,h3+p{{margin-top:0;line-height:1.5}}
-@media (prefers-color-scheme:dark){{body{{background:#0b0d12;color:#f2f4fa}}table{{background:#14171f}}td,th{{border-color:#252a37}}}}</style>
-</head><body><main>
-<p><a href="/">← PriceBridge</a></p>
+{SITE_HEAD}
+</head>{site_top("/gold.html")}
+<p class="crumbs"><a href="/">← All products</a></p>
 <h1>Gold rate today: Dubai vs India and {len(rows) - 2} more countries</h1>
 <p>{e(desc)}</p>
-<table><tr><th>Country</th><th>24K per gram</th><th>22K per gram</th><th>24K, 10 g in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table>
-<p><a class="btn" href="/gold.html">Calculate jewellery &amp; customs duty →</a></p>
+<div class="scroll"><table><tr><th>Country</th><th>24K per gram</th><th>22K per gram</th><th>24K, 10 g in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table></div>
+<p><a class="btn btn--primary" href="/gold.html">Calculate jewellery &amp; customs duty →</a></p>
 {sec_html}
 <h2>Questions about buying gold abroad</h2>
 {faq_html}
 <p><small>Updated {stamp[:16].replace('T', ' ')} UTC. India: IBJA rate excl. 3% GST. Dubai: Dubai City of Gold suggested retail rate excl. VAT. Thailand: Gold Traders Association bar price. US, UK, Singapore, Australia, New Zealand, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Malaysia, Vietnam, South Korea, Saudi Arabia, Qatar, Oman: international gold price. Rates per gram, before making charges.</small></p>
-</main></body></html>
+{SITE_BOTTOM}
 """
     d = os.path.join(ROOT, "p", "gold")
     os.makedirs(d, exist_ok=True)
@@ -864,18 +904,15 @@ def write_silver_page(sv, fx, stamp):
 <link rel="canonical" href="{SITE}/p/silver/">
 <meta property="og:title" content="Silver rate today — India vs abroad"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image">
-<style>body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}}
-main{{max-width:760px;margin:0 auto;padding:28px 16px}}a.btn{{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}}
-table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0}}td,th{{padding:12px 14px;border-bottom:1px solid #e3e6ef;text-align:left}}small{{color:#8a90a6}}
-@media (prefers-color-scheme:dark){{body{{background:#0b0d12;color:#f2f4fa}}table{{background:#14171f}}td,th{{border-color:#252a37}}}}</style>
-</head><body><main>
-<p><a href="/">← PriceBridge</a></p>
+{SITE_HEAD}
+</head>{site_top("/silver.html")}
+<p class="crumbs"><a href="/">← All products</a></p>
 <h1>Silver rate today: India vs abroad</h1>
 <p>{e(desc)}</p>
-<table><tr><th>Country</th><th>999 silver per kg</th><th>≈ in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table>
-<p><a class="btn" href="/silver.html">Calculate VAT &amp; customs duty →</a></p>
+<div class="scroll"><table><tr><th>Country</th><th>999 silver per kg</th><th>≈ in rupees</th><th>vs India (incl. GST)</th></tr>{''.join(rows)}</table></div>
+<p><a class="btn btn--primary" href="/silver.html">Calculate VAT &amp; customs duty →</a></p>
 <p><small>Updated {stamp[:16].replace('T', ' ')} UTC. India: IBJA 999 silver rate excl. 3% GST. Other countries: international silver price before VAT and dealer premium. Silver bars and coins get no duty-free allowance when brought into India; use the calculator for duty.</small></p>
-</main></body></html>
+{SITE_BOTTOM}
 """
     d = os.path.join(ROOT, "p", "silver")
     os.makedirs(d, exist_ok=True)
@@ -1252,27 +1289,21 @@ def write_pages(products, fx, stamp, hist=None):
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ld_json(ld)}</script>
 {f'<script type="application/ld+json">{ld_json(faq_ld)}</script>' if faq else ''}
-<style>body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}}
-main{{max-width:760px;margin:0 auto;padding:28px 16px}}a.btn{{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}}
-table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0}}td,th{{padding:12px 14px;border-bottom:1px solid #e3e6ef;text-align:left}}
-img{{max-width:100%;border-radius:16px;background:#f5f5f7}}small{{color:#8a90a6}}
-h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h3+p{{margin-top:0;line-height:1.5}}
-@media (prefers-color-scheme:dark){{body{{background:#0b0d12;color:#f2f4fa}}table{{background:#14171f}}td,th{{border-color:#252a37}}}}</style>
-</head><body><main>
-<p><a href="/">← PriceBridge</a></p>
+{SITE_HEAD}
+</head>{site_top()}
+<p class="crumbs"><a href="/">← All products</a></p>
 <h1>{e(p['name'])} price: India vs abroad, in Indian rupees</h1>
 {f'<img src="{e(p["image"])}" alt="{e(p["name"])}" width="800" height="420">' if p.get('image') else ''}
 <p>{e(desc)}</p>
 <table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>You pay, in rupees</th></tr>{table}</table>
-<p><a class="btn" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
+<p><a class="btn btn--primary" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
 {f'<p>Compare with one country: ' + ' · '.join(f'<a href="/p/{e(p["id"])}/{country_slug(c)}/">{e(search_name(c))}</a>' for c in ROUTE_COUNTRIES if c in by_cc) + '</p>' if any(c in by_cc for c in ROUTE_COUNTRIES) else ''}
+{alert_box(f'/p/{p["id"]}/feed.xml', f'Hear when the {p["name"]} gets at least {FEED_DROP_PCT}% cheaper in India or abroad. Free, no sign-up.', '<a href="/drops/">See all recent price drops →</a>')}
 {f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + chr(10).join(sections) if sections else ''}
 {wait_html}
 {f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq_html else ''}
-<h2 id="alerts">Get an alert when the price drops</h2>
-<p>Add <a href="/p/{e(p['id'])}/feed.xml">{SITE}/p/{e(p['id'])}/feed.xml</a> to any feed reader app and you'll hear when the {e(p['name'])} gets at least {FEED_DROP_PCT}% cheaper in India or abroad. No sign-up. <a href="/drops/">All recent price drops</a></p>
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
-</main></body></html>
+{SITE_BOTTOM}
 """
         d = os.path.join(ROOT, "p", p["id"])
         os.makedirs(d, exist_ok=True)
@@ -1296,14 +1327,6 @@ h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h3+p
 ROUTE_COUNTRIES = SEARCH_ORDER[:8]          # Dubai, USA, Thailand, Singapore, UK, Japan, Malaysia, Hong Kong
 COUNTRY_SLUG = {"ae": "dubai", "us": "usa", "uk": "uk", "hk": "hong-kong", "nz": "new-zealand", "kr": "south-korea",
                 "sa": "saudi-arabia"}
-GEN_STYLE = """<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7fb;color:#0f1222}
-main{max-width:760px;margin:0 auto;padding:28px 16px}a{color:#4b3fe0}a.btn{display:inline-block;background:#6d5efc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:18px 0}td,th{padding:12px 14px;border-bottom:1px solid #e3e6ef;text-align:left}
-td.n,th.n{text-align:right;white-space:nowrap}tr.total td{font-weight:700}img{max-width:100%;border-radius:16px;background:#f5f5f7}small{color:#8a90a6}
-.verdict{font-size:18px;line-height:1.5;padding:16px 18px;border-radius:14px;background:#fff;border-left:6px solid #8a90a6}.verdict.yes{border-color:#14a44d}.verdict.no{border-color:#e5484d}
-h2{font-size:21px;margin:30px 0 8px}h3{font-size:16px;margin:20px 0 4px}h3+p{margin-top:0;line-height:1.5}li{margin:6px 0;line-height:1.5}
-.scroll{overflow-x:auto}.scroll table{min-width:560px}@media (max-width:520px){td,th{padding:9px 8px}.verdict{font-size:16px}}
-@media (prefers-color-scheme:dark){body{background:#0b0d12;color:#f2f4fa}a{color:#a99fff}table,.verdict{background:#14171f}td,th{border-color:#252a37}}</style>"""
 
 
 def country_slug(cc):
@@ -1351,7 +1374,7 @@ def route_verdict(p, f):
     return "no", f"No. The {name} costs about {money('in', -f['save'])} more in {where} than in India, before any customs duty."
 
 
-def gen_page(title, desc, canonical, body, lds=()):
+def gen_page(title, desc, canonical, body, lds=(), section="", wide=False):
     e = htmlmod.escape
     ld_tags = "".join(f'<script type="application/ld+json">{ld_json(x)}</script>\n' for x in lds)
     return f"""<!doctype html>
@@ -1366,10 +1389,10 @@ def gen_page(title, desc, canonical, body, lds=()):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}{canonical}">
 <meta property="og:image" content="{SITE}/og-image.png">
-{ld_tags}{GEN_STYLE}
-</head><body><main>
+{ld_tags}{SITE_HEAD}
+</head>{site_top(section, wide)}
 {body}
-</main></body></html>
+{SITE_BOTTOM}
 """
 
 
@@ -1437,7 +1460,7 @@ def write_route_pages(products, fx, stamp):
                                f"so the duty is about {money('in', f['duty'])} if it's the only thing you bring back."
                                if f["duty"] else f"At about {money('in', f['x'])}, the {name} is within it, so no duty is due "
                                "if it's the only thing you bring back.")))
-            body = f"""<p><a href="/">← PriceBridge</a> · <a href="/p/{e(p['id'])}/">{e(name)}: all countries</a> · <a href="/trip/{country_slug(cc)}/">Trip guide: {e(where)}</a></p>
+            body = f"""<p class="crumbs"><a href="/">← All products</a> · <a href="/p/{e(p['id'])}/">{e(name)}: all countries</a> · <a href="/trip/{country_slug(cc)}/">Trip guide: {e(where)}</a></p>
 <h1>{e(name)} price in {e(where)} vs India, in rupees</h1>
 {f'<img src="{e(p["image"])}" alt="{e(name)}" width="800" height="420">' if p.get('image') else ''}
 <p class="verdict {cls}">{e(verdict)}</p>
@@ -1446,7 +1469,7 @@ def write_route_pages(products, fx, stamp):
 {notes_html}
 <h2>Questions</h2>
 {''.join(f'<h3>{e(q)}</h3>{chr(10)}<p>{e(a)}</p>{chr(10)}' for q, a in faq)}
-<p><a class="btn" href="/#p={e(p['id'])}&amp;c={cc}">Change the card, state or tax settings →</a></p>
+<p><a class="btn btn--primary" href="/#p={e(p['id'])}&amp;c={cc}">Change the card, state or tax settings →</a></p>
 <p><small>Prices from official stores, {checked(stamp)}. Worked out like the full comparison with its default settings: local tax, the tourist tax refund where there is one, a {DEFAULT_CARD_FEE}% card fee at the mid-market rate, and India's baggage rules ({money('in', CUSTOMS_ALLOWANCE_INR)} duty-free per adult, about {CUSTOMS_DUTY:g}% duty above it), assuming this is the only thing you bring back.</small></p>"""
             slug = country_slug(cc)
             write_file(os.path.join("p", p["id"], slug), gen_page(title, desc, f"/p/{p['id']}/{slug}/", body, [faq_ld(faq)]))
@@ -1520,7 +1543,7 @@ def write_trip_pages(products, fx, stamp):
         title = f"What to buy in {where}: cheaper than India? Prices in rupees | PriceBridge"
         desc = answer + f" With {where}'s tax refund rules and India's customs allowance."
         others = " · ".join(f"<a href=\"/trip/{country_slug(c)}/\">{e(search_name(c))}</a>" for c in SEARCH_ORDER if c != cc)
-        body = f"""<p><a href="/">← PriceBridge</a> · <a href="/trip/">All trip guides</a></p>
+        body = f"""<p class="crumbs"><a href="/">← All products</a> · <a href="/trip/">All trip guides</a></p>
 <h1>Going to {e(where)}? What's cheaper than in India</h1>
 <p class="verdict {'yes' if worth else 'no'}">{e(answer)}</p>
 <h2>Worth buying in {e(where)}</h2>
@@ -1541,7 +1564,7 @@ def write_trip_pages(products, fx, stamp):
 <p>{others}</p>
 <p><small>Prices from official stores, {checked(stamp)}. Tourist refund and customs rules are simplified; check official guidance before you travel.</small></p>"""
         slug = country_slug(cc)
-        write_file(os.path.join("trip", slug), gen_page(title, desc, f"/trip/{slug}/", body, [faq_ld(faq)]))
+        write_file(os.path.join("trip", slug), gen_page(title, desc, f"/trip/{slug}/", body, [faq_ld(faq)], "/trip/"))
         urls.append(f"{SITE}/trip/{slug}/")
         summary.append((cc, len(worth), worth[0] if worth else None))
     items = "".join(
@@ -1549,14 +1572,14 @@ def write_trip_pages(products, fx, stamp):
         + (f"{n} product{'s' if n != 1 else ''} cheaper than in India, the most on the {e(best[0]['name'])} (about {e(money('in', best[1]['save']))})"
            if n else "nothing cheaper than in India after customs duty") + "</li>"
         for cc, n, best in summary)
-    body = f"""<p><a href="/">← PriceBridge</a></p>
+    body = f"""<p class="crumbs"><a href="/">← All products</a></p>
 <h1>Shopping abroad: what's cheaper than in India, country by country</h1>
 <p>Pick where you're going to see which phones, laptops, cameras and gadgets cost less there than in India once local tax, the tourist refund, card fees and Indian customs duty are counted.</p>
 <ul>{items}</ul>
 <p><small>Prices from official stores, {checked(stamp)}.</small></p>"""
     write_file("trip", gen_page("Shopping abroad: what's cheaper than in India? Trip guides | PriceBridge",
                                 "Which phones, laptops and gadgets cost less in Dubai, the USA, Thailand, Singapore and 14 more countries "
-                                "than in India, after tax refunds, card fees and customs duty.", "/trip/", body))
+                                "than in India, after tax refunds, card fees and customs duty.", "/trip/", body, section="/trip/"))
     return [f"{SITE}/trip/"] + urls
 
 
@@ -1648,6 +1671,53 @@ def text_slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "x"
 
 
+def alert_box(feed, intro, more):
+    """The "get an alert" steps. intro is plain text; more is our own HTML."""
+    e = htmlmod.escape
+    url = e(SITE + feed)
+    return f"""<section class="alertbox">
+<h2 id="alerts">Get an alert when the price drops</h2>
+<p>{e(intro)}</p>
+<ol>
+<li>Copy this address:
+<div class="feedline"><a href="{e(feed)}">{url}</a><button class="btn" type="button" data-copy="{url}" aria-live="polite">Copy address</button></div></li>
+<li>Paste it into any feed reader app (also called an RSS reader), such as Feedly or Inoreader.</li>
+<li>New price drops then show up in that app by themselves.</li>
+</ol>
+<p class="alertbox__more">{more}</p>
+</section>"""
+
+
+def flag(cc):
+    return "".join(chr(0x1F1E6 + ord(c) - 97) for c in ("gb" if cc == "uk" else cc))
+
+
+def drop_cards(drops, fx):
+    """One card per product, newest drop first, with a row for each size and country."""
+    e = htmlmod.escape
+    groups = {}
+    for d in drops:
+        groups.setdefault(d["p"]["id"], []).append(d)
+    cards = []
+    for ds in groups.values():
+        p = ds[0]["p"]
+        rows = []
+        for d in ds:
+            cc = d["cc"]
+            size = f" · {d['v']['label']}" if len(p["variants"]) > 1 else ""
+            in_price = None if p.get("notInIndia") else d["v"]["p"].get("in", {}).get("a")
+            inr = "" if cc == "in" else (f"≈ {money('in', landed_inr(cc, d['now'], fx))} with tax and card fee"
+                                         + (f" · {money('in', in_price)} in India" if in_price else ""))
+            rows.append(f"""<a class="droprow" href="{e(drop_link(d))}"><span class="droprow__where">{flag(cc)} {e(search_name(cc) if cc != 'in' else 'India')}{e(size)}</span><span class="droprow__pct">▼ {d['pct']:.0f}%</span>
+<span class="droprow__price"><b>{e(money(cc, d['now']))}</b> <s>{e(money(cc, d['was']))}</s></span><span class="droprow__day">{e(nice_date(d['day']))}</span>{f'<span class="droprow__inr">{e(inr)}</span>' if inr else ''}</a>""")
+        img = (f'<div class="media"><img src="{e(p["image"])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>'
+               if p.get("image") else "")
+        cards.append(f"""<article class="dropcard">{img}
+<div><div class="card__brand">{e(p['brand'])}</div><h3><a href="/p/{e(p['id'])}/">{e(p['name'])}</a></h3></div>
+{chr(10).join(rows)}</article>""")
+    return f'<div class="grid">{chr(10).join(cards)}</div>'
+
+
 def write_drop_feeds(products, hist, fx, stamp):
     """/drops.xml, /drops/ and /p/<id>/feed.xml (written for every product, so it can be followed before a drop)."""
     e = htmlmod.escape
@@ -1659,22 +1729,22 @@ def write_drop_feeds(products, hist, fx, stamp):
         atom_feed(f"/p/{p['id']}/feed.xml", f"{p['name']} price drops | PriceBridge",
                   f"Official-store price drops for the {p['name']} in India and abroad.", f"/p/{p['id']}/",
                   [d for d in drops if d["p"] is p], fx, stamp)
-    items = "".join(
-        f"<li><a href=\"{drop_link(d)}\">{e(t)}</a><br><small>{e(said)}</small></li>"
-        for d in drops[:FEED_MAX] for t, said in [drop_words(d, fx)])
-    body = f"""<p><a href="/">← PriceBridge</a></p>
+    shown = drops[:FEED_MAX]
+    lists = "".join(f"<h2>{head}</h2>\n{drop_cards(ds, fx)}\n" for head, ds in (
+        ("🇮🇳 Cheaper in India", [d for d in shown if d["cc"] == "in"]),
+        ("🌍 Cheaper abroad", [d for d in shown if d["cc"] != "in"])) if ds)
+    box = alert_box("/drops.xml", "Follow every drop on this page. Free, no sign-up, and nothing about you is stored.",
+                    'Only want one product? Open its page for an address of its own, or tap ♥ on it in the '
+                    '<a href="/">comparison</a> and we\'ll flag any drop on your next visit.')
+    body = f"""<p class="crumbs"><a href="/">← All products</a></p>
 <h1>Price drops</h1>
 <p>Official-store prices that fell by {FEED_DROP_PCT}% or more in the last {FEED_DAYS} days and are still that low, newest first.</p>
-{f'<ul>{items}</ul>' if items else '<p>No price drops in the last ' + str(FEED_DAYS) + ' days.</p>'}
-<h2 id="alerts">Get an alert when a price drops</h2>
-<p>No sign-up needed. Add one of these addresses to any feed reader app (they're often called RSS readers), and new drops show up there by themselves:</p>
-<ul><li>Every drop: <a href="/drops.xml">{SITE}/drops.xml</a></li>
-<li>One product: open its page and use the address under “Get an alert when the price drops”, for example <a href="/p/iphone-17/feed.xml">{SITE}/p/iphone-17/feed.xml</a></li></ul>
-<p>On the comparison itself, tap ♥ on a product and we'll flag any drop the next time you visit. Nothing about you is stored anywhere but your own browser.</p>
-<p><small>Prices {checked(stamp)}. A price that later goes back up drops off this list.</small></p>"""
+{box}
+{lists or f'<p>No price drops in the last {FEED_DAYS} days.</p>'}
+<p><small>Prices {checked(stamp)}. Rupee prices abroad count local tax, the tourist refund and a {DEFAULT_CARD_FEE}% card fee, before Indian customs duty. A price that goes back up leaves this list.</small></p>"""
     html = gen_page("Price drops on phones, laptops and gadgets, India and abroad | PriceBridge",
                     "Official-store price drops in India, Dubai, the USA and 16 more countries, with free alerts by feed. No sign-up.",
-                    "/drops/", body)
+                    "/drops/", body, wide=True)
     html = html.replace("</title>", '</title>\n<link rel="alternate" type="application/atom+xml" title="PriceBridge price drops" href="/drops.xml">', 1)
     write_file("drops", html)
     return [f"{SITE}/drops/"]

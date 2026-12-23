@@ -295,3 +295,33 @@ test.describe("product photo", () => {
     await expect(c.locator(".media[data-action]")).toHaveCount(0);
   });
 });
+
+test.describe("alert and price-drop pages match the site", () => {
+  test("the alert address can be copied @mobile", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => { window.copied = t; return Promise.resolve(); } } });
+    });
+    await page.goto("/p/iphone-17/#alerts");
+    const btn = page.locator(".alertbox [data-copy]");
+    await btn.click();
+    await expect(btn).toHaveText("✓ Copied");
+    expect(await page.evaluate(() => window.copied)).toBe("https://pricebridge.co.in/p/iphone-17/feed.xml");
+  });
+
+  test("they have the site's menu, dark mode and a readable current tab @mobile", async ({ page }) => {
+    await page.goto("/drops/");
+    await expect(page.locator(".section-tabs a")).toHaveCount(6);
+    const before = await page.locator("html").getAttribute("data-theme");
+    await page.click("#themeToggle");
+    const after = await page.locator("html").getAttribute("data-theme");
+    expect(after).not.toBe(before);
+    await page.goto("/trip/");                                                  // the choice carries over
+    await expect(page.locator("html")).toHaveAttribute("data-theme", after);
+    await expect(page.locator(".section-tabs a[aria-current=page]")).toHaveText("✈️ Trip guides");
+    await expect(page.locator(".section-tabs a[aria-current=page]")).toHaveCSS("color", "rgb(255, 255, 255)");
+    for (const path of ["/drops/", "/p/iphone-17/", "/p/gold/", "/p/silver/"]) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), path).toBe(false);
+    }
+  });
+});
