@@ -3,7 +3,7 @@ const { test, expect, openHome, png } = require("./helpers");
 
 const HOST = "https://img.example.com/";
 // iPhone 17 with a main photo and extra angles; `broken` ones fail to load
-async function withAngles(page, extra, broken = []) {
+async function withAngles(page, extra, broken = [], photo = { contentType: "image/png", body: png(300, 300, [60, 60, 240, 240]) }) {
   await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
     const res = await route.fetch(), text = await res.text();
     const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
@@ -12,7 +12,7 @@ async function withAngles(page, extra, broken = []) {
     await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
   });
   await page.route(`${HOST}**`, (route) => (broken.some((b) => route.request().url().endsWith(b)) ? route.abort()
-    : route.fulfill({ contentType: "image/png", headers: { "Access-Control-Allow-Origin": "*" }, body: png(300, 300, [60, 60, 240, 240]) })));
+    : route.fulfill({ ...photo, headers: { "Access-Control-Allow-Origin": "*" } })));
   await openHome(page, "/#p=iphone-17");
   await page.locator("#detailBody .media__zoom").click();
   await expect(page.locator("#viewerDialog")).toBeVisible();
@@ -86,6 +86,18 @@ test("photos that fail or aren't https links are left out", async ({ page }) => 
   await expect(page.locator(".viewer__count")).toHaveText("1 / 2");
   await page.locator(".viewer__next").click();
   await expect(shown(page)).toHaveAttribute("src", /side\.png$/);
+});
+
+test("a photo's near-white background blends into the page, so no box shows around it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });                           // no fade-in while the colours are read
+  // like Apple's photos: a #f5f5f7 panel behind the product
+  await withAngles(page, [], [], { contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#f5f5f7"/><rect x="60" y="60" width="180" height="180" fill="#222"/></svg>' });
+  await expect.poll(() => shown(page).evaluate((el) => el.naturalWidth)).toBe(300);
+  const photo = await shown(page).boundingBox();
+  const colour = async (x, y) => (await page.screenshot({ clip: { x, y, width: 4, height: 4 } })).toString("base64");
+  const side = Math.min(photo.width, photo.height);                               // the square photo, centred in its box
+  const left = photo.x + (photo.width - side) / 2, y = photo.y + photo.height / 2;
+  expect(await colour(left + side * 0.05, y)).toBe(await colour(left - 40, y));   // the photo's margin = the page beside it
 });
 
 test("no photo, no full-screen button", async ({ page }) => {

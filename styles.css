@@ -415,7 +415,7 @@ select:focus, .input-affix:focus-within { border-color: var(--accent); }
 .viewer__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viewer__count { font-size: 14px; color: #5a5e6e; font-variant-numeric: tabular-nums; }
 .viewer__stage { position: relative; flex: 1; min-height: 0; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; perspective: 1100px; background: #f5f5f7; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-.viewer__img { width: min(82vw, 900px); height: 84%; object-fit: contain; transition: transform .18s ease-out; will-change: transform; mix-blend-mode: multiply; }   /* multiply: a photo's white background disappears into the page */
+.viewer__img { width: min(82vw, 900px); height: 84%; object-fit: contain; transition: transform .18s ease-out; will-change: transform; mix-blend-mode: multiply; filter: brightness(1.045); }   /* a photo's white or near-white (Apple's #f5f5f7) background disappears into the page */
 .viewer.is-dragging .viewer__img { transition: none; }
 .viewer.is-dragging .viewer__stage { cursor: grabbing; }
 .viewer__prev, .viewer__next { position: absolute; top: calc(50% - 20px); display: none; }
