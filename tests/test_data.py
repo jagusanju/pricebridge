@@ -392,10 +392,10 @@ class SiteConfig(unittest.TestCase):
             self.assertNotRegex(hi, r"[<>]", en)
 
     def test_app_phrases_are_translated(self):
-        """Every phrase app.js passes to tr(), and every country/category/payment label, has a Hindi and a Telugu translation."""
+        """Every phrase app.js and viewer.js pass to tr(), and every country/category/payment label, has a Hindi and a Telugu translation."""
         import re
-        app = read_text(os.path.join(ROOT, "app.js"))
-        keys = set(re.findall(r'tr\(\s*"((?:[^"\\]|\\.)*)"', app))
+        app = read_text(os.path.join(ROOT, "app.js")) + read_text(os.path.join(ROOT, "viewer.js"))
+        keys = set(re.findall(r'tr\(\s*"((?:[^"\\]|\\.)*)"', app)) | {"Previous photo", "Next photo"}
         for m in re.finditer(r'tr\([^()]*?\?\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"', app):
             keys |= {m.group(1), m.group(2)}
         keys |= {c[k] for c in self.D["countries"] for k in ("name", "short") if c.get(k)}

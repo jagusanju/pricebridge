@@ -397,6 +397,20 @@ class ProductImage(unittest.TestCase):
         self.assertIn("render", u.pick_image(moto, "https://p4-ofp.static.pub/logo.png", None))
 
 
+class ExtraPhotos(unittest.TestCase):
+    def test_catalog_photos_must_be_https(self):
+        cat = {"products": [{"id": "x", "photos": ["https://img.example.com/a.png", "javascript:alert(1)"]}]}
+        self.assertEqual(len(sec.validate_catalog(cat)), 1)
+
+    def test_photos_are_lists_without_repeats(self):
+        with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
+            withs = [p for p in json.load(f)["products"] if "photos" in p]
+        self.assertGreater(len(withs), 5)
+        for p in withs:
+            self.assertIsInstance(p["photos"], list, p["id"])
+            self.assertEqual(len(set(p["photos"] + [p.get("image")])), len(p["photos"]) + 1, p["id"])
+
+
 class BankOffers(unittest.TestCase):
     """Apple India instant cashback, read from the offer data behind "Explore No Cost EMI and instant cashback"."""
     PAGE = ('<a href="/in/shop/financing/affordabilityData/overlay?ca=79900.00&amp;ece=true&amp;fae=true&amp;spn=MAAA4HN/A">x</a>'

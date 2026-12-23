@@ -217,11 +217,18 @@
   // Photos from hosts that allow it are measured and framed (frame.js keeps the list of hosts that don't).
   const measurable = (u) => typeof window.PB_MEASURABLE === "function" && window.PB_MEASURABLE(u);
   // action: what a click on the photo does. The card's "Full breakdown" button does the same for keyboards and screen readers.
-  function mediaHTML(p, cls = "media", action = "") {
+  function mediaHTML(p, cls = "media", action = "", inside = "") {
     return `<div class="${cls}"${action ? ` data-action="${action}"` : ""}>
       ${p.image ? `<img src="${esc(safeUrl(p.image, ""))}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" ${measurable(p.image) ? 'crossorigin="anonymous" data-frame' : ""} data-hide-broken>` : ""}
-      <div class="media__fallback">${ICONS[p.category] || ICONS.phone}</div>
+      <div class="media__fallback">${ICONS[p.category] || ICONS.phone}</div>${inside}
     </div>`;
+  }
+  // The breakdown's photo is a button that opens it full screen (viewer.js)
+  const photosOf = (p) => [p.image, ...(Array.isArray(p.photos) ? p.photos : [])].map((u) => (typeof u === "string" ? safeUrl(u, "") : "")).filter(Boolean);
+  function zoomBtn(p) {
+    const n = photosOf(p).length;
+    if (!n || !p.image) return "";
+    return `<button class="media__zoom" type="button" data-act="photos" aria-label="${tr("See the photo full screen")}"><span aria-hidden="true">⤢${n > 1 ? ` ${tr("{n} photos", { n })}` : ""}</span></button>`;
   }
 
   // ---------- Watchlist ----------
@@ -566,7 +573,7 @@
     const compat = t ? compatFor(p, t.cc) : [];
     return `
       <div class="grabber"></div>
-      ${mediaHTML(p, "media media--sheet")}
+      ${mediaHTML(p, "media media--sheet", "", zoomBtn(p))}
       <div class="sheet__head">
         <div>
           <div class="card__brand">${esc(p.brand)}</div>
@@ -1208,6 +1215,7 @@
       const act = b.dataset.act;
       if (act === "variant") { state.variant[p.id] = +b.dataset.v; openDetail(p.id, detail.cc); updateCard(p.id); }
       else if (act === "cc") openDetail(p.id, b.dataset.cc);
+      else if (act === "photos") window.PB_VIEWER.open(photosOf(p), p.name);
       else if (act === "share") share(p);
       else if (act === "copylink") copyShare(p);
       else if (act === "savecard") saveCard(p);

@@ -1803,7 +1803,7 @@ def main():
         if not variants:
             problems.append(f"{p['id']}: no comparable variants - product skipped")
             continue
-        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan", "notInIndia", "inRef", "next") if k in p}
+        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan", "notInIndia", "inRef", "next", "photos") if k in p}
         base.update(basis=p.get("basis", "list"), image=pick_image(p, image, prev.get(p["id"], {}).get("image")),
                     variants=variants)
         if p.get("source", {}).get("type", "").startswith("apple") and "in" in variants[0]["p"]:
