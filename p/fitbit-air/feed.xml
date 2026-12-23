@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://pricebridge.co.in/p/fitbit-air/feed.xml</id>
+  <title>Fitbit Air price drops | PriceBridge</title>
+  <subtitle>Official-store price drops for the Fitbit Air in India and abroad.</subtitle>
+  <link rel="self" href="https://pricebridge.co.in/p/fitbit-air/feed.xml"/>
+  <link href="https://pricebridge.co.in/p/fitbit-air/"/>
+  <updated>2026-12-17T00:00:00Z</updated>
+  <author><name>PriceBridge</name></author>
+  <entry>
+    <id>tag:pricebridge.co.in,2026:drop/fitbit-air/standard/us/2026-12-17</id>
+    <title>Fitbit Air: 10% cheaper in the USA ($89.99, was $99.99)</title>
+    <link href="https://pricebridge.co.in/p/fitbit-air/usa/"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <summary>Now $89.99 at the official store in the USA, down from $99.99 on 17 Dec 2026. That&#x27;s about ₹9,468 with local tax, the tourist refund and a 4.13% card fee; ₹13,999 in India, before customs duty.</summary>
+  </entry>
+</feed>

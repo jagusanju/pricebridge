@@ -212,6 +212,7 @@ def run():
     html += sorted(glob.glob(os.path.join(ROOT, "p", "*", "index.html")))
     html += sorted(glob.glob(os.path.join(ROOT, "p", "*", "*", "index.html")))     # one-country pages
     html += sorted(glob.glob(os.path.join(ROOT, "trip", "**", "index.html"), recursive=True))   # trip guides
+    html += sorted(glob.glob(os.path.join(ROOT, "drops", "index.html")))                        # price drops
     for path in html:
         check_html(path, bad)
     for path in glob.glob(os.path.join(ROOT, "*.js")) + glob.glob(os.path.join(ROOT, "p", "*.js")):

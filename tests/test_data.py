@@ -24,6 +24,7 @@ def read_text(path):
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import update_prices as u  # noqa: E402
+import build_site as b  # noqa: E402
 
 MIN_PRODUCTS = 50
 
@@ -499,6 +500,28 @@ class ProductPagesAndSitemap(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "p", pid, slug, "index.html")), f"{pid}/{slug}")
         for nav in ("index.html", "gold.html", "silver.html", "celebrities.html", "forex.html"):
             self.assertIn('href="trip/"', read_text(os.path.join(ROOT, nav)), nav)
+
+    def test_price_drop_feeds_are_published_and_followable(self):
+        import xml.etree.ElementTree as ET
+        sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
+        self.assertIn(f"{u.SITE}/drops/</loc>", sitemap)
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, "drops", "index.html")))
+        ET.parse(os.path.join(ROOT, "drops.xml"))                            # well-formed
+        for p in json.load(open(os.path.join(ROOT, "catalog.json"), encoding="utf-8"))["products"]:
+            feed = os.path.join(ROOT, "p", p["id"], "feed.xml")
+            self.assertTrue(os.path.isfile(feed), p["id"])                  # followable before any drop
+            self.assertIn(f'href="/p/{p["id"]}/feed.xml"', read_text(os.path.join(ROOT, "p", p["id"], "index.html")), p["id"])
+        self.assertIn('href="/drops.xml"', read_text(os.path.join(ROOT, "index.html")))
+        for f in ("drops.xml",):
+            self.assertIn(f, b.PUBLIC_FILES)
+        self.assertIn("drops", b.PUBLIC_DIRS)
+
+    def test_price_bot_commits_every_page_it_generates(self):
+        """The bot regenerated the trip guides every run but never committed them (Dec 2026), so they froze."""
+        wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
+        add = re.search(r"git add ([^\n]+)", wf).group(1).split()
+        for path in ("prices.js", "history.json", "sitemap.xml", "drops.xml", "p/", "trip/", "drops/"):
+            self.assertIn(path, add)
 
     def test_html_pages_load_their_scripts(self):
         for page, script in (("index.html", "app.js"), ("gold.html", "gold.js"), ("silver.html", "silver.js")):

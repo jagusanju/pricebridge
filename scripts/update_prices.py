@@ -1170,7 +1170,7 @@ def product_faq(p, v, rows, best, in_price):
     return faq
 
 
-def write_pages(products, fx, stamp):
+def write_pages(products, fx, stamp, hist=None):
     e = htmlmod.escape
     urls = [SITE + "/", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/", SITE + "/forex.html", SITE + "/celebrities.html"]
     for p in products:
@@ -1242,6 +1242,7 @@ def write_pages(products, fx, stamp):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/p/{p['id']}/">
+<link rel="alternate" type="application/atom+xml" title="{e(p['name'])} price drops" href="/p/{e(p['id'])}/feed.xml">
 <script src="/p/go.js"></script>
 <meta property="og:type" content="product"><meta property="og:site_name" content="PriceBridge">
 <meta property="og:title" content="{e(p['name'])} — India vs abroad price">
@@ -1268,6 +1269,8 @@ h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h3+p
 {f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + chr(10).join(sections) if sections else ''}
 {wait_html}
 {f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq_html else ''}
+<h2 id="alerts">Get an alert when the price drops</h2>
+<p>Add <a href="/p/{e(p['id'])}/feed.xml">{SITE}/p/{e(p['id'])}/feed.xml</a> to any feed reader app and you'll hear when the {e(p['name'])} gets at least {FEED_DROP_PCT}% cheaper in India or abroad. No sign-up. <a href="/drops/">All recent price drops</a></p>
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
 </main></body></html>
 """
@@ -1278,6 +1281,7 @@ h2{{font-size:21px;margin:30px 0 8px}}h3{{font-size:16px;margin:20px 0 4px}}h3+p
         urls.append(f"{SITE}/p/{p['id']}/")
     urls += write_route_pages(products, fx, stamp)
     urls += write_trip_pages(products, fx, stamp)
+    urls += write_drop_feeds(products, hist or {}, fx, stamp)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
@@ -1556,6 +1560,126 @@ def write_trip_pages(products, fx, stamp):
     return [f"{SITE}/trip/"] + urls
 
 
+# ---------------------------------------------------------------- price-drop alerts (feeds)
+# No accounts and no data about visitors: anyone can follow /drops.xml (every drop) or /p/<id>/feed.xml
+# (one product) in a feed reader and hear about a drop without opening the site. A drop is a fall of at
+# least FEED_DROP_PCT between two days the bot recorded, still in effect today. Big falls (more than half)
+# are left out as likely misreads; the price bot's own checks catch those.
+FEED_DROP_PCT = 3
+FEED_DAYS = 30
+FEED_MAX = 60
+
+
+def find_drops(products, hist, today):
+    """Price drops in the last FEED_DAYS that still hold, newest first, at most one per product/size/country."""
+    start = datetime.fromisoformat(today).toordinal() - FEED_DAYS
+    out = []
+    for p in products:
+        for v in p["variants"]:
+            for cc, e in v["p"].items():
+                if e.get("m") or e.get("stale"):
+                    continue
+                series = hist.get(f"{p['id']}|{v['label']}|{cc}", [])
+                for (d0, was), (d1, now) in reversed(list(zip(series, series[1:]))):
+                    if datetime.fromisoformat(d1).toordinal() <= start:
+                        break
+                    if was * 0.5 <= now <= was * (1 - FEED_DROP_PCT / 100):
+                        if e["a"] <= now * 1.005:          # still this low (or lower) today
+                            out.append({"p": p, "v": v, "cc": cc, "day": d1, "was": was, "now": now,
+                                        "pct": (was - now) / was * 100})
+                        break
+    out.sort(key=lambda d: (d["day"], d["pct"]), reverse=True)
+    return out
+
+
+def drop_link(d):
+    first = d["v"] is d["p"]["variants"][0]
+    return route_url(d["p"]["id"], d["cc"]) if first and d["cc"] in ROUTE_COUNTRIES else f"/p/{d['p']['id']}/"
+
+
+def drop_words(d, fx):
+    """(title, one-line summary) for a drop, in plain English."""
+    p, cc = d["p"], d["cc"]
+    name = f"{p['name']} ({d['v']['label']})" if len(p["variants"]) > 1 else p["name"]
+    where = "India" if cc == "in" else prose_name(cc)
+    title = f"{name}: {d['pct']:.0f}% cheaper in {where} ({money(cc, d['now'])}, was {money(cc, d['was'])})"
+    if cc == "in":
+        said = f"Now {money('in', d['now'])} at the official store in India, down from {money('in', d['was'])} on {nice_date(d['day'])}."
+    else:
+        x = landed_inr(cc, d["now"], fx)
+        in_price = None if p.get("notInIndia") else d["v"]["p"].get("in", {}).get("a")
+        said = (f"Now {money(cc, d['now'])} at the official store in {where}, down from {money(cc, d['was'])} on {nice_date(d['day'])}. "
+                f"That's about {money('in', x)} with local tax, the tourist refund and a {DEFAULT_CARD_FEE}% card fee"
+                + (f"; {money('in', in_price)} in India, before customs duty." if in_price else ", before customs duty."))
+    return title, said
+
+
+def atom_feed(path, title, subtitle, page, drops, fx, stamp):
+    e = htmlmod.escape
+    entries = []
+    for d in drops[:FEED_MAX]:
+        t, said = drop_words(d, fx)
+        tag = f"tag:pricebridge.co.in,2026:drop/{d['p']['id']}/{text_slug(d['v']['label'])}/{d['cc']}/{d['day']}"
+        entries.append(f"""  <entry>
+    <id>{e(tag)}</id>
+    <title>{e(t)}</title>
+    <link href="{SITE}{drop_link(d)}"/>
+    <updated>{d['day']}T00:00:00Z</updated>
+    <summary>{e(said)}</summary>
+  </entry>
+""")
+    updated = (drops[0]["day"] + "T00:00:00Z") if drops else stamp[:19].replace(" ", "T") + "Z"
+    xml = f"""<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>{SITE}{path}</id>
+  <title>{e(title)}</title>
+  <subtitle>{e(subtitle)}</subtitle>
+  <link rel="self" href="{SITE}{path}"/>
+  <link href="{SITE}{page}"/>
+  <updated>{updated}</updated>
+  <author><name>PriceBridge</name></author>
+{"".join(entries)}</feed>
+"""
+    with open(os.path.join(ROOT, path.lstrip("/")), "w", encoding="utf-8") as f:
+        f.write(xml)
+
+
+def text_slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "x"
+
+
+def write_drop_feeds(products, hist, fx, stamp):
+    """/drops.xml, /drops/ and /p/<id>/feed.xml (written for every product, so it can be followed before a drop)."""
+    e = htmlmod.escape
+    drops = find_drops(products, hist, stamp[:10])
+    atom_feed("/drops.xml", "PriceBridge: price drops", "Official-store price drops in India and 18 countries, checked every few hours.",
+              "/drops/", drops, fx, stamp)
+    for p in products:
+        os.makedirs(os.path.join(ROOT, "p", p["id"]), exist_ok=True)
+        atom_feed(f"/p/{p['id']}/feed.xml", f"{p['name']} price drops | PriceBridge",
+                  f"Official-store price drops for the {p['name']} in India and abroad.", f"/p/{p['id']}/",
+                  [d for d in drops if d["p"] is p], fx, stamp)
+    items = "".join(
+        f"<li><a href=\"{drop_link(d)}\">{e(t)}</a><br><small>{e(said)}</small></li>"
+        for d in drops[:FEED_MAX] for t, said in [drop_words(d, fx)])
+    body = f"""<p><a href="/">← PriceBridge</a></p>
+<h1>Price drops</h1>
+<p>Official-store prices that fell by {FEED_DROP_PCT}% or more in the last {FEED_DAYS} days and are still that low, newest first.</p>
+{f'<ul>{items}</ul>' if items else '<p>No price drops in the last ' + str(FEED_DAYS) + ' days.</p>'}
+<h2 id="alerts">Get an alert when a price drops</h2>
+<p>No sign-up needed. Add one of these addresses to any feed reader app (they're often called RSS readers), and new drops show up there by themselves:</p>
+<ul><li>Every drop: <a href="/drops.xml">{SITE}/drops.xml</a></li>
+<li>One product: open its page and use the address under “Get an alert when the price drops”, for example <a href="/p/iphone-17/feed.xml">{SITE}/p/iphone-17/feed.xml</a></li></ul>
+<p>On the comparison itself, tap ♥ on a product and we'll flag any drop the next time you visit. Nothing about you is stored anywhere but your own browser.</p>
+<p><small>Prices {checked(stamp)}. A price that later goes back up drops off this list.</small></p>"""
+    html = gen_page("Price drops on phones, laptops and gadgets, India and abroad | PriceBridge",
+                    "Official-store price drops in India, Dubai, the USA and 16 more countries, with free alerts by feed. No sign-up.",
+                    "/drops/", body)
+    html = html.replace("</title>", '</title>\n<link rel="alternate" type="application/atom+xml" title="PriceBridge price drops" href="/drops.xml">', 1)
+    write_file("drops", html)
+    return [f"{SITE}/drops/"]
+
+
 def main():
     catalog = json.load(open(CATALOG, encoding="utf-8"))
     bad = validate_catalog(catalog)
@@ -1601,7 +1725,7 @@ def main():
         f.write("/* Generated by scripts/update_prices.py - do not edit by hand. Edit catalog.json instead. */\n")
         f.write("window.PRICES = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     if fx:
-        write_pages(products, fx, stamp)
+        write_pages(products, fx, stamp, hist)
         write_gold_page(gold, fx, stamp)
         write_silver_page(silver, fx, stamp)
     print(f"\nWrote {len(products)} products (* = entered by hand, ~ = last known price)")

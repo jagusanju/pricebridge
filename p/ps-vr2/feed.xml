@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://pricebridge.co.in/p/ps-vr2/feed.xml</id>
+  <title>PlayStation VR2 price drops | PriceBridge</title>
+  <subtitle>Official-store price drops for the PlayStation VR2 in India and abroad.</subtitle>
+  <link rel="self" href="https://pricebridge.co.in/p/ps-vr2/feed.xml"/>
+  <link href="https://pricebridge.co.in/p/ps-vr2/"/>
+  <updated>2026-12-14T00:00:00Z</updated>
+  <author><name>PriceBridge</name></author>
+  <entry>
+    <id>tag:pricebridge.co.in,2026:drop/ps-vr2/standard/sg/2026-12-14</id>
+    <title>PlayStation VR2: 22% cheaper in Singapore (S$509, was S$649)</title>
+    <link href="https://pricebridge.co.in/p/ps-vr2/singapore/"/>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>Now S$509 at the official store in Singapore, down from S$649 on 14 Dec 2026. That&#x27;s about ₹34,855 with local tax, the tourist refund and a 4.13% card fee; ₹44,999 in India, before customs duty.</summary>
+  </entry>
+</feed>

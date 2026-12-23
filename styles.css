@@ -847,6 +847,8 @@ a.btn { text-decoration: none; text-align: center; justify-content: center; }
 
 /* Buy now or wait? */
 .waitbox { border: 1px solid var(--border); border-left: 5px solid var(--text-3); border-radius: var(--radius-sm); padding: 12px 14px; margin: 14px 0; background: var(--bg-elev); }
+.alertlink { margin: -4px 0 14px; font-size: 14px; }
+.alertlink a { color: var(--text-2); text-decoration: none; border-bottom: 1px dashed var(--border); }
 .waitbox--wait { border-left-color: #f5a524; }
 .waitbox--buy { border-left-color: var(--good); }
 .waitbox__title { font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }

@@ -462,6 +462,77 @@ class PriceDrops(unittest.TestCase):
         self.assertNotIn("lo", ps[0]["variants"][0]["p"]["in"])
 
 
+class DropAlerts(unittest.TestCase):
+    """Price-drop feeds: /drops.xml, /drops/ and /p/<id>/feed.xml, followed in a feed reader with no sign-up."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.fx = {"INR": 90.0, "USD": 1.0, "AED": 3.6725, **{c: 1.0 for c in set(u.CURRENCY.values()) - {"INR", "USD", "AED"}}}
+
+    def phone(self, ae=3399, us=899):
+        return {"id": "test-phone", "name": "Test <Phone>", "brand": "Acme",
+                "variants": [{"label": "256GB", "p": {"in": {"a": 99900}, "ae": {"a": ae}, "us": {"a": us}}}]}
+
+    def hist(self):
+        return {"test-phone|256GB|ae": [["2026-12-01", 3799], ["2026-12-10", 3799], ["2026-12-20", 3399]],
+                "test-phone|256GB|us": [["2026-12-01", 899], ["2026-12-20", 889]],          # 1%: a wobble, not a drop
+                "test-phone|256GB|in": [["2026-11-01", 109900], ["2026-11-10", 99900]]}    # too long ago
+
+    def test_finds_real_drops_only(self):
+        drops = u.find_drops([self.phone()], self.hist(), "2026-12-23")
+        self.assertEqual([(d["cc"], d["day"], d["was"], d["now"]) for d in drops], [("ae", "2026-12-20", 3799, 3399)])
+        self.assertAlmostEqual(drops[0]["pct"], 10.53, places=1)
+
+    def test_drop_that_was_undone_or_a_misread_is_left_out(self):
+        self.assertEqual(u.find_drops([self.phone(ae=3799)], self.hist(), "2026-12-23"), [])     # back up again
+        h = {"test-phone|256GB|ae": [["2026-12-19", 3799], ["2026-12-20", 1500]]}                  # more than half off
+        self.assertEqual(u.find_drops([self.phone(ae=1500)], h, "2026-12-23"), [])
+        p = self.phone()
+        p["variants"][0]["p"]["ae"]["m"] = True                                                    # entered by hand
+        self.assertEqual(u.find_drops([p], self.hist(), "2026-12-23"), [])
+
+    def test_feeds_and_page_are_written_safely(self):
+        with mock.patch.object(u, "ROOT", self.tmp):
+            urls = u.write_drop_feeds([self.phone()], self.hist(), self.fx, "2026-12-23T10:00:00+00:00")
+        self.assertEqual(urls, ["https://pricebridge.co.in/drops/"])
+        import xml.etree.ElementTree as ET
+        ns = {"a": "http://www.w3.org/2005/Atom"}
+        site = ET.parse(os.path.join(self.tmp, "drops.xml")).getroot()             # well-formed XML
+        entries = site.findall("a:entry", ns)
+        self.assertEqual(len(entries), 1)
+        title = entries[0].find("a:title", ns).text
+        self.assertEqual(title, "Test <Phone>: 11% cheaper in Dubai (AED 3,399, was AED 3,799)")
+        self.assertEqual(entries[0].find("a:link", ns).get("href"), "https://pricebridge.co.in/p/test-phone/dubai/")
+        self.assertIn("₹99,900 in India, before customs duty", entries[0].find("a:summary", ns).text)
+        one = ET.parse(os.path.join(self.tmp, "p", "test-phone", "feed.xml")).getroot()
+        self.assertEqual(len(one.findall("a:entry", ns)), 1)
+        page = os.path.join(self.tmp, "drops", "index.html")
+        html = read_text(page)
+        self.assertNotIn("<Phone>", html)
+        self.assertIn('href="/drops.xml"', html)
+        bad = []
+        sec.check_html(page, bad)
+        self.assertEqual(bad, [], bad)
+
+    def test_every_product_gets_a_feed_even_with_no_drops(self):
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_drop_feeds([self.phone(ae=3799)], {}, self.fx, "2026-12-23T10:00:00+00:00")
+        xml = read_text(os.path.join(self.tmp, "p", "test-phone", "feed.xml"))
+        self.assertIn("<feed xmlns=\"http://www.w3.org/2005/Atom\">", xml)
+        self.assertNotIn("<entry>", xml)
+        self.assertIn("No price drops in the last 30 days", read_text(os.path.join(self.tmp, "drops", "index.html")))
+
+    def test_product_page_links_its_feed(self):
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_pages([self.phone()], self.fx, "2026-12-23T10:00:00+00:00", self.hist())
+        html = read_text(os.path.join(self.tmp, "p", "test-phone", "index.html"))
+        self.assertIn('<link rel="alternate" type="application/atom+xml"', html)
+        self.assertIn('<h2 id="alerts">Get an alert when the price drops</h2>', html)
+        self.assertIn('href="/p/test-phone/feed.xml"', html)
+        self.assertIn("https://pricebridge.co.in/drops/", read_text(os.path.join(self.tmp, "sitemap.xml")))
+
+
 class BuyOrWait(unittest.TestCase):
     """"Should I buy now or wait?": facts from our own price history and yearly launch months, nothing guessed."""
     def series(self, values, start="2026-11-26"):

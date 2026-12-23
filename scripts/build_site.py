@@ -18,10 +18,10 @@ PUBLIC_FILES = [
     "index.html", "gold.html", "silver.html", "forex.html", "celebrities.html",
     "app.js", "data.js", "prices.js", "gold.js", "silver.js", "theme.js", "i18n.js", "forex.js", "celebrities.js", "frame.js", "sharecard.js",
     "styles.css", "theme.css",
-    "history.json", "og-image.png", "robots.txt", "sitemap.xml", "CNAME",
+    "history.json", "og-image.png", "robots.txt", "sitemap.xml", "drops.xml", "CNAME",
 ]
 PUBLIC_GLOBS = ["google*.html"]          # Search Console verification
-PUBLIC_DIRS = ["p", "trip", ".well-known"]
+PUBLIC_DIRS = ["p", "trip", "drops", ".well-known"]
 
 
 def build(out):

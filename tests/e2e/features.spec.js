@@ -241,3 +241,38 @@ test.describe("buy now or wait?", () => {
     await expect(page.locator("#waitBox")).toHaveCount(0);
   });
 });
+
+test.describe("price-drop alerts", () => {
+  test("the breakdown links to the product's alert sign-up, which explains the feed @mobile", async ({ page }) => {
+    await openHome(page, "/#p=iphone-17&v=256GB");
+    const link = page.locator(".alertlink a");
+    await expect(link).toHaveText("🔔 Get an alert when the price drops");
+    await expect(link).toHaveAttribute("href", "p/iphone-17/#alerts");
+    await link.click();
+    await expect(page.locator("#alerts")).toHaveText("Get an alert when the price drops");
+    await expect(page.locator("a[href='/p/iphone-17/feed.xml']")).toBeVisible();
+    await page.locator("a[href='/drops/']").first().click();
+    await expect(page.locator("h1")).toHaveText("Price drops");
+    await expect(page.locator("a[href='/drops.xml']")).toBeVisible();
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(wide).toBe(false);
+  });
+
+  test("feeds are served as valid Atom", async ({ page, request }) => {
+    for (const path of ["/drops.xml", "/p/iphone-17/feed.xml"]) {
+      const res = await request.get(path);
+      expect(res.ok(), path).toBe(true);
+      const xml = await res.text();
+      expect(xml).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
+      await page.goto("/");
+      const ok = await page.evaluate((x) => !new DOMParser().parseFromString(x, "application/xml").querySelector("parsererror"), xml);
+      expect(ok, path).toBe(true);
+    }
+  });
+
+  test("the alert link is translated", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("pb:lang", JSON.stringify("hi")));
+    await openHome(page, "/#p=iphone-17&v=256GB");
+    await expect(page.locator(".alertlink a")).toHaveText("🔔 कीमत गिरने पर सूचना पाएँ");
+  });
+});

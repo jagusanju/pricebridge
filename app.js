@@ -580,6 +580,7 @@
       </div>
 
       ${waitHTML(r.v)}
+      <p class="alertlink"><a href="p/${encodeURIComponent(p.id)}/#alerts">🔔 ${tr("Get an alert when the price drops")}</a></p>
       ${p.importBan ? `<div class="note note--ban"><span>⛔</span><span><b>${tr("Can't bring it home:")}</b> ${esc(BAN_TEXT())}</span></div>` : ""}
       ${t ? `
       <div class="big-verdict ${tone}">

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://pricebridge.co.in/p/pixel-11/feed.xml</id>
+  <title>Pixel 11 price drops | PriceBridge</title>
+  <subtitle>Official-store price drops for the Pixel 11 in India and abroad.</subtitle>
+  <link rel="self" href="https://pricebridge.co.in/p/pixel-11/feed.xml"/>
+  <link href="https://pricebridge.co.in/p/pixel-11/"/>
+  <updated>2026-12-16T00:00:00Z</updated>
+  <author><name>PriceBridge</name></author>
+  <entry>
+    <id>tag:pricebridge.co.in,2026:drop/pixel-11/256gb/au/2026-12-16</id>
+    <title>Pixel 11: 27% cheaper in Australia (A$1,099, was A$1,499)</title>
+    <link href="https://pricebridge.co.in/p/pixel-11/"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>Now A$1,099 at the official store in Australia, down from A$1,499 on 16 Dec 2026. That&#x27;s about ₹62,777 with local tax, the tourist refund and a 4.13% card fee; ₹89,999 in India, before customs duty.</summary>
+  </entry>
+</feed>

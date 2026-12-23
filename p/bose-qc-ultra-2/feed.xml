@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://pricebridge.co.in/p/bose-qc-ultra-2/feed.xml</id>
+  <title>Bose QuietComfort Ultra Headphones (2nd gen) price drops | PriceBridge</title>
+  <subtitle>Official-store price drops for the Bose QuietComfort Ultra Headphones (2nd gen) in India and abroad.</subtitle>
+  <link rel="self" href="https://pricebridge.co.in/p/bose-qc-ultra-2/feed.xml"/>
+  <link href="https://pricebridge.co.in/p/bose-qc-ultra-2/"/>
+  <updated>2026-12-12T00:00:00Z</updated>
+  <author><name>PriceBridge</name></author>
+  <entry>
+    <id>tag:pricebridge.co.in,2026:drop/bose-qc-ultra-2/standard/ca/2026-12-12</id>
+    <title>Bose QuietComfort Ultra Headphones (2nd gen): 4% cheaper in Canada (CA$479, was CA$499)</title>
+    <link href="https://pricebridge.co.in/p/bose-qc-ultra-2/"/>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <summary>Now CA$479 at the official store in Canada, down from CA$499 on 12 Dec 2026. That&#x27;s about ₹36,463 with local tax, the tourist refund and a 4.13% card fee; ₹37,900 in India, before customs duty.</summary>
+  </entry>
+  <entry>
+    <id>tag:pricebridge.co.in,2026:drop/bose-qc-ultra-2/standard/in/2026-12-11</id>
+    <title>Bose QuietComfort Ultra Headphones (2nd gen): 24% cheaper in India (₹37,900, was ₹49,900)</title>
+    <link href="https://pricebridge.co.in/p/bose-qc-ultra-2/"/>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>Now ₹37,900 at the official store in India, down from ₹49,900 on 11 Dec 2026.</summary>
+  </entry>
+  <entry>
+    <id>tag:pricebridge.co.in,2026:drop/bose-qc-ultra-2/standard/us/2026-12-04</id>
+    <title>Bose QuietComfort Ultra Headphones (2nd gen): 5% cheaper in the USA ($349, was $369)</title>
+    <link href="https://pricebridge.co.in/p/bose-qc-ultra-2/usa/"/>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>Now $349 at the official store in the USA, down from $369 on 4 Dec 2026. That&#x27;s about ₹36,717 with local tax, the tourist refund and a 4.13% card fee; ₹37,900 in India, before customs duty.</summary>
+  </entry>
+</feed>

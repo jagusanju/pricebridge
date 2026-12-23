@@ -56,7 +56,7 @@ jobs:
           python3 scripts/update_prices.py
           python3 scripts/security_check.py   # never publish pages that fail the security check
           python3 -m unittest discover -s tests -p 'test_*.py'   # never commit broken or implausible data
-          git add prices.js history.json sitemap.xml p/
+          git add prices.js history.json sitemap.xml drops.xml p/ trip/ drops/
           git commit -m "Update prices $(date -u +'%Y-%m-%d %H:%M UTC')" || { echo "Nothing to commit"; exit 0; }
           # If someone pushed while the update ran, put the new prices on top of their commits (no need to
           # fetch every price again) and re-check the combined result before publishing.
