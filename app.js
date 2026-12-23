@@ -216,8 +216,9 @@
   // ---------- Media ----------
   // Photos from hosts that allow it are measured and framed (frame.js keeps the list of hosts that don't).
   const measurable = (u) => typeof window.PB_MEASURABLE === "function" && window.PB_MEASURABLE(u);
-  function mediaHTML(p, cls = "media") {
-    return `<div class="${cls}">
+  // action: what a click on the photo does. The card's "Full breakdown" button does the same for keyboards and screen readers.
+  function mediaHTML(p, cls = "media", action = "") {
+    return `<div class="${cls}"${action ? ` data-action="${action}"` : ""}>
       ${p.image ? `<img src="${esc(safeUrl(p.image, ""))}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" ${measurable(p.image) ? 'crossorigin="anonymous" data-frame' : ""} data-hide-broken>` : ""}
       <div class="media__fallback">${ICONS[p.category] || ICONS.phone}</div>
     </div>`;
@@ -285,7 +286,7 @@
     const indiaWins = t && r.diff < 0 && Math.abs(r.diffPct) >= 1;
     return `
     <article class="card${drop ? " card--drop" : ""}" style="animation-delay:${Math.min(i, 12) * 30}ms" data-id="${esc(p.id)}">
-      ${mediaHTML(p)}
+      ${mediaHTML(p, "media", "photo")}
       ${drop ? `<div class="drop-flag">🔔 ${tr("Price drop since you saved it:")} ${esc(drop)}</div>` : ""}
       <div class="card__head">
         <div class="card__title">
@@ -1166,7 +1167,7 @@
       if (act === "variant") { state.variant[id] = +btn.dataset.v; updateCard(id); }
       else if (act === "ranks") { openRanks.has(id) ? openRanks.delete(id) : openRanks.add(id); updateCard(id); $(`#grid .card[data-id="${CSS.escape(id)}"] .rank-more`)?.focus(); }
       else if (act === "compare") toggleCompare(id);
-      else if (act === "detail") openDetail(id);
+      else if (act === "detail" || act === "photo") openDetail(id);
       else if (act === "basket") addToBasket(p, variantIndex(p), state.country);
       else if (act === "watch") { toggleWatch(p, variantIndex(p)); renderChips(); state.category === "watching" ? renderGrid() : updateCard(id); }
     });

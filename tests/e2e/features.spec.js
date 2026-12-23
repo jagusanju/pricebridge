@@ -276,3 +276,22 @@ test.describe("price-drop alerts", () => {
     await expect(page.locator(".alertlink a")).toHaveText("🔔 कीमत गिरने पर सूचना पाएँ");
   });
 });
+
+test.describe("product photo", () => {
+  test("clicking the photo opens the full breakdown @mobile", async ({ page }) => {
+    await openHome(page);
+    const first = page.locator("#grid .card").first();
+    const name = await first.locator(".card__name").textContent();
+    await first.locator(".media").click();
+    await expect(page.locator("#detailDialog")).toBeVisible();
+    await expect(page.locator("#detailTitle")).toHaveText(name);
+  });
+
+  test("not-sold-in-India cards have no breakdown, so their photo isn't clickable", async ({ page }) => {
+    await openHome(page);
+    await page.locator('[data-cat="notinindia"]').first().click();
+    const c = page.locator("#grid .card--abroad").first();
+    await expect(c).toBeVisible();
+    await expect(c.locator(".media[data-action]")).toHaveCount(0);
+  });
+});
