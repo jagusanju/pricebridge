@@ -30,6 +30,16 @@
 .gen .verdict.yes { border-left-color: var(--good); }
 .gen .verdict.no { border-left-color: var(--bad); }
 
+/* "Show more countries": a button for table rows, <details> for everything else */
+.gen tr[hidden] { display: none; }
+.gen button.more { display: flex; margin: -6px auto 20px; }
+details.more > summary { display: flex; list-style: none; width: fit-content; margin: 14px auto; cursor: pointer; color: var(--text); }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more[open] > summary > :first-child, details.more:not([open]) > summary > :last-child { display: none; }
+.dropcard details.more > summary { margin: 0 auto; }
+.dropcard details.more[open] { display: grid; gap: 12px; }
+.dropcard details.more .droprow + .droprow { margin-top: 12px; }
+
 /* Price-drop alert sign-up */
 .alertbox { margin: 32px 0; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(135deg, var(--accent-soft), transparent 65%), var(--bg-elev); box-shadow: var(--shadow); }
 .alertbox h2 { margin: 0 0 6px; scroll-margin-top: 110px; }

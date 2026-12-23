@@ -541,6 +541,21 @@ class DropAlerts(unittest.TestCase):
         self.assertNotIn("Cheaper in India", drops)                              # no empty sections
         self.assertIn("🇦🇪 Dubai", drops)
 
+    def test_long_country_lists_are_folded(self):
+        p = self.phone()
+        prices = {"us": 899, "ae": 3399, "sg": 800, "uk": 700, "au": 600, "ca": 500, "nz": 400, "jp": 300}
+        p["variants"][0]["p"] = {"in": {"a": 99900}, **{cc: {"a": a} for cc, a in prices.items()}}
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_pages([p], self.fx, "2026-12-23T10:00:00+00:00", {})
+        html = read_text(os.path.join(self.tmp, "p", "test-phone", "index.html"))
+        rows = re.findall(r"<tr( hidden)?><td>([^<]+)</td>", html)
+        self.assertEqual([bool(h) for h, _ in rows], [False] * 6 + [True] * 3)
+        self.assertEqual(rows[0][1], "India")
+        self.assertIn("★", rows[1][1])                                           # the cheapest is never hidden
+        self.assertIn(">Show 3 more countries</button>", html)
+        self.assertEqual(html.count('<details class="more">'), 1)
+        self.assertEqual(u.folded(["a", "b", "c", "d"], 3), "a\nb\nc\nd")       # no button for just one more
+
     def test_product_page_links_its_feed(self):
         with mock.patch.object(u, "ROOT", self.tmp):
             u.write_pages([self.phone()], self.fx, "2026-12-23T10:00:00+00:00", self.hist())

@@ -59,7 +59,7 @@ PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-sr
 
 # The generated pages wear the same header, menu, fonts and styles as the rest of the site.
 # styles.css / theme.css / theme.js versions follow index.html; bump PAGES_V when pages.css or page.js change.
-PAGES_V = 1
+PAGES_V = 2
 
 
 def site_asset(name):
@@ -1265,9 +1265,13 @@ def write_pages(products, fx, stamp, hist=None):
             wait_html = f"<h2>{e(q)}</h2>\n<p><strong>{e(head)}.</strong> {e(' '.join(said))}</p>"
         faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+        # India first, then the cheapest countries; the rest wait behind a button (page.js), so the page stays short
+        ranked = [r for r in rows if r[0] == "in"] + sorted((r for r in rows if r[0] != "in"), key=lambda r: r[2] or 0)
+        extra = len(ranked) - TABLE_SHOWN
+        extra = extra if extra > 1 else 0
         table = "".join(
-            f"<tr><td>{e(COUNTRY_NAME[cc])}{' ★' if best and cc == best[0] else ''}</td><td>{e(money(cc, a))}</td><td>{e(money('in', x)) if x and cc != 'in' else '—'}</td></tr>"
-            for cc, a, x in rows)
+            f"<tr{' hidden' if extra and i >= TABLE_SHOWN else ''}><td>{e(COUNTRY_NAME[cc])}{' ★' if best and cc == best[0] else ''}</td><td>{e(money(cc, a))}</td><td>{e(money('in', x)) if x and cc != 'in' else '—'}</td></tr>"
+            for i, (cc, a, x) in enumerate(ranked))
         ld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "brand": {"@type": "Brand", "name": p["brand"]},
               "image": p.get("image"), "description": desc,
               "offers": {"@type": "AggregateOffer", "priceCurrency": "INR", "lowPrice": round(min(x for _, _, x in rows if x) if fx else in_price),
@@ -1296,10 +1300,11 @@ def write_pages(products, fx, stamp, hist=None):
 {f'<img src="{e(p["image"])}" alt="{e(p["name"])}" width="800" height="420">' if p.get('image') else ''}
 <p>{e(desc)}</p>
 <table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>You pay, in rupees</th></tr>{table}</table>
+{f'<button class="btn more" type="button" data-more aria-expanded="false">Show {extra} more countries</button>' if extra else ''}
 <p><a class="btn btn--primary" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
 {f'<p>Compare with one country: ' + ' · '.join(f'<a href="/p/{e(p["id"])}/{country_slug(c)}/">{e(search_name(c))}</a>' for c in ROUTE_COUNTRIES if c in by_cc) + '</p>' if any(c in by_cc for c in ROUTE_COUNTRIES) else ''}
 {alert_box(f'/p/{p["id"]}/feed.xml', f'Hear when the {p["name"]} gets at least {FEED_DROP_PCT}% cheaper in India or abroad. Free, no sign-up.', '<a href="/drops/">See all recent price drops →</a>')}
-{f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + chr(10).join(sections) if sections else ''}
+{f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + folded(sections, SECTIONS_SHOWN) if sections else ''}
 {wait_html}
 {f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq_html else ''}
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
@@ -1671,6 +1676,20 @@ def text_slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "x"
 
 
+TABLE_SHOWN = 6       # rows on a product page before "Show more countries": India and the 5 cheapest
+SECTIONS_SHOWN = 3    # country paragraphs
+DROPS_SHOWN = 3       # rows on a price-drops card
+
+
+def folded(items, shown, what="countries"):
+    """The first few items, with the rest behind a "Show more" that works without JavaScript."""
+    if len(items) <= shown + 1:                  # not worth a click for one more
+        return "\n".join(items)
+    rest = items[shown:]
+    return ("\n".join(items[:shown]) + f'\n<details class="more"><summary class="btn"><span>Show {len(rest)} more {what}</span>'
+            '<span>Show fewer</span></summary>\n' + "\n".join(rest) + "\n</details>")
+
+
 def alert_box(feed, intro, more):
     """The "get an alert" steps. intro is plain text; more is our own HTML."""
     e = htmlmod.escape
@@ -1714,7 +1733,7 @@ def drop_cards(drops, fx):
                if p.get("image") else "")
         cards.append(f"""<article class="dropcard">{img}
 <div><div class="card__brand">{e(p['brand'])}</div><h3><a href="/p/{e(p['id'])}/">{e(p['name'])}</a></h3></div>
-{chr(10).join(rows)}</article>""")
+{folded(rows, DROPS_SHOWN, "drops")}</article>""")
     return f'<div class="grid">{chr(10).join(cards)}</div>'
 
 

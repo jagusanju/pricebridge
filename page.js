@@ -1,4 +1,4 @@
-/* Generated pages (/p/, /trip/, /drops/): dark-mode button, "Copy" button for alert addresses, footer year. */
+/* Generated pages (/p/, /trip/, /drops/): dark-mode button, "Copy" button for alert addresses, "Show more countries", footer year. */
 (function () {
   "use strict";
   var toggle = document.getElementById("themeToggle"), root = document.documentElement;
@@ -9,6 +9,17 @@
   });
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
+
+  // "Show N more countries" under a price table
+  document.querySelectorAll("[data-more]").forEach(function (btn) {
+    var rows = btn.previousElementSibling.querySelectorAll("tr[hidden]"), label = btn.textContent;
+    btn.addEventListener("click", function () {
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      rows.forEach(function (r) { r.hidden = !open; });
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Show fewer" : label;
+    });
+  });
 
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
     var label = btn.textContent;

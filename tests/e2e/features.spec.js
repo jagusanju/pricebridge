@@ -325,3 +325,21 @@ test.describe("alert and price-drop pages match the site", () => {
     }
   });
 });
+
+test("a product page shows a few countries first, and the rest on a click @mobile", async ({ page }) => {
+  await page.goto("/p/galaxy-watch-9/");
+  const rows = page.locator(".gen table tr:visible");
+  await expect(rows).toHaveCount(7);                                            // heading, India and the 5 cheapest
+  const btn = page.locator("[data-more]");
+  await expect(btn).toHaveText(/^Show \d+ more countries$/);
+  await btn.click();
+  expect(await rows.count()).toBeGreaterThan(10);
+  await expect(btn).toHaveText("Show fewer");
+  await btn.click();
+  await expect(rows).toHaveCount(7);
+
+  const text = page.locator("details.more"), h3 = text.locator("h3").first();
+  await expect(h3).toBeHidden();
+  await text.locator("summary").click();
+  await expect(h3).toBeVisible();
+});
