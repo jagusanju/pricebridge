@@ -1571,7 +1571,7 @@
       "category": "tv",
       "gst": 18,
       "basis": "store",
-      "note": "Sony's US store blocks automated price checks, so the US price is entered by hand. Large TVs are hard to carry as baggage and US warranty is not valid in India. TVs above 32\" are in the 18% GST slab.",
+      "note": "Sony's US store blocks automated price checks, so the US price is entered by hand. Large TVs are hard to carry as baggage and US warranty is not valid in India. TVs above 32\" are in the 18% GST slab. While Sony's India store (ShopAtSC) is closed, the India price is Sony India's official MRP from sony.co.in, entered by hand; Sony Centers often sell for less.",
       "variants": [
         {
           "label": "65\"",
@@ -1581,7 +1581,9 @@
           },
           "in": {
             "type": "shopify",
-            "url": "https://shopatsc.com/products/k-65xr80m2-in5"
+            "url": "https://shopatsc.com/products/k-65xr80m2-in5",
+            "manual": 459900,
+            "page": "https://www.sony.co.in/bravia/products/bravia-8m2-xr80m2/buy"
           }
         }
       ],
@@ -1646,13 +1648,15 @@
       "category": "camera",
       "gst": 18,
       "basis": "store",
-      "note": "Popular vlogging camera. Sony's US store blocks automated price checks, so the US price is entered by hand.",
+      "note": "Popular vlogging camera. Sony's US store blocks automated price checks, so the US price is entered by hand. While Sony's India store (ShopAtSC) is closed, the India price is Sony India's official MRP from sony.co.in, entered by hand; Sony Centers often sell for less.",
       "variants": [
         {
           "label": "Kit",
           "in": {
             "type": "shopify",
-            "url": "https://shopatsc.com/products/zv-e10m2k-bq-in5"
+            "url": "https://shopatsc.com/products/zv-e10m2k-bq-in5",
+            "manual": 109990,
+            "page": "https://www.sony.co.in/electronics/interchangeable-lens-cameras/zv-e10m2/buy/zv-e10m2k-bq-in5"
           },
           "th": {
             "type": "shopify",

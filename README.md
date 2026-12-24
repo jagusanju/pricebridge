@@ -74,7 +74,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Galaxy S26, S26+, S26 Ultra, Z Fold8, Z Flip8, Buds4 Pro | samsung.com/in | samsung.com/us | samsung.com/ae, /sg, /uk, /th, /au, /nz, /ca, /jp (S26/S26+ not in Australia) |
 | LG OLED C6 | lg.com/in | lg.com/us | — |
 | Samsung QN90F TV | entered by hand | samsung.com/us | — |
-| Sony BRAVIA 8 II, WH-1000XM6 | shopatsc.com (Sony India) | entered by hand (Sony US blocks automated access) | — |
+| Sony BRAVIA 8 II, WH-1000XM6 | shopatsc.com (Sony India); MRP from sony.co.in, entered by hand, while it is closed | entered by hand (Sony US blocks automated access) | — |
 | Nintendo Switch 2 (Not sold in India tab) | — (grey-import price shown for reference) | nintendo.com | Canada: nintendo.com/en-ca; UK, Singapore, Japan (multi-language model), France/Germany/Italy/Spain (€499.99 EU RRP): official prices entered by hand |
 | Apple Vision Pro (Not sold in India tab) | — | apple.com | apple.com/ae, /sg, /uk, /au, /ca, /jp |
 | Ray-Ban Meta Gen 2 | entered by hand (Meta/Ray-Ban block automated access) | entered by hand | — |
@@ -85,7 +85,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | ROG Xbox Ally X | rog.asus.com/in | rog.asus.com/us | UK, UAE (me-en), Thailand, Australia, Canada, Japan, France, Germany: rog.asus.com |
 | PlayStation Portal, PS VR2 | shopatsc.com (Sony India) | — (PlayStation Direct hides prices) | Singapore: store.sony.com.sg, Thailand: store.sony.co.th |
 | Sony WF-1000XM6 | shopatsc.com (Sony India) | — | Singapore: store.sony.com.sg |
-| Sony ZV-E10 II, a6700 | shopatsc.com (Sony India) | entered by hand | Thailand: store.sony.co.th (ZV-E10 II) |
+| Sony ZV-E10 II, a6700 | shopatsc.com (Sony India); MRP from sony.co.in, entered by hand, while it is closed | entered by hand | Thailand: store.sony.co.th (ZV-E10 II) |
 | GoPro HERO13 Black | videolinks.com (Indian retailer — GoPro doesn't sell direct) | gopro.com | UK, Australia, NZ, Canada, Japan, France, Germany, Italy, Spain: gopro.com |
 | DJI Osmo Pocket 3, Action 6, Nano | videolinks.com (Indian retailer — DJI doesn't sell direct) | us.store.dji.com | — |
 | Insta360 X5 | insta360india.com | store.insta360.com | Singapore, Australia, Canada, Japan, France, Germany, Italy, Spain: store.insta360.com |
