@@ -105,6 +105,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Studio Display XDR | apple.com/in | apple.com | Apple's store in all 18 other countries |
 | Galaxy Watch9 (Bluetooth) | samsung.com/in (product page data) | samsung.com/us | Samsung's own store in the other countries (not Korea) |
 | Fujifilm X100VI | fujifilmxindia.com (Fujifilm India's own store) | shopusa.fujifilm-x.com (entered by hand — store blocks automated checks) | — |
+| Fujifilm X-T6 (body) | fujifilmxindia.com (Fujifilm India's own store) | shopusa.fujifilm-x.com (entered by hand — store blocks automated checks) | — |
 | Longchamp Le Pliage Original | longchamp.com/in | longchamp.com/us | longchamp.com: Singapore, UK, Australia, Canada, Japan, France, Germany, Italy, Spain, Hong Kong, Malaysia, Korea (UAE, Saudi, Thailand, NZ and Vietnam open Longchamp's Taiwan shop, so they're left out) |
 | Oura Ring 4 | MRP from Croma (Oura's India retailer), entered by hand: Croma blocks automated price checks | ouraring.com (lowest finish) | — (Oura's store sets the country by visitor location) |
 | Galaxy Ring | samsung.com/in | samsung.com/us | Samsung's own store in the other countries (not the UK, where it isn't sold, or Korea) |

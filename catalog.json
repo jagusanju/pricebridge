@@ -1812,6 +1812,48 @@
       ]
     },
     {
+      "id": "fujifilm-x-t6",
+      "name": "Fujifilm X-T6 (body)",
+      "brand": "Fujifilm",
+      "category": "camera",
+      "gst": 18,
+      "basis": "store",
+      "note": "40 MP APS-C mirrorless camera with 8K video, launched December 2026. Compared body-only in black. India price read live from Fujifilm India's store; US price is the regular price at Fujifilm's US store, entered by hand (the store blocks automated price checks).",
+      "image": "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X-T6_front_CMOS_black.jpg?v=1797228605",
+      "pinImage": true,
+      "variants": [
+        {
+          "label": "Body",
+          "in": {
+            "type": "shopify",
+            "url": "https://fujifilmxindia.com/products/fujifilm-x-t6",
+            "variant": "Black / Body"
+          },
+          "us": {
+            "manual": 2099.95,
+            "page": "https://shopusa.fujifilm-x.com/x-t6-x-t6/"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Works the same in India. If you use a plug-in charger, check its label says 100–240 V and use a plug adapter."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Fujifilm India may not cover a camera bought abroad under warranty."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Spare lithium batteries must go in cabin baggage, not checked bags."
+        }
+      ]
+    },
+    {
       "id": "fujifilm-x100vi", "photos": ["https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__NANAME_left_Silver.png?v=1773036772", "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__leftSide_Silver.png?v=1773036772", "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__bottom_Silver.png?v=1773036772", "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__NANAME_left_Black.png?v=1773036772"], 
       "name": "Fujifilm X100VI",
       "brand": "Fujifilm",
