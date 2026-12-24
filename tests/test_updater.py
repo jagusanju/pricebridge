@@ -411,6 +411,24 @@ class ExtraPhotos(unittest.TestCase):
             self.assertEqual(len(set(p["photos"] + [p.get("image")])), len(p["photos"]) + 1, p["id"])
 
 
+class View3D(unittest.TestCase):
+    """Links to the brands' own 3D viewers; their model files are never loaded on this site."""
+    SITES = {"Apple": "https://www.apple.com/in/", "Samsung": "https://www.samsung.com/in/", "Google": "https://store.google.com/us/product/"}
+
+    def test_links_go_to_the_brands_own_page_and_not_to_a_model_file(self):
+        with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
+            withs = [p for p in json.load(f)["products"] if "view3d" in p]
+        self.assertGreater(len(withs), 5)
+        for p in withs:
+            self.assertTrue(p["view3d"].startswith(self.SITES[p["brand"]]), p["id"])
+            self.assertIn("#", p["view3d"], f"{p['id']}: link straight to the viewer")
+            self.assertNotRegex(p["view3d"], r"\.(glb|gltf|usdz)", p["id"])
+
+    def test_link_must_be_https(self):
+        cat = {"products": [{"id": "x", "view3d": "javascript:alert(1)"}]}
+        self.assertEqual(len(sec.validate_catalog(cat)), 1)
+
+
 class BankOffers(unittest.TestCase):
     """Apple India instant cashback, read from the offer data behind "Explore No Cost EMI and instant cashback"."""
     PAGE = ('<a href="/in/shop/financing/affordabilityData/overlay?ca=79900.00&amp;ece=true&amp;fae=true&amp;spn=MAAA4HN/A">x</a>'

@@ -231,6 +231,12 @@
     return `<button class="media__zoom" type="button" data-act="photos" aria-label="${tr("See the photo full screen")}"><span aria-hidden="true">⤢${n > 1 ? ` ${tr("{n} photos", { n })}` : ""}</span></button>`;
   }
 
+  // The brand's own 3D viewer, on the brand's site: their terms don't let us show their 3D models here
+  function view3dLink(p) {
+    const url = typeof p.view3d === "string" ? safeUrl(p.view3d, "") : "";
+    return url ? `<a class="view3d" href="${esc(url)}" target="_blank" rel="noopener"><span aria-hidden="true">🧊</span> ${tr("View in 3D on {brand}'s site", { brand: esc(p.brand) })} <span aria-hidden="true">↗</span></a>` : "";
+  }
+
   // ---------- Watchlist ----------
   const wkey = (p, v) => `${p.id}|${v.label}`;
   function watchDrop(r) {
@@ -574,6 +580,7 @@
     return `
       <div class="grabber"></div>
       ${mediaHTML(p, "media media--sheet", "", zoomBtn(p))}
+      ${view3dLink(p)}
       <div class="sheet__head">
         <div>
           <div class="card__brand">${esc(p.brand)}</div>

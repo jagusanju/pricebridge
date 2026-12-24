@@ -130,6 +130,8 @@ Add an entry to `catalog.json`:
   "offers": [{ "text": "₹4,000 instant discount with HDFC cards", "url": "https://www.apple.com/in/shop/..." }]
 }
 ```
+`"view3d"` is an optional link to the brand's own page with a 3D viewer, opened from the breakdown ("View in 3D on Apple's site"). Link straight to the viewer, check that it really spins, and never load the brand's 3D model file on this site: Apple's and Samsung's terms don't allow it.
+
 Source types: `apple_metrics` (iPhone, iPad), `apple_pricekey` (Mac, Watch — regex on price keys), `apple_product` (single-price items), `samsung` (`slug` + `model` prefix; optional `section` such as `tablets` or `audio-sound`, `usModel` to pick one model from a shared US page, `single` for one-size products). For `"basis": "store"` products, each variant lists a page per country (`us`, `in`, `ae`, `sg`, `uk`, `th`): `jsonld` (schema.org product data; `sku` picks the size/bundle), `shopify` (`variant` picks a variant by its title), `google` (Google Store price box), `regex` (`pattern` + optional `first` N matches), or `{"manual": price}`. A page with both `url` and `manual` uses the manual price only when the page can't be read and there's no earlier price. The shop's share image is used as the photo unless the product has `"pinImage": true`, which keeps the catalog `image` (for shops that share a logo). Optional `"photos"`: more official angles for the full-screen photo viewer (`viewer.js`), product shots only (no banners or people).
 `compat.cc` is a country code (`us`, `ae`, `sg`, `uk`, `th`, `au`, `nz`), a list, or `"*"`; `level` is `ok`, `warn` or `no`.
 

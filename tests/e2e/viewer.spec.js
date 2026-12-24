@@ -105,3 +105,32 @@ test("no photo, no full-screen button", async ({ page }) => {
   await expect(page.locator("#detailBody .media--sheet > img")).toHaveCount(0);
   await expect(page.locator("#detailBody .media__zoom")).toBeHidden();
 });
+
+// iPhone 17 with this 3D link, in the breakdown
+async function with3d(page, view3d, hash = "/#p=iphone-17") {
+  await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
+    const res = await route.fetch(), text = await res.text();
+    const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
+    data.products.find((x) => x.id === "iphone-17").view3d = view3d;
+    await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
+  });
+  await openHome(page, hash);
+  await expect(page.locator("#detailBody #detailTitle")).toBeVisible();
+}
+
+test("the breakdown links to the brand's own 3D view in a new tab @mobile", async ({ page }) => {
+  await with3d(page, "https://www.apple.com/in/iphone-17/#product-gallery");
+  const link = page.locator("#detailBody .view3d");
+  await expect(link).toContainText("View in 3D on Apple's site");
+  await expect(link).toHaveAttribute("href", "https://www.apple.com/in/iphone-17/#product-gallery");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener");
+  const [a, box] = await Promise.all([link, page.locator("#detailBody")].map((l) => l.boundingBox()));
+  expect(a.x).toBeGreaterThanOrEqual(box.x);
+  expect(a.x + a.width).toBeLessThanOrEqual(box.x + box.width);
+});
+
+test("no 3D link without a safe address", async ({ page }) => {
+  await with3d(page, "javascript:alert(1)");
+  await expect(page.locator("#detailBody .view3d")).toHaveCount(0);
+});
