@@ -5,8 +5,15 @@
   <subtitle>Official-store price drops in India and 18 countries, checked every few hours.</subtitle>
   <link rel="self" href="https://pricebridge.co.in/drops.xml"/>
   <link href="https://pricebridge.co.in/drops/"/>
-  <updated>2026-12-24T00:00:00Z</updated>
+  <updated>2026-12-25T00:00:00Z</updated>
   <author><name>PriceBridge</name></author>
+  <entry>
+    <id>tag:pricebridge.co.in,2026:drop/galaxy-watch-9/44mm-bluetooth/nz/2026-12-25</id>
+    <title>Galaxy Watch9 (44mm Bluetooth): 25% cheaper in New Zealand (NZ$549, was NZ$729)</title>
+    <link href="https://pricebridge.co.in/p/galaxy-watch-9/"/>
+    <updated>2026-12-25T00:00:00Z</updated>
+    <summary>Now NZ$549 at the official store in New Zealand, down from NZ$729 on 25 Dec 2026. That&#x27;s about ₹28,648 with local tax, the tourist refund and a 4.13% card fee; ₹40,999 in India, before customs duty.</summary>
+  </entry>
   <entry>
     <id>tag:pricebridge.co.in,2026:drop/lg-oled-c6/65/us/2026-12-24</id>
     <title>LG OLED evo C6 (2026) (65&quot;): 7% cheaper in the USA ($1,399.99, was $1,499.99)</title>
