@@ -110,6 +110,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | ResMed AirMini, AirSense 11 AutoSet | shop.resmed.co.in (ResMed India) | eshop.resmed.com | Australia, New Zealand: ResMed's own shops (Australia sells them GST-free: `"noTax": true`) |
 | KardiaMobile 6L | store.alivecor.in (+5% GST added) | kardia.com | UK: store.alivecor.co.uk |
 | Omron Evolv / Smart Elite+ (HEM-7600T) | omronbrandshop.com (Omron India) | omronhealthcare.com (MSRP, model BP7000) | Singapore: omronhealthcare-ap.com (recommended retail price) |
+| FreeStyle Libre 2 Plus (sensor, reader) | myfreestyle.colmed.in (linked from Abbott India) | — | Australia: freestylelibre.com.au (GST-free, `noTax`) |
 | Oura Ring 4 | MRP from Croma (Oura's India retailer), entered by hand: Croma blocks automated price checks | ouraring.com (lowest finish) | — (Oura's store sets the country by visitor location) |
 | Galaxy Ring | samsung.com/in | samsung.com/us | Samsung's own store in the other countries (not the UK, where it isn't sold, or Korea) |
 | Ultrahuman Ring AIR / PRO | ultrahuman.com/in (current offer price) | ultrahuman.com/us (PRO only) | ultrahuman.com: UK, UAE, Australia, Canada, Japan, France, Germany, Italy, Spain, Saudi (the other countries are charged in US dollars, so they're left out) |

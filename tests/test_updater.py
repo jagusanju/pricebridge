@@ -290,8 +290,24 @@ class MedicalDevices(unittest.TestCase):
         self.assertEqual(self.read("omron-evolv", "us", '<span class="b">MSRP</span> $ 119.99</p>'), 119.99)
         self.assertEqual(self.read("omron-evolv", "sg", 'HEM-7600T $9 off<div class="where-to-buy"> <h2>$279.00</h2>'), 279)
 
+    def test_libre_sensor_and_reader_prices(self):
+        p = self.items["freestyle-libre-2-plus"]
+        page = ('<span>$15 Trial</span><meta property="product:price:amount" content="{}"/>'
+                '<meta property="product:price:currency" content="AUD"/><span>$204.00</span>')
+        for variant, amount in zip(p["variants"], (102, 105)):
+            spec = variant["au"]
+            with mock.patch.object(u, "fetch", fake_fetch({spec["url"]: page.format(amount)})):
+                got = u.STORE_PARSERS[spec["type"]](spec)
+            self.assertEqual((got["price"], got["cur"]), (amount, "AUD"))
+            self.assertIs(spec.get("noTax"), True)          # Abbott Australia: "prices for these items do not include GST"
+
+    def test_libre_warns_that_sensors_and_readers_do_not_mix_between_countries(self):
+        compat = self.items["freestyle-libre-2-plus"]["compat"]
+        self.assertTrue(any(c["cc"] == "*" and c["level"] == "no" and "same country" in c["text"] for c in compat))
+        self.assertTrue(any(c["cc"] == "au" and "live in Australia" in c["text"] for c in compat))
+
     def test_every_device_says_it_is_not_medical_advice_and_warns_about_import_papers(self):
-        self.assertGreaterEqual(len(self.items), 4)
+        self.assertGreaterEqual(len(self.items), 5)
         for pid, p in self.items.items():
             self.assertIn("not medical advice", p["note"], pid)
             self.assertTrue(any("prescription" in c["text"] and c["cc"] == "*" for c in p["compat"]), pid)

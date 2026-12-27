@@ -1410,7 +1410,7 @@
       "brand": "Apple",
       "category": "audio",
       "gst": 18,
-      "note": "Hearing-health features depend on regional approval.",
+      "note": "Can work as a hearing aid in some countries, but Apple doesn't list that feature for India yet. Apple does list the Hearing Test for India.",
       "source": {
         "type": "apple_product",
         "path": "/shop/buy-airpods/airpods-pro-3"
@@ -1422,7 +1422,7 @@
         {
           "cc": "*",
           "level": "ok",
-          "text": "Work the same in every country."
+          "text": "Sound and pairing work the same in every country."
         }
       ]
     },
@@ -7169,6 +7169,71 @@
           "cc": "*",
           "level": "warn",
           "text": "Carry the doctor's prescription and the invoice: India's medical device rules can ask for both when you bring one in for your own use. Check with customs first."
+        }
+      ]
+    },
+    {
+      "id": "freestyle-libre-2-plus",
+      "name": "FreeStyle Libre 2 Plus",
+      "brand": "Abbott",
+      "category": "medical",
+      "gst": 5,
+      "basis": "store",
+      "note": "Glucose sensor worn on the arm for up to 15 days, and the optional reader (sold as FreeStyle Libre 2 Reader). India's price is from Colmed, the shop Abbott India links to. Some Libre products had recalls or app safety updates in 2026, so check Abbott's safety notices before you buy. Prices only, not medical advice: ask your doctor which device suits you.",
+      "image": "https://myfreestyle.colmed.in/web/image/product.template/76696/image_1024",
+      "pinImage": true,
+      "variants": [
+        {
+          "label": "Sensor",
+          "in": {
+            "type": "jsonld",
+            "url": "https://myfreestyle.colmed.in/shop/abbott-fs-libre-sensor-plus2-abbott-freestyle-libre-2-plus-sensor-76696"
+          },
+          "au": {
+            "type": "regex",
+            "url": "https://www.freestylelibre.com.au/freestyle-libre-2-plus-sensor-fsl2p.html",
+            "pattern": "product:price:amount\" content=\"([\\d.]+)\"",
+            "curPattern": "product:price:currency\" content=\"([A-Z]{3})\"",
+            "first": 1,
+            "noTax": true
+          }
+        },
+        {
+          "label": "Reader",
+          "in": {
+            "type": "jsonld",
+            "url": "https://myfreestyle.colmed.in/shop/abbott-freestyle-libre-2-plus-monitoring-system-abbott-freestyle-libre-2-reader-77007"
+          },
+          "au": {
+            "type": "regex",
+            "url": "https://www.freestylelibre.com.au/freestyle-libre-2-reader.html",
+            "pattern": "product:price:amount\" content=\"([\\d.]+)\"",
+            "curPattern": "product:price:currency\" content=\"([A-Z]{3})\"",
+            "first": 1,
+            "noTax": true
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "no",
+          "text": "Don't mix countries: Abbott's support pages for Malaysia and the Philippines say sensors and readers only work with ones bought in the same country."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "The phone app also differs by country, so ask Abbott whether a sensor bought abroad will work with your app."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Carry the doctor's prescription and the invoice: India's medical device rules can ask for both when you bring one in for your own use. Check with customs first."
+        },
+        {
+          "cc": "au",
+          "level": "no",
+          "text": "Abbott's Australian shop only sells to people who live in Australia."
         }
       ]
     }
