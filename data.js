@@ -232,6 +232,7 @@ window.PRICE_DATA = {
     { id: "bags", label: "Handbags", cats: ["bag"], more: true },
     { id: "eyewear", label: "Sunglasses", cats: ["eyewear"], more: true },
     { id: "home", label: "Dyson & home", cats: ["home"], more: true },
+    { id: "medical", label: "Medical devices", cats: ["medical"], more: true },
     { id: "travel", label: "Travel & accessories", cats: ["travel", "accessory"], more: true },
     { id: "drops", label: "Price drops", more: true },
     { id: "watching", label: "Watching", more: true },

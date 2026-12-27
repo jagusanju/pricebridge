@@ -6955,6 +6955,222 @@
           "text": "European two-pin plug fits most Indian sockets."
         }
       ]
+    },
+    {
+      "id": "resmed-airmini",
+      "name": "ResMed AirMini",
+      "brand": "ResMed",
+      "category": "medical",
+      "gst": 5,
+      "basis": "store",
+      "note": "Travel CPAP machine for sleep apnoea. India's price is a combo with a 2-year warranty and a choice of mask; the other stores' prices are for the machine without a mask. Prices only, not medical advice: ask your doctor which device suits you.",
+      "image": "https://cdn.shopify.com/s/files/1/0268/0117/6773/files/airmini-autoset-front-600x600-4a023c1_b878a714-752c-4ed2-925d-f2fb65257436.jpg",
+      "pinImage": true,
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "type": "shopify",
+            "url": "https://shop.resmed.co.in/products/airmini-autoset-cpap-device-combo",
+            "variant": "No Mask / 2 Years"
+          },
+          "us": {
+            "type": "shopify",
+            "url": "https://eshop.resmed.com/products/airmini-autoset"
+          },
+          "au": {
+            "type": "shopify",
+            "url": "https://shop.resmed.com.au/products/airmini-smallest-cpap-autoset-device",
+            "noTax": true
+          },
+          "nz": {
+            "type": "shopify",
+            "url": "https://shop.resmed.co.nz/products/resmed-airmini-autoset-cpap-machine"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "The power supply takes 100–240 V, so it runs in India with a plug adapter."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "ResMed says its warranty is void outside the region where the machine was bought."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Carry the doctor's prescription and the invoice: India's medical device rules can ask for both when you bring one in for your own use. Check with customs first."
+        },
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "ResMed's US store needs a prescription before it sells you a machine."
+        }
+      ]
+    },
+    {
+      "id": "resmed-airsense-11",
+      "name": "ResMed AirSense 11 AutoSet",
+      "brand": "ResMed",
+      "category": "medical",
+      "gst": 5,
+      "basis": "store",
+      "note": "Bedside CPAP machine for sleep apnoea. India's price includes a mask and a 3-year extended warranty; what's in the box differs elsewhere, so check before you buy. Prices only, not medical advice: ask your doctor which device suits you.",
+      "image": "https://cdn.shopify.com/s/files/1/0730/0812/0130/files/Airsense11_Front_3Degrees_35mm.jpg",
+      "pinImage": true,
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "type": "shopify",
+            "url": "https://shop.resmed.co.in/products/airsense-11-autoset-india-tri-4g"
+          },
+          "us": {
+            "type": "shopify",
+            "url": "https://eshop.resmed.com/products/airsense-11-autoset-machine-with-humidair-and-climatelineair-tubing"
+          },
+          "au": {
+            "type": "shopify",
+            "url": "https://shop.resmed.com.au/products/airsense-11-autoset",
+            "noTax": true
+          },
+          "nz": {
+            "type": "shopify",
+            "url": "https://shop.resmed.co.nz/products/resmed-airsense-11-autoset"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "The power supply takes 100–240 V, so it runs in India with a plug adapter."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "ResMed says its warranty is void outside the region where the machine was bought."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "ResMed says the built-in mobile connection may not work on a machine bought in another country, so the myAir app may not get your sleep data."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Carry the doctor's prescription and the invoice: India's medical device rules can ask for both when you bring one in for your own use. Check with customs first."
+        },
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "ResMed's US store needs a prescription before it sells you a machine."
+        }
+      ]
+    },
+    {
+      "id": "kardiamobile-6l",
+      "name": "KardiaMobile 6L",
+      "brand": "AliveCor",
+      "category": "medical",
+      "gst": 5,
+      "basis": "store",
+      "note": "Pocket ECG that works with your phone. India's price has 5% GST added, because AliveCor's India store shows it without. Discounts taken only at checkout in the US and UK aren't counted. Prices only, not medical advice: ask your doctor which device suits you.",
+      "image": "https://cdn.shopify.com/s/files/1/0675/4634/9728/files/kardiamobile-6l-flat-with-phone-transparent.png",
+      "pinImage": true,
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "type": "shopify",
+            "url": "https://store.alivecor.in/products/kardiamobile6l",
+            "addGst": 5
+          },
+          "us": {
+            "type": "regex",
+            "url": "https://kardia.com/",
+            "pattern": "KardiaMobile(?:®|&reg;)? 6L</h3></a></div><p[^>]*><span>\\$([\\d.,]+)</span>",
+            "first": 1
+          },
+          "uk": {
+            "type": "shopify",
+            "url": "https://store.alivecor.co.uk/products/kardiamobile6l"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Runs on a coin battery, so there are no voltage or plug issues."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "AliveCor's India store says some extra ECG readings are for US customers only. Check what the app offers in India before you buy."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Carry the doctor's prescription and the invoice: India's medical device rules can ask for both when you bring one in for your own use. Check with customs first."
+        }
+      ]
+    },
+    {
+      "id": "omron-evolv",
+      "name": "Omron Evolv (HEM-7600T)",
+      "brand": "Omron",
+      "category": "medical",
+      "gst": 5,
+      "basis": "store",
+      "note": "Tubeless upper-arm blood pressure monitor with Bluetooth. Sold as Smart Elite+ HEM-7600T in India and Singapore, and as Evolv BP7000 in the US. The US and Singapore prices are Omron's recommended prices; shops may charge less. Prices only, not medical advice: ask your doctor which device suits you.",
+      "image": "https://www.omronbrandshop.com/media/catalog/product/cache/e1a68a1ab63b22e765e66f8e2bd38b08/h/e/hem-7600t.png",
+      "pinImage": true,
+      "variants": [
+        {
+          "label": "Standard",
+          "in": {
+            "type": "regex",
+            "url": "https://www.omronbrandshop.com/promotions/omron-hem-7600t-ap3",
+            "pattern": "HEM-7600T-AP3\\\\\",\\\\\"price_range\\\\\":.{0,400}?\\\\\"final_price\\\\\":\\{\\\\\"currency\\\\\":\\\\\"INR\\\\\",\\\\\"value\\\\\":([\\d.]+)",
+            "first": 1
+          },
+          "us": {
+            "type": "regex",
+            "url": "https://omronhealthcare.com/products/evolv-wireless-upper-arm-blood-pressure-monitor-bp7000",
+            "pattern": "MSRP</span>\\s*\\$\\s*([\\d.,]+)",
+            "first": 1
+          },
+          "sg": {
+            "type": "regex",
+            "url": "https://www.omronhealthcare-ap.com/smartelite-hem-7600t/sg/",
+            "must": "HEM-7600T",
+            "pattern": "where-to-buy\">\\s*<h2>\\$([\\d.,]+)</h2>",
+            "first": 1
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Runs on AAA batteries, so there are no voltage or plug issues."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Ask Omron whether the warranty covers a monitor bought in another country before you buy."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Carry the doctor's prescription and the invoice: India's medical device rules can ask for both when you bring one in for your own use. Check with customs first."
+        }
+      ]
     }
   ]
 }

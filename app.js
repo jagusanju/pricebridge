@@ -120,6 +120,7 @@
     drone: '<svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg>',
     bag: '<svg viewBox="0 0 24 24"><path d="M5 9h14l-1.2 11H6.2z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>',
     eyewear: '<svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 13.5c1.2-.8 2.8-.8 4 0M3 14l1-6h2M21 14l-1-6h-2"/></svg>',
+    medical: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',
     travel: '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/></svg>',
     audio: '<svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>'
   };
@@ -149,10 +150,12 @@
     const c = CMAP[cc];
     const local = e.a;
     let tax, gross, vatPart = 0;
-    if (!c.taxIncluded) { tax = (local * salesRate(c)) / 100; gross = local + tax; }
+    // e.nt: sold tax-free there (e.g. CPAP machines in Australia), so there is no tax to add or refund
+    if (e.nt) { tax = 0; gross = local; }
+    else if (!c.taxIncluded) { tax = (local * salesRate(c)) / 100; gross = local + tax; }
     else { vatPart = (local * c.vat) / (100 + c.vat); tax = vatPart; gross = local; }
     let refund = 0, refundBlocked = false;
-    if (state.refund && c.refund) {
+    if (state.refund && c.refund && !e.nt) {
       if (gross >= c.refund.min) refund = Math.max(0, vatPart * c.refund.share - c.refund.fee);
       else refundBlocked = true;
     }
@@ -256,7 +259,7 @@
   }
 
   // " after refund" / " incl. tax" / " + tax" after a price abroad
-  const suffix = (x) => ` ${x.refund ? tr("after refund") : x.c.taxIncluded ? tr("incl. tax") : tr("+ tax")}`;
+  const suffix = (x) => ` ${x.refund ? tr("after refund") : x.e.nt ? tr("tax-free") : x.c.taxIncluded ? tr("incl. tax") : tr("+ tax")}`;
 
   // ---------- Verdict ----------
   const BAN_TEXT = () => tr("India bans importing drones (DGFT, Feb 2022) — customs usually detains or seizes a drone bought abroad. Prices abroad are shown for reference only.");
@@ -627,8 +630,8 @@
 
       <div class="breakdown">
         <div class="breakdown__title">${t.c.flag} ${tr("Buying in {where}", { where: esc(t.c.name) })} <small>${t.c.taxIncluded ? "" : esc(salesPlace(t.c).name || "")}</small></div>
-        <div class="row"><span>${p.basis === "store" ? tr("Store price") : tr("List price")}${t.c.taxIncluded ? (t.c.taxText ? ` (${esc(t.c.taxText)})` : ` (${tr("incl. {n}% {tax}", { n: t.c.vat, tax: esc(t.c.taxName) })})`) : ` (${tr("pre-tax")})`}</span><span>${esc(money(t.c.cur, t.local))}</span></div>
-        ${t.c.taxIncluded
+        <div class="row"><span>${p.basis === "store" ? tr("Store price") : tr("List price")}${t.e.nt ? ` (${tr("tax-free")})` : t.c.taxIncluded ? (t.c.taxText ? ` (${esc(t.c.taxText)})` : ` (${tr("incl. {n}% {tax}", { n: t.c.vat, tax: esc(t.c.taxName) })})`) : ` (${tr("pre-tax")})`}</span><span>${esc(money(t.c.cur, t.local))}</span></div>
+        ${t.e.nt ? "" : t.c.taxIncluded
           ? !t.c.vat ? "" : `<div class="row row--muted"><span>${tr("…of which {tax}", { tax: esc(t.c.taxName) })}</span><span>${esc(money(t.c.cur, t.vatPart))}</span></div>`
           : `<div class="row"><span>${t.c.salesTax === "province" ? "GST/HST" : tr("Sales tax")} (${salesRate(t.c)}%)</span><span>+ ${esc(money(t.c.cur, t.tax))}</span></div>`}
         ${t.refund ? `<div class="row"><span>${tr("Tourist {tax} refund", { tax: esc(t.c.taxName) })}</span><span class="is-good">− ${esc(money(t.c.cur, t.refund))}</span></div>` : ""}
@@ -678,7 +681,7 @@
       </div>
 
       ${cashbackOk(p, r.inList) ? `<div class="note"><span>💳</span><span><b>${tr("Bank offer:")}</b> ${tr("{amt} instant cashback on the official store with {banks} cards (orders of {min}+; limits per card apply). Read {when} from {link} — offers change often, so check before you buy.", { amt: inr(p.cb.a), banks: esc(p.cb.banks.join(", ")), min: inr(p.cb.min || 0), when: ago(p.cb.c), link: `<a href="${esc(safeUrl(p.cb.s))}" target="_blank" rel="noopener">${esc(host(p.cb.s))} ↗</a>` })}</span></div>` : ""}
-      ${t ? `<div class="note note--refund"><span>🧾</span><span>${esc(t.c.refundNote)}</span></div>` : ""}
+      ${t ? `<div class="note note--refund"><span>🧾</span><span>${t.e.nt ? tr("This item is sold without tax here, so there's no tourist refund to claim.") : esc(t.c.refundNote)}</span></div>` : ""}
       ${t ? `<div class="note"><span>💱</span><span><b>${tr("Paying abroad:")}</b> ${esc(tr(D.payTips))}</span></div>` : ""}
       ${p.note ? `<div class="note"><span>💡</span><span><b>${tr("Good to know:")}</b> ${esc(p.note)}</span></div>` : ""}
       ${t && !p.importBan && !state.customs && t.netInr > D.customs.allowanceInr ? `<div class="note"><span>🧳</span><span><b>${tr("Carrying it home?")}</b> ${tr("This is above the {allow} duty-free allowance — with customs duty it would cost about {amt}.", { allow: inr(D.customs.allowanceInr), amt: inr(t.netInr + ((t.netInr - D.customs.allowanceInr) * D.customs.dutyRate) / 100) })}</span></div>` : ""}

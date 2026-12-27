@@ -140,6 +140,48 @@ test.describe("home page", () => {
     await expect(shades.locator(".media__fallback svg circle")).toHaveCount(2);   // two lenses, not the generic icon
   });
 
+  test("medical devices have their own group, and a tax-free price gets no tourist refund @mobile", async ({ page }) => {
+    await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
+      const res = await route.fetch();
+      const text = await res.text();
+      const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
+      const item = (id, extra) => ({ id, name: id, brand: "Test", category: "medical", gst: 5, basis: "store", compat: [],
+        variants: [{ label: "Standard", p: { in: { a: 34999, s: "https://example.com/in" }, au: { a: 1100, s: "https://example.com/au", ...extra } } }] });
+      data.products = data.products.filter((p) => p.category !== "medical").concat([item("test-cpap", { nt: true }), item("test-taxed", {})]);
+      await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
+    });
+    await openHome(page);
+    await expect(page.locator('#moreSelect option[value="medical"]')).toHaveText("Medical devices (2)");
+    await page.selectOption("#moreSelect", "medical");
+    await expect(page.locator("#grid .card")).toHaveCount(2);
+    await expect(card(page, "test-cpap").locator(".media__fallback svg rect")).toHaveCount(1);   // the medical cross, not a blank
+    const abroad = (id) => card(page, id).locator(".price__val").nth(1).textContent().then(rupees);
+    expect(await abroad("test-cpap")).toBeGreaterThan(await abroad("test-taxed"));               // the taxed one gets its GST back
+    await card(page, "test-cpap").getByRole("button", { name: "Full breakdown" }).click();
+    const sheet = page.locator("#detailBody");
+    await expect(sheet).toContainText("Store price (tax-free)");
+    await expect(sheet).toContainText("there's no tourist refund to claim");
+    await expect(sheet).not.toContainText("Tourist GST refund");
+  });
+
+  test("a square photo from a host that can't be measured fits its frame @mobile", async ({ page }) => {
+    const { png } = require("./helpers");
+    await page.route("https://www.omronbrandshop.com/**", (route) => route.fulfill({ contentType: "image/png", body: png(300, 300, [60, 60, 240, 240]) }));
+    await page.route(/\/prices\.js(\?.*)?$/, async (route) => {
+      const res = await route.fetch(), text = await res.text();
+      const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
+      data.products.find((x) => x.id === "iphone-17").image = "https://www.omronbrandshop.com/square.png";
+      await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
+    });
+    await openHome(page, "/", { all: true });
+    const photo = card(page, "iphone-17").locator(".media > img");
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((i) => i.naturalWidth)).toBe(300);
+    await expect(photo).not.toHaveAttribute("data-frame");                                        // shown plainly, not measured
+    const over = await photo.evaluate((i) => i.offsetHeight - i.parentElement.clientHeight);
+    expect(over).toBeLessThanOrEqual(1);                                                          // it used to overflow and lose its lower half
+  });
+
   test("picking a country compares every card with that country @mobile", async ({ page }) => {
     await openHome(page);
     await openSettings(page);

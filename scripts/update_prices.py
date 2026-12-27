@@ -996,6 +996,8 @@ def build_store(p, old_vars, stamp, problems):
                         raise RuntimeError(f"store prices in {r['cur']}, not {CURRENCY[cc]} - skipped")
                     k = 1 + spec.get("addGst", 0) / 100  # store shows prices before GST (e.g. HobiTech)
                     e = {"a": round(r["price"] * k, 2), "c": stamp, "s": spec["url"]}
+                    if spec.get("noTax"):   # sold tax-free there (e.g. CPAP machines in Australia): no GST to add or refund
+                        e["nt"] = True
                     if r.get("list"):
                         e["l"] = round(r["list"] * k, 2)
                     if not r.get("inStock", True):
@@ -1087,9 +1089,10 @@ DEFAULT_SALES_TAX = {"state": 8.85, "province": 13}   # California, Ontario: the
 DEFAULT_CARD_FEE = 4.13                               # credit/debit card: 3.5% markup + 18% GST, the site's default
 
 
-def landed_inr(cc, local, fx):
-    """Rupees to buy at `local` price in country cc: local tax, tourist refund and card fee, like app.js calcCountry."""
-    included, vat, refund, sales = TAX_RULES[cc]
+def landed_inr(cc, local, fx, no_tax=False):
+    """Rupees to buy at `local` price in country cc: local tax, tourist refund and card fee, like app.js calcCountry.
+    no_tax: the item is sold tax-free there ("nt" on the price), so there is nothing to add or refund."""
+    included, vat, refund, sales = (True, 0, None, None) if no_tax else TAX_RULES[cc]
     if included:
         vat_part, gross = local * vat / (100 + vat), local
     else:
@@ -1135,8 +1138,10 @@ def prose_name(cc):
     return PROSE_NAME.get(cc, COUNTRY_NAME[cc])
 
 
-def tax_words(cc, local):
+def tax_words(cc, local, no_tax=False):
     """How the rupee figure was reached, e.g. "with 5% VAT included, minus the tourist VAT refund"."""
+    if no_tax:
+        return "with no tax on this item (so no tourist refund either)"
     included, vat, refund, sales = TAX_RULES[cc]
     if not included:
         where = "California sales tax" if sales == "state" else "Ontario HST"
@@ -1148,6 +1153,10 @@ def tax_words(cc, local):
     if refund and local >= refund[2]:
         words += f", minus the tourist {name} refund"
     return words
+
+
+def upper_first(s):
+    return s[:1].upper() + s[1:]
 
 
 def compare_words(x, ref):
@@ -1220,7 +1229,7 @@ def write_pages(products, fx, stamp, hist=None):
             if cc not in v["p"]:
                 continue
             a = v["p"][cc]["a"]
-            approx = (a if cc == "in" else landed_inr(cc, a, fx)) if fx else None
+            approx = (a if cc == "in" else landed_inr(cc, a, fx, v["p"][cc].get("nt"))) if fx else None
             rows.append((cc, a, approx))
             if cc != "in" and approx and (best is None or approx < best[2]):
                 best = (cc, a, approx)
@@ -1252,7 +1261,7 @@ def write_pages(products, fx, stamp, hist=None):
         for cc in [c for c in SEARCH_ORDER if c in by_cc]:
             a, x = by_cc[cc]
             line = (f"In {prose_name(cc)} the {p['name']} ({v['label']}) costs {money(cc, a)}. "
-                    f"{tax_words(cc, a)[0].upper() + tax_words(cc, a)[1:]} and a {DEFAULT_CARD_FEE}% card fee, you pay about {money('in', x)}")
+                    f"{upper_first(tax_words(cc, a, v['p'][cc].get('nt')))} and a {DEFAULT_CARD_FEE}% card fee, you pay about {money('in', x)}")
             line += f", {compare_words(x, ref)} than in India." if ref else "."
             if best and cc == best[0]:
                 line += (" That's the lowest price abroad." if ref and x > ref
@@ -1351,11 +1360,12 @@ def route_facts(p, cc, fx):
     if cc not in v["p"]:
         return None
     a = v["p"][cc]["a"]
-    x = landed_inr(cc, a, fx)
+    no_tax = bool(v["p"][cc].get("nt"))
+    x = landed_inr(cc, a, fx, no_tax)
     duty = 0 if p.get("importBan") else duty_inr(x)
     in_price = None if p.get("notInIndia") else v["p"].get("in", {}).get("a")
     total = x + duty
-    return {"cc": cc, "a": a, "x": x, "duty": duty, "total": total, "in": in_price, "label": v["label"],
+    return {"cc": cc, "a": a, "nt": no_tax, "x": x, "duty": duty, "total": total, "in": in_price, "label": v["label"],
             "save": (in_price - total) if in_price else None, "shop_cheaper": bool(in_price and x < in_price)}
 
 
@@ -1436,7 +1446,7 @@ def write_route_pages(products, fx, stamp):
             desc = (f"{name} {label}: {money(cc, f['a'])} in {where} ≈ {money('in', f['x'])}"
                     + (f" vs {money('in', f['in'])} in India. " if f["in"] else ". ") + verdict)
             rows = [(f"Store price in {where}", money(cc, f["a"])),
-                    (f"In rupees, {tax_words(cc, f['a'])} and a {DEFAULT_CARD_FEE}% card fee", money("in", f["x"]))]
+                    (f"In rupees, {tax_words(cc, f['a'], f['nt'])} and a {DEFAULT_CARD_FEE}% card fee", money("in", f["x"]))]
             if not p.get("importBan"):
                 rows.append((f"Indian customs duty ({CUSTOMS_DUTY:g}% above the {money('in', CUSTOMS_ALLOWANCE_INR)} allowance)",
                              money("in", f["duty"])))
@@ -1636,10 +1646,11 @@ def drop_words(d, fx):
     if cc == "in":
         said = f"Now {money('in', d['now'])} at the official store in India, down from {money('in', d['was'])} on {nice_date(d['day'])}."
     else:
-        x = landed_inr(cc, d["now"], fx)
+        no_tax = d["v"]["p"][cc].get("nt")
+        x = landed_inr(cc, d["now"], fx, no_tax)
         in_price = None if p.get("notInIndia") else d["v"]["p"].get("in", {}).get("a")
         said = (f"Now {money(cc, d['now'])} at the official store in {where}, down from {money(cc, d['was'])} on {nice_date(d['day'])}. "
-                f"That's about {money('in', x)} with local tax, the tourist refund and a {DEFAULT_CARD_FEE}% card fee"
+                f"That's about {money('in', x)} with {'' if no_tax else 'local tax, the tourist refund and '}a {DEFAULT_CARD_FEE}% card fee"
                 + (f"; {money('in', in_price)} in India, before customs duty." if in_price else ", before customs duty."))
     return title, said
 
@@ -1741,7 +1752,7 @@ def drop_cards(drops, fx):
             cc = d["cc"]
             size = f" · {d['v']['label']}" if len(p["variants"]) > 1 else ""
             in_price = None if p.get("notInIndia") else d["v"]["p"].get("in", {}).get("a")
-            inr = "" if cc == "in" else (f"≈ {money('in', landed_inr(cc, d['now'], fx))} with tax and card fee"
+            inr = "" if cc == "in" else (f"≈ {money('in', landed_inr(cc, d['now'], fx, d['v']['p'][cc].get('nt')))} with tax and card fee"
                                          + (f" · {money('in', in_price)} in India" if in_price else ""))
             rows.append(f"""<a class="droprow" href="{e(drop_link(d))}"><span class="droprow__where">{flag(cc)} {e(search_name(cc) if cc != 'in' else 'India')}{e(size)}</span><span class="droprow__pct">▼ {d['pct']:.0f}%</span>
 <span class="droprow__price"><b>{e(money(cc, d['now']))}</b> <s>{e(money(cc, d['was']))}</s></span><span class="droprow__day">{e(nice_date(d['day']))}</span>{f'<span class="droprow__inr">{e(inr)}</span>' if inr else ''}</a>""")

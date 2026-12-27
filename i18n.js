@@ -105,7 +105,7 @@
     // ---- categories
     "All": "सभी", "Watching": "नज़र में", "Price drops": "कीमत गिरी", "Not sold in India": "भारत में नहीं बिकते", "Sunglasses": "धूप के चश्मे",
     "Phones": "फ़ोन", "Tablets": "टैबलेट", "Laptops": "लैपटॉप", "Desktops": "डेस्कटॉप", "Cameras": "कैमरे",
-    "Microphones": "माइक्रोफ़ोन", "Drones": "ड्रोन", "Travel gear": "यात्रा का सामान", "Smart TVs": "स्मार्ट टीवी",
+    "Microphones": "माइक्रोफ़ोन", "Drones": "ड्रोन", "Travel gear": "यात्रा का सामान", "Smart TVs": "स्मार्ट टीवी", "Medical devices": "मेडिकल उपकरण",
     "Watches & glasses": "घड़ियाँ और चश्मे", "Audio": "ऑडियो", "Gaming": "गेमिंग", "Dyson & home": "Dyson और घर",
     "Accessories": "एक्सेसरीज़", "Perfume": "परफ़्यूम", "Handbags": "हैंडबैग", "Watches": "घड़ियाँ", "Shoes": "जूते",
 
@@ -309,7 +309,8 @@
     "entered by hand": "हाथ से डाली गई",
     "in {where}": "{where} में",
     "incl. customs": "कस्टम सहित",
-    "incl. tax": "टैक्स सहित",
+    "incl. tax": "टैक्स सहित", "tax-free": "टैक्स-मुक्त",
+    "This item is sold without tax here, so there's no tourist refund to claim.": "यह सामान यहाँ बिना टैक्स के बिकता है, इसलिए कोई टूरिस्ट रिफ़ंड नहीं मिलेगा।",
     "incl. {n}% GST": "{n}% GST सहित",
     "incl. {n}% {tax}": "{n}% {tax} सहित",
     "landed cost in ₹ · tap a country": "₹ में कुल लागत · देश पर टैप करें",
@@ -438,7 +439,7 @@
     // ---- categories
     "All": "అన్నీ", "Watching": "గమనిస్తున్నవి", "Price drops": "ధర తగ్గినవి", "Not sold in India": "భారత్‌లో అమ్మనివి", "Sunglasses": "సన్‌గ్లాసెస్",
     "Phones": "ఫోన్లు", "Tablets": "టాబ్లెట్లు", "Laptops": "ల్యాప్‌టాప్‌లు", "Desktops": "డెస్క్‌టాప్‌లు", "Cameras": "కెమెరాలు",
-    "Microphones": "మైక్రోఫోన్లు", "Drones": "డ్రోన్లు", "Travel gear": "ట్రావెల్ సామాను", "Smart TVs": "స్మార్ట్ టీవీలు",
+    "Microphones": "మైక్రోఫోన్లు", "Drones": "డ్రోన్లు", "Travel gear": "ట్రావెల్ సామాను", "Smart TVs": "స్మార్ట్ టీవీలు", "Medical devices": "వైద్య పరికరాలు",
     "Watches & glasses": "వాచీలు & కళ్లద్దాలు", "Audio": "ఆడియో", "Gaming": "గేమింగ్", "Dyson & home": "Dyson & ఇల్లు",
     "Accessories": "యాక్సెసరీలు", "Perfume": "పర్‌ఫ్యూమ్", "Handbags": "హ్యాండ్‌బ్యాగ్‌లు", "Watches": "వాచీలు", "Shoes": "షూస్",
 
@@ -642,7 +643,8 @@
     "entered by hand": "చేతితో నమోదు",
     "in {where}": "{where}లో",
     "incl. customs": "కస్టమ్స్ కలిపి",
-    "incl. tax": "పన్ను కలిపి",
+    "incl. tax": "పన్ను కలిపి", "tax-free": "పన్ను లేదు",
+    "This item is sold without tax here, so there's no tourist refund to claim.": "ఈ వస్తువును ఇక్కడ పన్ను లేకుండా అమ్ముతారు, కాబట్టి టూరిస్ట్ రిఫండ్ ఉండదు.",
     "incl. {n}% GST": "{n}% GST కలిపి",
     "incl. {n}% {tax}": "{n}% {tax} కలిపి",
     "landed cost in ₹ · tap a country": "₹లో మొత్తం ఖర్చు · దేశంపై నొక్కండి",

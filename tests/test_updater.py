@@ -266,6 +266,39 @@ class StoreParsers(unittest.TestCase):
             u.fetch("http://insecure.example.com/")
 
 
+class MedicalDevices(unittest.TestCase):
+    """The medical devices' own price patterns, against small copies of each page."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "catalog.json"), encoding="utf-8") as f:
+            cls.items = {p["id"]: p for p in json.load(f)["products"] if p["category"] == "medical"}
+
+    def read(self, pid, cc, page):
+        spec = self.items[pid]["variants"][0][cc]
+        with mock.patch.object(u, "fetch", fake_fetch({spec["url"]: page})):
+            return u.STORE_PARSERS[spec["type"]](spec)["price"]
+
+    def test_kardia_us_reads_the_6l_not_the_max(self):
+        card = '<h3 class="t">KardiaMobile® {}</h3></a></div><p class="x"><span>{}</span></p><span>$30 off applied at checkout</span>'
+        self.assertEqual(self.read("kardiamobile-6l", "us", card.format("6L Max", "$149.00") + card.format("6L", "$129.00")), 129)
+
+    def test_omron_pages(self):
+        india = (r'\"sku\":\"HEM-7600T-AP3\",\"price_range\":{\"maximum_price\":{\"discount\":{\"amount_off\":3052},'
+                 r'\"final_price\":{\"currency\":\"INR\",\"value\":8189,').replace("\\\\", "\\")
+        self.assertEqual(self.read("omron-evolv", "in", '"sku":"OTHER" ₹1,690' + india), 8189)
+        self.assertEqual(self.read("omron-evolv", "us", '<span class="b">MSRP</span> $ 119.99</p>'), 119.99)
+        self.assertEqual(self.read("omron-evolv", "sg", 'HEM-7600T $9 off<div class="where-to-buy"> <h2>$279.00</h2>'), 279)
+
+    def test_every_device_says_it_is_not_medical_advice_and_warns_about_import_papers(self):
+        self.assertGreaterEqual(len(self.items), 4)
+        for pid, p in self.items.items():
+            self.assertIn("not medical advice", p["note"], pid)
+            self.assertTrue(any("prescription" in c["text"] and c["cc"] == "*" for c in p["compat"]), pid)
+        for pid in ("resmed-airmini", "resmed-airsense-11"):
+            self.assertIs(self.items[pid]["variants"][0]["au"].get("noTax"), True, pid)
+
+
 class ApplePriceKeys(unittest.TestCase):
     """Apple's Mac pages list one price per configuration key; each catalog variant picks its keys with a regex."""
 
@@ -321,6 +354,22 @@ class BuildStore(unittest.TestCase):
         self.assertEqual(prices["in"]["l"], 1416.0)
         self.assertTrue(prices["us"]["oos"])
         self.assertEqual(img, "https://img/x.jpg")
+
+    def test_item_sold_tax_free_gets_no_tax_and_no_refund(self):
+        # Australia sells CPAP machines without GST, so taking a tourist GST refund off would show too low a price
+        p = self.product(**{"in": {"url": "https://in.example.com"}, "au": {"url": "https://au.example.com", "noTax": True},
+                            "nz": {"url": "https://nz.example.com"}})
+        v, _, _ = self.build(p, {"https://in.example.com": {"price": 34999.0}, "https://au.example.com": {"price": 1100.0},
+                                  "https://nz.example.com": {"price": 1745.0}})
+        self.assertIs(v[0]["p"]["au"]["nt"], True)
+        self.assertNotIn("nt", v[0]["p"]["nz"])
+        fx = {"INR": 90.0, "AUD": 1.5, "NZD": 1.8}
+        self.assertAlmostEqual(u.landed_inr("au", 1100, fx, True), 1100 / 1.5 * 90 * 1.0413, places=6)
+        self.assertGreater(u.landed_inr("au", 1100, fx, True), u.landed_inr("au", 1100, fx))
+        f = u.route_facts({"id": "test-cam", "variants": v}, "au", fx)
+        self.assertAlmostEqual(f["x"], 1100 / 1.5 * 90 * 1.0413, places=6)
+        self.assertIn("no tourist refund", u.tax_words("au", 1100, True))
+        self.assertIn("minus the tourist GST refund", u.tax_words("au", 1100))
 
     def test_currency_guard_rejects_wrong_currency(self):
         p = self.product(**{"in": {"url": "https://in.example.com"}, "us": {"url": "https://us.example.com"},
