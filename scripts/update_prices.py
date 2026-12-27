@@ -59,7 +59,7 @@ PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-sr
 
 # The generated pages wear the same header, menu, fonts and styles as the rest of the site.
 # styles.css / theme.css / theme.js versions follow index.html; bump PAGES_V when pages.css or page.js change.
-PAGES_V = 3
+PAGES_V = 4
 
 
 def site_asset(name):
@@ -1219,6 +1219,16 @@ def product_faq(p, v, rows, best, in_price):
     return faq
 
 
+# Catalog fields copied as they are into prices.js, for the app and the generated pages.
+PUBLISHED_FIELDS = ("id", "name", "brand", "category", "gst", "tagline", "note", "compat", "offers", "importBan",
+                    "notInIndia", "inRef", "next", "photos", "view3d")
+
+
+def tagline_html(p):
+    """The one-line description under a page's title, or nothing."""
+    return f'\n<p class="tagline">{htmlmod.escape(p["tagline"])}</p>' if p.get("tagline") else ""
+
+
 def write_pages(products, fx, stamp, hist=None):
     e = htmlmod.escape
     urls = [SITE + "/", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/", SITE + "/forex.html", SITE + "/celebrities.html"]
@@ -1307,7 +1317,7 @@ def write_pages(products, fx, stamp, hist=None):
 {SITE_HEAD}
 </head>{site_top()}
 <p class="crumbs"><a href="/">← All products</a></p>
-<h1>{e(p['name'])} price: India vs abroad, in Indian rupees</h1>
+<h1>{e(p['name'])} price: India vs abroad, in Indian rupees</h1>{tagline_html(p)}
 {f'<img src="{e(p["image"])}" alt="{e(p["name"])}" width="800" height="420">' if p.get('image') else ''}
 <p>{e(desc)}</p>
 <table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>You pay, in rupees</th></tr>{table}</table>
@@ -1478,7 +1488,7 @@ def write_route_pages(products, fx, stamp):
                                if f["duty"] else f"At about {money('in', f['x'])}, the {name} is within it, so no duty is due "
                                "if it's the only thing you bring back.")))
             body = f"""<p class="crumbs"><a href="/">← All products</a> · <a href="/p/{e(p['id'])}/">{e(name)}: all countries</a> · <a href="/trip/{country_slug(cc)}/">Trip guide: {e(where)}</a></p>
-<h1>{e(name)} price in {e(where)} vs India, in rupees</h1>
+<h1>{e(name)} price in {e(where)} vs India, in rupees</h1>{tagline_html(p)}
 {f'<img src="{e(p["image"])}" alt="{e(name)}" width="800" height="420">' if p.get('image') else ''}
 <p class="verdict {cls}">{e(verdict)}</p>
 <table><tr><th>{e(name)} ({e(label)})</th><th class="n">Amount</th></tr>{table}</table>
@@ -1814,7 +1824,7 @@ def main():
         if not variants:
             problems.append(f"{p['id']}: no comparable variants - product skipped")
             continue
-        base = {k: p[k] for k in ("id", "name", "brand", "category", "gst", "note", "compat", "offers", "importBan", "notInIndia", "inRef", "next", "photos", "view3d") if k in p}
+        base = {k: p[k] for k in PUBLISHED_FIELDS if k in p}
         base.update(basis=p.get("basis", "list"), image=pick_image(p, image, prev.get(p["id"], {}).get("image")),
                     variants=variants)
         if p.get("source", {}).get("type", "").startswith("apple") and "in" in variants[0]["p"]:

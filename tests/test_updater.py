@@ -306,6 +306,13 @@ class MedicalDevices(unittest.TestCase):
         self.assertTrue(any(c["cc"] == "*" and c["level"] == "no" and "same country" in c["text"] for c in compat))
         self.assertTrue(any(c["cc"] == "au" and "live in Australia" in c["text"] for c in compat))
 
+    def test_every_device_has_a_one_line_description_that_reaches_the_site(self):
+        self.assertIn("tagline", u.PUBLISHED_FIELDS)
+        for pid, p in self.items.items():
+            self.assertTrue(10 <= len(p.get("tagline", "")) <= 50, pid)        # fits one line on a phone
+        self.assertEqual(u.tagline_html({"tagline": "Heart & <b>"}), '\n<p class="tagline">Heart &amp; &lt;b&gt;</p>')
+        self.assertEqual(u.tagline_html({}), "")
+
     def test_every_device_says_it_is_not_medical_advice_and_warns_about_import_papers(self):
         self.assertGreaterEqual(len(self.items), 5)
         for pid, p in self.items.items():

@@ -147,7 +147,7 @@ test.describe("home page", () => {
       const data = JSON.parse(text.slice(text.indexOf("window.PRICES = ") + 16).trim().replace(/;$/, ""));
       const item = (id, extra) => ({ id, name: id, brand: "Test", category: "medical", gst: 5, basis: "store", compat: [],
         variants: [{ label: "Standard", p: { in: { a: 34999, s: "https://example.com/in" }, au: { a: 1100, s: "https://example.com/au", ...extra } } }] });
-      data.products = data.products.filter((p) => p.category !== "medical").concat([item("test-cpap", { nt: true }), item("test-taxed", {})]);
+      data.products = data.products.filter((p) => p.category !== "medical").concat([{ ...item("test-cpap", { nt: true }), tagline: "Helps you <b>breathe</b>" }, item("test-taxed", {})]);
       await route.fulfill({ response: res, body: `window.PRICES = ${JSON.stringify(data)};\n` });
     });
     await openHome(page);
@@ -155,10 +155,13 @@ test.describe("home page", () => {
     await page.selectOption("#moreSelect", "medical");
     await expect(page.locator("#grid .card")).toHaveCount(2);
     await expect(card(page, "test-cpap").locator(".media__fallback svg rect")).toHaveCount(1);   // the medical cross, not a blank
+    await expect(card(page, "test-cpap").locator(".card__name + .card__tagline")).toHaveText("Helps you <b>breathe</b>");   // shown as text
+    await expect(card(page, "test-taxed").locator(".card__tagline")).toHaveCount(0);              // no description, no empty line
     const abroad = (id) => card(page, id).locator(".price__val").nth(1).textContent().then(rupees);
     expect(await abroad("test-cpap")).toBeGreaterThan(await abroad("test-taxed"));               // the taxed one gets its GST back
     await card(page, "test-cpap").getByRole("button", { name: "Full breakdown" }).click();
     const sheet = page.locator("#detailBody");
+    await expect(sheet.locator("#detailTitle + .card__tagline")).toHaveText("Helps you <b>breathe</b>");
     await expect(sheet).toContainText("Store price (tax-free)");
     await expect(sheet).toContainText("there's no tourist refund to claim");
     await expect(sheet).not.toContainText("Tourist GST refund");

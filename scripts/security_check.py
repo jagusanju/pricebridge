@@ -28,7 +28,7 @@ def read_text(path):
 # ---------- catalog data (also used by update_prices.py before it writes anything) ----------
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 URL_KEYS = {"url", "page", "image", "photos", "view3d"}
-TEXT_KEYS = {"name", "brand", "note", "text", "label", "suffix", "category"}
+TEXT_KEYS = {"name", "brand", "tagline", "note", "text", "label", "suffix", "category"}
 
 
 def safe_https_url(u):

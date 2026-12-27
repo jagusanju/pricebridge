@@ -235,6 +235,9 @@
   }
 
   // The brand's own 3D viewer, on the brand's site: their terms don't let us show their 3D models here
+  // One line under the title saying what the product is (catalog "tagline"), for names that don't.
+  const taglineHTML = (p) => p.tagline ? `<p class="card__tagline">${esc(p.tagline)}</p>` : "";
+
   function view3dLink(p) {
     const url = typeof p.view3d === "string" ? safeUrl(p.view3d, "") : "";
     return url ? `<a class="view3d" href="${esc(url)}" target="_blank" rel="noopener"><span aria-hidden="true">🧊</span> ${tr("View in 3D on {brand}'s site", { brand: esc(p.brand) })} <span aria-hidden="true">↗</span></a>` : "";
@@ -308,6 +311,7 @@
         <div class="card__title">
           <div class="card__brand">${esc(p.brand)}</div>
           <h3 class="card__name">${esc(p.name)}</h3>
+          ${taglineHTML(p)}
         </div>
       </div>
       ${p.variants.length > 1 ? `<div class="variants" role="group" aria-label="${tr("Variant")}">
@@ -367,6 +371,7 @@
         <div class="card__title">
           <div class="card__brand">${esc(p.brand)}</div>
           <h3 class="card__name">${esc(p.name)}</h3>
+          ${taglineHTML(p)}
           ${badgeHTML(all.map((x) => x.e))}
         </div>
       </div>
@@ -588,6 +593,7 @@
         <div>
           <div class="card__brand">${esc(p.brand)}</div>
           <h2 id="detailTitle">${esc(p.name)}</h2>
+          ${taglineHTML(p)}
         </div>
         <div class="sheet__actions">
           <button class="icon-btn" data-act="share" aria-label="${tr("Share this comparison")}" title="${tr("Share")}">${I.share}</button>
