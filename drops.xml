@@ -5,8 +5,15 @@
   <subtitle>Official-store price drops in India and 18 countries, checked every few hours.</subtitle>
   <link rel="self" href="https://pricebridge.co.in/drops.xml"/>
   <link href="https://pricebridge.co.in/drops/"/>
-  <updated>2026-12-24T00:00:00Z</updated>
+  <updated>2026-12-25T00:00:00Z</updated>
   <author><name>PriceBridge</name></author>
+  <entry>
+    <id>tag:pricebridge.co.in,2026:drop/galaxy-watch-9/44mm-bluetooth/nz/2026-12-25</id>
+    <title>Galaxy Watch9 (44mm Bluetooth): 25% cheaper in New Zealand (NZ$549, was NZ$729)</title>
+    <link href="https://pricebridge.co.in/p/galaxy-watch-9/"/>
+    <updated>2026-12-25T00:00:00Z</updated>
+    <summary>Now NZ$549 at the official store in New Zealand, down from NZ$729 on 25 Dec 2026. That&#x27;s about ₹28,647 with local tax, the tourist refund and a 4.13% card fee; ₹40,999 in India, before customs duty.</summary>
+  </entry>
   <entry>
     <id>tag:pricebridge.co.in,2026:drop/lg-oled-c6/65/us/2026-12-24</id>
     <title>LG OLED evo C6 (2026) (65&quot;): 7% cheaper in the USA ($1,399.99, was $1,499.99)</title>
@@ -76,13 +83,6 @@
     <link href="https://pricebridge.co.in/p/google-nest-wifi-pro/"/>
     <updated>2026-12-18T00:00:00Z</updated>
     <summary>Now CA$199.99 at the official store in Canada, down from CA$269.99 on 18 Dec 2026. That&#x27;s about ₹15,244 with local tax, the tourist refund and a 4.13% card fee, before customs duty.</summary>
-  </entry>
-  <entry>
-    <id>tag:pricebridge.co.in,2026:drop/dji-osmo-pocket-3/standard/us/2026-12-18</id>
-    <title>DJI Osmo Pocket 3: 10% cheaper in the USA ($395, was $439)</title>
-    <link href="https://pricebridge.co.in/p/dji-osmo-pocket-3/usa/"/>
-    <updated>2026-12-18T00:00:00Z</updated>
-    <summary>Now $395 at the official store in the USA, down from $439 on 18 Dec 2026. That&#x27;s about ₹41,616 with local tax, the tourist refund and a 4.13% card fee; ₹34,990 in India, before customs duty.</summary>
   </entry>
   <entry>
     <id>tag:pricebridge.co.in,2026:drop/galaxy-watch-9/40mm-bluetooth/ca/2026-12-18</id>
@@ -293,13 +293,6 @@
     <link href="https://pricebridge.co.in/p/pixel-buds-pro-2/usa/"/>
     <updated>2026-12-06T00:00:00Z</updated>
     <summary>Now $179 at the official store in the USA, down from $229 on 6 Dec 2026. That&#x27;s about ₹18,859 with local tax, the tourist refund and a 4.13% card fee; ₹22,900 in India, before customs duty.</summary>
-  </entry>
-  <entry>
-    <id>tag:pricebridge.co.in,2026:drop/bose-qc-ultra-2/standard/us/2026-12-04</id>
-    <title>Bose QuietComfort Ultra Headphones (2nd gen): 5% cheaper in the USA ($349, was $369)</title>
-    <link href="https://pricebridge.co.in/p/bose-qc-ultra-2/usa/"/>
-    <updated>2026-12-04T00:00:00Z</updated>
-    <summary>Now $349 at the official store in the USA, down from $369 on 4 Dec 2026. That&#x27;s about ₹36,769 with local tax, the tourist refund and a 4.13% card fee; ₹37,900 in India, before customs duty.</summary>
   </entry>
   <entry>
     <id>tag:pricebridge.co.in,2026:drop/pixel-10/128gb/uk/2026-12-02</id>
