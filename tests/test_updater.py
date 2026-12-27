@@ -780,6 +780,64 @@ class GeneratedPages(unittest.TestCase):
         path = os.path.join(self.tmp, "p", product["id"], "index.html")
         return path, read_text(path)
 
+    def test_duty_on_tvs_and_laptops(self):
+        """Baggage Rules 2026: TVs never get the allowance (Annexure I); one new laptop per adult is free (rule 5)."""
+        self.assertAlmostEqual(u.duty_inr(100000), 9625)
+        self.assertEqual(u.duty_inr(75000), 0)
+        self.assertAlmostEqual(u.duty_inr(50000, "tv"), 19250)
+        self.assertEqual(u.duty_inr(300000, "laptop"), 0)
+        base = {"brand": "Acme", "variants": [{"label": "Std", "p": {"in": {"a": 200000}, "ae": {"a": 3000}}}]}
+        for kind, words in (("tv", "TVs get no duty-free allowance"), ("laptop", "Nothing on one new laptop")):
+            _, html = self.page({**base, "id": f"test-{kind}", "name": "Test Thing", "customs": kind})
+            self.assertIn(words, html)
+            route = read_text(os.path.join(self.tmp, "p", f"test-{kind}", "dubai", "index.html"))
+            self.assertIn(words, route)
+            self.assertNotIn("above the ₹75,000 allowance)", route)
+
+    def test_catalog_customs_mark_is_checked(self):
+        item = {"id": "a", "name": "A", "customs": "tv"}
+        self.assertEqual(sec.validate_catalog({"products": [item]}), [])
+        self.assertEqual(len(sec.validate_catalog({"products": [{**item, "customs": "telly"}]})), 1)
+
+    def test_hindi_and_telugu_pages(self):
+        phone = {"id": "test-phone", "name": 'Test <b>"Phone"', "brand": "Acme", "category": "phone",
+                 "variants": [{"label": "256GB", "p": {"in": {"a": 100000}, "us": {"a": 999}, "ae": {"a": 2500}, "th": {"a": 34900},
+                                                       "uk": {"a": 899}, "jp": {"a": 160000}}}]}
+        drone = {"id": "test-drone", "name": "Test Drone", "brand": "Acme", "category": "drone", "importBan": True,
+                 "variants": [{"label": "Std", "p": {"in": {"a": 50000}, "us": {"a": 299}}}]}
+        abroad = {"id": "test-abroad", "name": "Test Abroad", "brand": "Acme", "category": "something-new", "notInIndia": True,
+                  "variants": [{"label": "Std", "p": {"us": {"a": 299}, "au": {"a": 400, "nt": True}}}]}
+        with mock.patch.object(u, "ROOT", self.tmp):
+            u.write_pages([phone, drone, abroad], self.fx(), "2026-12-05T00:00:00+00:00")
+        sitemap = read_text(os.path.join(self.tmp, "sitemap.xml"))
+        dubai = u.route_facts(phone, "ae", self.fx())
+        for lang, where in (("hi", "दुबई"), ("te", "దుబాయ్")):
+            for path in (lang, f"{lang}/p/test-phone", f"{lang}/p/test-drone", f"{lang}/p/test-abroad"):
+                file = os.path.join(self.tmp, path, "index.html")
+                html, bad = read_text(file), []
+                sec.check_html(file, bad)
+                self.assertEqual(bad, [], path)
+                self.assertIn(f'<html lang="{lang}">', html)
+                self.assertIn(f"{u.SITE}/{path}/</loc>", sitemap)
+                self.assertNotRegex(html, r"\{[a-z_]+\}", f"{path}: a value is missing from a sentence")
+                self.assertNotIn("Electronics</a>", html)                        # the menu is translated
+                self.assertIn(f'href="/?lang={lang}', html)                      # opens the app in the same language
+            html = read_text(os.path.join(self.tmp, lang, "p", "test-phone", "index.html"))
+            self.assertIn("Test &lt;b&gt;", html)
+            self.assertNotIn("<b>&quot;Phone", html)
+            self.assertIn(where, re.search(r"<title>(.*?)</title>", html).group(1))
+            self.assertIn(u.money("in", dubai["x"]), html)                       # the same sums as the English page
+            self.assertIn('class="verdict yes"', html)
+            for other in ("en", "hi", "te", "x-default"):
+                self.assertIn(f'hreflang="{other}" href="{u.SITE}/', html)
+            self.assertIn('class="verdict no"', read_text(os.path.join(self.tmp, lang, "p", "test-drone", "index.html")))
+            listing = read_text(os.path.join(self.tmp, lang, "index.html"))
+            for pid in ("test-phone", "test-drone", "test-abroad"):              # even a category the list doesn't know
+                self.assertIn(f'href="/{lang}/p/{pid}/"', listing)
+        english = read_text(os.path.join(self.tmp, "p", "test-phone", "index.html"))
+        self.assertIn(f'hreflang="hi" href="{u.SITE}/hi/p/test-phone/"', english)
+        self.assertIn('href="/te/p/test-phone/"', english)
+
     def test_product_page_answers_price_in_dubai_in_rupees(self):
         """Search Console (Dec 2026): most searches are "<product> price in dubai in indian rupees", and pages
         at positions 7-10 got no clicks because the title, description and text never said it."""

@@ -851,6 +851,7 @@
       "name": "MacBook Air (M5)",
       "brand": "Apple",
       "category": "laptop",
+      "customs": "laptop",
       "gst": 18,
       "note": "US keyboard layout. Mac warranty service is limited to the country of purchase.",
       "source": {
@@ -973,6 +974,7 @@
       "name": "MacBook Pro (M6 / M5 Pro)",
       "brand": "Apple",
       "category": "laptop",
+      "customs": "laptop",
       "gst": 18,
       "note": "US keyboard layout. Mac warranty service is limited to the country of purchase.",
       "source": {
@@ -1095,6 +1097,7 @@
       "name": "MacBook Pro with PROLED XDR Display",
       "brand": "Apple",
       "category": "laptop",
+      "customs": "laptop",
       "gst": 18,
       "note": "Apple's touchscreen MacBook Pro with an OLED display. US keyboard layout. Mac warranty service is limited to the country of purchase.",
       "source": {
@@ -1213,6 +1216,7 @@
       "name": "MacBook Neo",
       "brand": "Apple",
       "category": "laptop",
+      "customs": "laptop",
       "gst": 18,
       "note": "Apple's lowest-priced MacBook. US keyboard layout. Mac warranty service is limited to the country of purchase.",
       "source": {
@@ -1475,6 +1479,7 @@
       "name": "LG OLED evo C6 (2026)",
       "brand": "LG",
       "category": "tv",
+      "customs": "tv",
       "gst": 18,
       "basis": "store",
       "note": "Large TVs are hard to carry as baggage and US warranty is not valid in India. TVs above 32\" are in the 18% GST slab.",
@@ -1529,6 +1534,7 @@
       "name": "Samsung Neo QLED QN90F (2025)",
       "brand": "Samsung",
       "category": "tv",
+      "customs": "tv",
       "gst": 18,
       "basis": "store",
       "note": "Samsung India does not publish TV prices in a machine-readable form, so the India price is entered by hand. Large TVs are hard to carry as baggage and US warranty is not valid in India. TVs above 32\" are in the 18% GST slab.",
@@ -1569,6 +1575,7 @@
       "name": "Sony BRAVIA 8 II",
       "brand": "Sony",
       "category": "tv",
+      "customs": "tv",
       "gst": 18,
       "basis": "store",
       "note": "Sony's US store blocks automated price checks, so the US price is entered by hand. Large TVs are hard to carry as baggage and US warranty is not valid in India. TVs above 32\" are in the 18% GST slab. While Sony's India store (ShopAtSC) is closed, the India price is Sony India's official MRP from sony.co.in, entered by hand; Sony Centers often sell for less.",

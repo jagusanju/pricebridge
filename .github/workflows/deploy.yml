@@ -47,7 +47,7 @@ jobs:
         run: python3 scripts/security_check.py
 
       - name: JavaScript syntax
-        run: for f in app.js data.js prices.js gold.js silver.js theme.js p/go.js; do node --check "$f"; done
+        run: for f in app.js data.js prices.js gold.js silver.js theme.js calc.js check.js customs.js p/go.js; do node --check "$f"; done
 
       - name: Build the public site
         run: python3 scripts/build_site.py _site

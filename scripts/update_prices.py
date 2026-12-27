@@ -24,6 +24,7 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
+from page_lang import hreflang, lang_links, write_lang_pages
 from security_check import validate_catalog
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,7 +60,7 @@ PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-sr
 
 # The generated pages wear the same header, menu, fonts and styles as the rest of the site.
 # styles.css / theme.css / theme.js versions follow index.html; bump PAGES_V when pages.css or page.js change.
-PAGES_V = 4
+PAGES_V = 5
 
 
 def site_asset(name):
@@ -78,7 +79,8 @@ SITE_HEAD = f"""<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="{site_asset('theme.js')}"></script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236d5efc'/><path d='M9 20l5-5 4 4 6-7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">"""
 SITE_NAV = (("/", "📱 Electronics"), ("/gold.html", "🪙 Gold"), ("/silver.html", "🥈 Silver"),
-            ("/celebrities.html", "⭐ Celebrity style"), ("/forex.html", "💳 Forex cards"), ("/trip/", "✈️ Trip guides"))
+            ("/celebrities.html", "⭐ Celebrity style"), ("/forex.html", "💳 Forex cards"), ("/trip/", "✈️ Trip guides"),
+            ("/check.html", "🧮 Check a price"), ("/customs.html", "🛃 Customs"))
 
 
 def site_top(section="", wide=False):
@@ -1203,6 +1205,8 @@ def product_faq(p, v, rows, best, in_price):
                   f"so the duty would be about {money('in', over * CUSTOMS_DUTY / 100)}.")
         else:
             a += f"Bought in {prose_name(best[0])} for about {money('in', best[2])}, the {name} is within the allowance, so no duty is due."
+        if p.get("customs"):
+            a = LAPTOP_DUTY if p["customs"] == "laptop" else tv_duty_words(best[2])
         faq.append((f"How much customs duty do I pay to bring the {name} from abroad?", a))
     notes = [] if p.get("importBan") else (p.get("compat") or [])   # drones: the ban answer above says it all
     if notes:
@@ -1220,7 +1224,7 @@ def product_faq(p, v, rows, best, in_price):
 
 
 # Catalog fields copied as they are into prices.js, for the app and the generated pages.
-PUBLISHED_FIELDS = ("id", "name", "brand", "category", "gst", "tagline", "note", "compat", "offers", "importBan",
+PUBLISHED_FIELDS = ("id", "name", "brand", "category", "gst", "tagline", "customs", "note", "compat", "offers", "importBan",
                     "notInIndia", "inRef", "next", "photos", "view3d")
 
 
@@ -1231,7 +1235,8 @@ def tagline_html(p):
 
 def write_pages(products, fx, stamp, hist=None):
     e = htmlmod.escape
-    urls = [SITE + "/", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/", SITE + "/forex.html", SITE + "/celebrities.html"]
+    urls = [SITE + "/", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/", SITE + "/forex.html", SITE + "/celebrities.html",
+            SITE + "/check.html", SITE + "/customs.html"]
     for p in products:
         v = p["variants"][0]
         rows, best = [], None
@@ -1304,6 +1309,7 @@ def write_pages(products, fx, stamp, hist=None):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/p/{p['id']}/">
+{hreflang(SITE, p['id'])}
 <link rel="alternate" type="application/atom+xml" title="{e(p['name'])} price drops" href="/p/{e(p['id'])}/feed.xml">
 <script src="/p/go.js"></script>
 <meta property="og:type" content="product"><meta property="og:site_name" content="PriceBridge">
@@ -1316,7 +1322,7 @@ def write_pages(products, fx, stamp, hist=None):
 {f'<script type="application/ld+json">{ld_json(faq_ld)}</script>' if faq else ''}
 {SITE_HEAD}
 </head>{site_top()}
-<p class="crumbs"><a href="/">← All products</a></p>
+<p class="crumbs"><a href="/">← All products</a> · {lang_links('en', p['id'])}</p>
 <h1>{e(p['name'])} price: India vs abroad, in Indian rupees</h1>{tagline_html(p)}
 {f'<img src="{e(p["image"])}" alt="{e(p["name"])}" width="800" height="420">' if p.get('image') else ''}
 <p>{e(desc)}</p>
@@ -1339,6 +1345,8 @@ def write_pages(products, fx, stamp, hist=None):
     urls += write_route_pages(products, fx, stamp)
     urls += write_trip_pages(products, fx, stamp)
     urls += write_drop_feeds(products, hist or {}, fx, stamp)
+    if fx:
+        urls += write_lang_pages(sys.modules[__name__], products, fx, stamp)      # Hindi and Telugu
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
@@ -1359,9 +1367,20 @@ def country_slug(cc):
     return COUNTRY_SLUG.get(cc, COUNTRY_NAME[cc].lower().replace(" ", "-"))
 
 
-def duty_inr(x):
-    """Indian customs duty on one item worth x rupees brought back in personal baggage (nothing else bought)."""
-    return max(0, x - CUSTOMS_ALLOWANCE_INR) * CUSTOMS_DUTY / 100
+def duty_inr(x, kind=None):
+    """Indian customs duty on one item worth x rupees brought back in personal baggage (nothing else bought).
+    kind (catalog "customs"): "tv" never gets the allowance (Baggage Rules 2026, Annexure I); "laptop" is free (rule 5)."""
+    if kind == "laptop":
+        return 0
+    return (x if kind == "tv" else max(0, x - CUSTOMS_ALLOWANCE_INR)) * CUSTOMS_DUTY / 100
+
+
+LAPTOP_DUTY = "Nothing on one new laptop: every passenger aged 18 or over can bring one duty-free, on top of the usual allowance (Baggage Rules 2026)."
+
+
+def tv_duty_words(x):
+    return (f"TVs get no duty-free allowance (Baggage Rules 2026), so customs charges about {CUSTOMS_DUTY:g}% of the full price: "
+            f"about {money('in', duty_inr(x, 'tv'))} on {money('in', x)}.")
 
 
 def route_facts(p, cc, fx):
@@ -1372,7 +1391,7 @@ def route_facts(p, cc, fx):
     a = v["p"][cc]["a"]
     no_tax = bool(v["p"][cc].get("nt"))
     x = landed_inr(cc, a, fx, no_tax)
-    duty = 0 if p.get("importBan") else duty_inr(x)
+    duty = 0 if p.get("importBan") else duty_inr(x, p.get("customs"))
     in_price = None if p.get("notInIndia") else v["p"].get("in", {}).get("a")
     total = x + duty
     return {"cc": cc, "a": a, "nt": no_tax, "x": x, "duty": duty, "total": total, "in": in_price, "label": v["label"],
@@ -1458,7 +1477,9 @@ def write_route_pages(products, fx, stamp):
             rows = [(f"Store price in {where}", money(cc, f["a"])),
                     (f"In rupees, {tax_words(cc, f['a'], f['nt'])} and a {DEFAULT_CARD_FEE}% card fee", money("in", f["x"]))]
             if not p.get("importBan"):
-                rows.append((f"Indian customs duty ({CUSTOMS_DUTY:g}% above the {money('in', CUSTOMS_ALLOWANCE_INR)} allowance)",
+                rows.append(({"tv": f"Indian customs duty ({CUSTOMS_DUTY:g}% of the full price: TVs get no allowance)",
+                              "laptop": "Indian customs duty (one new laptop per adult is duty-free)"}.get(
+                                  p.get("customs"), f"Indian customs duty ({CUSTOMS_DUTY:g}% above the {money('in', CUSTOMS_ALLOWANCE_INR)} allowance)"),
                              money("in", f["duty"])))
             table = "".join(f"<tr><td>{e(k)}</td><td class=\"n\">{e(val)}</td></tr>" for k, val in rows)
             table += f"<tr class=\"total\"><td>Total if bought in {e(where)}</td><td class=\"n\">{e(money('in', f['total']))}</td></tr>"
@@ -1481,12 +1502,16 @@ def write_route_pages(products, fx, stamp):
                           + "".join(f"<li>{e(t)}</li>" for t in notes) + "</ul>") if notes else ""
             faq = [(f"Is the {name} cheaper in {where} than in India?", verdict)]
             if not p.get("importBan"):
-                faq.append((f"How much customs duty do I pay on the {name} from {where}?",
-                            f"Each adult can bring goods worth up to {money('in', CUSTOMS_ALLOWANCE_INR)} into India duty-free. "
-                            + (f"At about {money('in', f['x'])}, the {name} is {money('in', f['x'] - CUSTOMS_ALLOWANCE_INR)} over it, "
-                               f"so the duty is about {money('in', f['duty'])} if it's the only thing you bring back."
-                               if f["duty"] else f"At about {money('in', f['x'])}, the {name} is within it, so no duty is due "
-                               "if it's the only thing you bring back.")))
+                if p.get("customs"):
+                    faq.append((f"How much customs duty do I pay on the {name} from {where}?",
+                                LAPTOP_DUTY if p["customs"] == "laptop" else tv_duty_words(f["x"])))
+                else:
+                    faq.append((f"How much customs duty do I pay on the {name} from {where}?",
+                                f"Each adult can bring goods worth up to {money('in', CUSTOMS_ALLOWANCE_INR)} into India duty-free. "
+                                + (f"At about {money('in', f['x'])}, the {name} is {money('in', f['x'] - CUSTOMS_ALLOWANCE_INR)} over it, "
+                                   f"so the duty is about {money('in', f['duty'])} if it's the only thing you bring back."
+                                   if f["duty"] else f"At about {money('in', f['x'])}, the {name} is within it, so no duty is due "
+                                   "if it's the only thing you bring back.")))
             body = f"""<p class="crumbs"><a href="/">← All products</a> · <a href="/p/{e(p['id'])}/">{e(name)}: all countries</a> · <a href="/trip/{country_slug(cc)}/">Trip guide: {e(where)}</a></p>
 <h1>{e(name)} price in {e(where)} vs India, in rupees</h1>{tagline_html(p)}
 {f'<img src="{e(p["image"])}" alt="{e(name)}" width="800" height="420">' if p.get('image') else ''}
@@ -1566,7 +1591,7 @@ def write_trip_pages(products, fx, stamp):
         faq = [(f"What is cheaper in {where} than in India?", answer),
                (f"How much can I bring back from {where} without paying customs duty?",
                 f"Each adult can bring goods worth up to {money('in', CUSTOMS_ALLOWANCE_INR)} into India duty-free in their baggage "
-                f"(Baggage Rules 2026). Above that, customs charges about {CUSTOMS_DUTY:g}% on the amount over the allowance.")]
+                f"(Baggage Rules 2026). Above that, customs charges about {CUSTOMS_DUTY:g}% on the amount over the allowance. One new laptop per adult is free on top of that; TVs get no allowance.")]
         title = f"What to buy in {where}: cheaper than India? Prices in rupees | PriceBridge"
         desc = answer + f" With {where}'s tax refund rules and India's customs allowance."
         others = folded([f"<a href=\"/trip/{country_slug(c)}/\">{e(search_name(c))}</a>" for c in SEARCH_ORDER if c != cc], sep=" ", wrap='<p class="pills">{}</p>')

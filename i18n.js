@@ -8,6 +8,30 @@
 (function () {
   "use strict";
   var HI = {
+    // ---- customs fixes, "ask someone abroad", new menu entries
+    "🧮 Check a price": "🧮 कीमत जाँचें",
+    "🛃 Customs": "🛃 कस्टम",
+    "Customs duty ({n}% of the full price: TVs get no allowance)": "कस्टम ड्यूटी (पूरी कीमत का {n}%: टीवी पर कोई छूट नहीं)",
+    "Customs duty (one new laptop per adult is duty-free)": "कस्टम ड्यूटी (हर वयस्क के लिए एक नया लैपटॉप ड्यूटी-फ़्री)",
+    "Includes about {amt} Indian customs duty. TVs get no duty-free allowance.": "इसमें लगभग {amt} भारतीय कस्टम ड्यूटी शामिल है. टीवी पर ड्यूटी-फ़्री छूट नहीं मिलती.",
+    "TVs get no duty-free allowance — with customs duty it would cost about {amt}.": "टीवी पर ड्यूटी-फ़्री छूट नहीं मिलती — कस्टम ड्यूटी जोड़कर कीमत लगभग {amt} होगी.",
+    "New laptops, duty-free (one per adult)": "नए लैपटॉप, ड्यूटी-फ़्री (हर वयस्क एक)",
+    "not for TVs": "टीवी पर नहीं",
+    "Price there: {amt}": "वहाँ की कीमत: {amt}",
+    "+ sales tax": "+ सेल्स टैक्स",
+    "Worth it up to: {amt}": "इतने तक लेना फ़ायदेमंद: {amt}",
+    "Just to know: it's cheaper in India right now": "ध्यान दें: अभी यह भारत में सस्ता है",
+    "Please ask me before buying: this one may not work in India": "ख़रीदने से पहले मुझसे पूछ लें: हो सकता है यह भारत में काम न करे",
+    "Hi! Could you buy this for me in {where} and bring it to India?": "नमस्ते! क्या आप {where} से मेरे लिए यह ख़रीदकर भारत ला सकते हैं?",
+    "Please keep the bill. I'll pay you back.": "कृपया बिल संभालकर रखें. मैं आपको पैसे लौटा दूँगा/दूँगी.",
+    "Prices compared on {link}": "कीमतों की तुलना: {link}",
+    "Ask someone abroad to buy it": "विदेश में किसी से मँगवाएँ",
+    "They live in": "वे कहाँ रहते हैं",
+    "Your message (you can change it)": "आपका मैसेज (आप इसे बदल सकते हैं)",
+    "Send on WhatsApp": "WhatsApp पर भेजें",
+    "Copy message": "मैसेज कॉपी करें",
+    "Message copied": "मैसेज कॉपी हो गया",
+    "Limits count local tax and your card fee, but not a tourist refund (people who live there can't claim it) or Indian customs duty.": "इस सीमा में वहाँ का टैक्स और आपकी कार्ड फ़ीस शामिल है, लेकिन टूरिस्ट रिफ़ंड (वहाँ रहने वालों को नहीं मिलता) और भारतीय कस्टम ड्यूटी नहीं.",
     // ---- page
     "Skip to content": "सामग्री पर जाएँ",
     "📱 Electronics": "📱 इलेक्ट्रॉनिक्स",
@@ -342,6 +366,30 @@
   };
 
   var TE = {
+    // ---- customs fixes, "ask someone abroad", new menu entries
+    "🧮 Check a price": "🧮 ధర చూడండి",
+    "🛃 Customs": "🛃 కస్టమ్స్",
+    "Customs duty ({n}% of the full price: TVs get no allowance)": "కస్టమ్స్ డ్యూటీ (పూర్తి ధరపై {n}%: టీవీలకు మినహాయింపు లేదు)",
+    "Customs duty (one new laptop per adult is duty-free)": "కస్టమ్స్ డ్యూటీ (ప్రతి పెద్దవారికి ఒక కొత్త ల్యాప్‌టాప్ డ్యూటీ-ఫ్రీ)",
+    "Includes about {amt} Indian customs duty. TVs get no duty-free allowance.": "ఇందులో సుమారు {amt} భారత కస్టమ్స్ డ్యూటీ ఉంది. టీవీలకు డ్యూటీ-ఫ్రీ మినహాయింపు లేదు.",
+    "TVs get no duty-free allowance — with customs duty it would cost about {amt}.": "టీవీలకు డ్యూటీ-ఫ్రీ మినహాయింపు లేదు — కస్టమ్స్ డ్యూటీతో కలిపి సుమారు {amt} అవుతుంది.",
+    "New laptops, duty-free (one per adult)": "కొత్త ల్యాప్‌టాప్‌లు, డ్యూటీ-ఫ్రీ (ప్రతి పెద్దవారికి ఒకటి)",
+    "not for TVs": "టీవీలకు కాదు",
+    "Price there: {amt}": "అక్కడి ధర: {amt}",
+    "+ sales tax": "+ సేల్స్ ట్యాక్స్",
+    "Worth it up to: {amt}": "ఇంత వరకు కొంటే లాభం: {amt}",
+    "Just to know: it's cheaper in India right now": "గమనిక: ప్రస్తుతం ఇది భారత్‌లోనే చౌక",
+    "Please ask me before buying: this one may not work in India": "కొనే ముందు నన్ను అడగండి: ఇది భారత్‌లో పనిచేయకపోవచ్చు",
+    "Hi! Could you buy this for me in {where} and bring it to India?": "నమస్తే! {where}లో నా కోసం ఇది కొని భారత్‌కు తీసుకురాగలరా?",
+    "Please keep the bill. I'll pay you back.": "దయచేసి బిల్లు ఉంచండి. డబ్బు నేను తిరిగి ఇస్తాను.",
+    "Prices compared on {link}": "ధరల పోలిక: {link}",
+    "Ask someone abroad to buy it": "విదేశాల్లో ఉన్నవారితో కొనిపించండి",
+    "They live in": "వారు ఉండేది",
+    "Your message (you can change it)": "మీ సందేశం (మార్చుకోవచ్చు)",
+    "Send on WhatsApp": "WhatsAppలో పంపండి",
+    "Copy message": "సందేశాన్ని కాపీ చేయండి",
+    "Message copied": "సందేశం కాపీ అయింది",
+    "Limits count local tax and your card fee, but not a tourist refund (people who live there can't claim it) or Indian customs duty.": "ఈ పరిమితిలో అక్కడి పన్ను, మీ కార్డు ఫీజు ఉన్నాయి; టూరిస్ట్ రిఫండ్ (అక్కడ నివసించేవారికి రాదు), భారత కస్టమ్స్ డ్యూటీ లేవు.",
     // ---- page
     "Skip to content": "కంటెంట్‌కు వెళ్ళండి",
     "📱 Electronics": "📱 ఎలక్ట్రానిక్స్",
@@ -683,6 +731,13 @@
   var nav = (navigator.language || "").toLowerCase();
   var lang = get("lang", nav.indexOf("hi") === 0 ? "hi" : nav.indexOf("te") === 0 ? "te" : "en");
   if (LANGS.indexOf(lang) < 0) lang = "en";
+  // The Hindi and Telugu pages link here with ?lang=hi: keep that choice, then tidy the address
+  var asked = typeof location === "undefined" ? null : /[?&]lang=(en|hi|te)(&|$)/.exec(location.search);
+  if (asked) {
+    lang = asked[1];
+    set("lang", lang);
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* keep the address as it is */ }
+  }
 
   // tr("Save {amt}", {amt: "₹1,000"}) → the phrase in the current language, with values filled in
   function tr(s, vars) {

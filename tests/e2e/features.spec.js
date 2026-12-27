@@ -310,7 +310,7 @@ test.describe("alert and price-drop pages match the site", () => {
 
   test("they have the site's menu, dark mode and a readable current tab @mobile", async ({ page }) => {
     await page.goto("/drops/");
-    await expect(page.locator(".section-tabs a")).toHaveCount(6);
+    await expect(page.locator(".section-tabs a")).toHaveCount(8);
     const before = await page.locator("html").getAttribute("data-theme");
     await page.click("#themeToggle");
     const after = await page.locator("html").getAttribute("data-theme");

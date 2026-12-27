@@ -896,3 +896,32 @@ a.btn { text-decoration: none; text-align: center; justify-content: center; }
 .waitbox--buy .waitbox__title b { color: var(--good); }
 .waitbox ul { margin: 8px 0 0; padding-left: 18px; }
 .waitbox li { margin: 4px 0; line-height: 1.45; font-size: 14px; color: var(--text-2); }
+
+/* ---------- Check a price (check.html) and customs checker (customs.html) ---------- */
+.cu-check { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; color: var(--text-2); cursor: pointer; }
+.cu-check[hidden] { display: none; }
+.cu-check input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.cu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+.cu-head h2 { margin: 0; }
+.cu-cur { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.calc__inputs .cu-cur select { width: auto; }
+#cuItems { display: flex; flex-direction: column; gap: 10px; }
+.cu-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-soft); }
+.cu-nums { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.cu-line { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.cu-line:empty { display: none; }
+.cu-line--no { color: #e5484d; font-weight: 600; }
+.cu-line a { color: var(--accent); }
+.cu-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cu-actions[hidden] { display: none; }
+
+/* Trip basket: ask someone abroad */
+.ask { margin-top: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-soft); padding: 0 14px; }
+.ask summary { padding: 14px 0; font-weight: 700; font-size: 15px; cursor: pointer; }
+.ask__cc { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 14px; color: var(--text-2); }
+.ask__cc label { white-space: nowrap; }
+.ask__label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+.ask textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elev); color: var(--text); font: inherit; font-size: 16px; line-height: 1.45; }
+.ask textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ask__btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.ask small { display: block; padding-bottom: 14px; color: var(--text-3); font-size: 12px; line-height: 1.45; }

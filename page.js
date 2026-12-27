@@ -17,7 +17,7 @@
       var open = btn.getAttribute("aria-expanded") !== "true";
       rows.forEach(function (r) { r.hidden = !open; });
       btn.setAttribute("aria-expanded", String(open));
-      btn.textContent = open ? "Show less" : label;
+      btn.textContent = open ? btn.dataset.less || "Show less" : label;
     });
   });
 

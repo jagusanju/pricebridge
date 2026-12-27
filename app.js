@@ -144,6 +144,16 @@
     return (state.fx.INR / state.fx[cur]) * (1 + state.forexFee / 100);
   }
 
+  /* Indian customs duty on one product worth `amount` rupees, if it's all you bring back (Baggage Rules 2026).
+   * Catalog "customs": "tv" never gets the allowance (Annexure I); "laptop" is free, one new one per adult (rule 5). */
+  function dutyOn(p, amount) {
+    if (p.customs === "laptop") return 0;
+    return ((p.customs === "tv" ? amount : Math.max(0, amount - D.customs.allowanceInr)) * D.customs.dutyRate) / 100;
+  }
+  const dutyLabel = (p) => p.customs === "tv" ? tr("Customs duty ({n}% of the full price: TVs get no allowance)", { n: D.customs.dutyRate })
+    : p.customs === "laptop" ? tr("Customs duty (one new laptop per adult is duty-free)")
+    : tr("Customs duty ({n}% above {allow})", { n: D.customs.dutyRate, allow: inr(D.customs.allowanceInr) });
+
   function calcCountry(p, v, cc) {
     const e = v.p[cc];
     if (!e || cc === "in") return null;
@@ -162,7 +172,7 @@
     const netLocal = gross - refund;
     const rate = inrPer(c.cur);
     const netInr = netLocal * rate;
-    const duty = state.customs ? (Math.max(0, netInr - D.customs.allowanceInr) * D.customs.dutyRate) / 100 : 0;
+    const duty = state.customs ? dutyOn(p, netInr) : 0;
     return { cc, c, e, local, tax, gross, vatPart, refund, refundBlocked, netLocal, rate, netInr, duty, landed: netInr + duty,
       preTaxInr: (c.taxIncluded ? local - vatPart : local) * rate };
   }
@@ -393,7 +403,7 @@
       </div>
       ${all.length > ABROAD_SHOWN ? `<button class="rank-more" type="button" data-action="ranks" aria-expanded="${openRanks.has(p.id)}">${openRanks.has(p.id) ? tr("Show less") : tr("Show {n} more countries", { n: all.length - ABROAD_SHOWN })}</button>` : ""}
       ${p.inRef ? `<div class="hint">🇮🇳 ${tr("Grey import in India: about {amt}", { amt: inr(p.inRef.a) })}${ref > 0 ? ` — ${tr("{amt} more than {where}", { amt: inr(ref), where: esc(best.c.short) })}` : ""}. ${esc(p.inRef.text || "")}</div>` : ""}
-      ${state.customs && best && best.duty ? `<div class="hint">🧳 ${tr("Includes about {amt} Indian customs duty above the {allow} allowance.", { amt: inr(best.duty), allow: inr(D.customs.allowanceInr) })}</div>` : ""}
+      ${state.customs && best && best.duty ? `<div class="hint">🧳 ${p.customs === "tv" ? tr("Includes about {amt} Indian customs duty. TVs get no duty-free allowance.", { amt: inr(best.duty) }) : tr("Includes about {amt} Indian customs duty above the {allow} allowance.", { amt: inr(best.duty), allow: inr(D.customs.allowanceInr) })}</div>` : ""}
       ${p.note ? `<div class="hint">💡 ${esc(p.note)}</div>` : ""}
       ${warns ? `<div class="hint hint--warn">⚠️ ${(compatFor(p, best.cc).filter((x) => x.level !== "ok").map((x) => esc(x.text))).join(" ")}</div>` : ""}
     </article>`;
@@ -645,7 +655,7 @@
         <div class="row"><span>${tr("You pay")}</span><span>${esc(money(t.c.cur, t.netLocal))}</span></div>
         <div class="row row--muted"><span>${tr("Rate")} ${esc(money(t.c.cur, 1))} = ₹${(state.fx.INR / state.fx[t.c.cur]).toFixed(2)}${state.forexFee ? ` + ${state.forexFee}% (${esc(payInfo(state.pay).label.toLowerCase())})` : ""}</span><span>× ${t.rate.toFixed(2)}</span></div>
         <div class="row"><span>${tr("In rupees")}</span><span>${inr(t.netInr)}</span></div>
-        ${state.customs ? `<div class="row"><span>${tr("Customs duty ({n}% above {allow})", { n: D.customs.dutyRate, allow: inr(D.customs.allowanceInr) })}</span><span>+ ${inr(t.duty)}</span></div>` : ""}
+        ${state.customs ? `<div class="row"><span>${dutyLabel(p)}</span><span>+ ${inr(t.duty)}</span></div>` : ""}
         <div class="row row--total"><span>${state.customs ? tr("Landed cost in India") : tr("Total cost")}</span><span>${inr(t.landed)}</span></div>
       </div>` : `<div class="note"><span>ℹ️</span><span>${tr("No foreign price to compare for this variant.")}</span></div>`}
 
@@ -690,7 +700,7 @@
       ${t ? `<div class="note note--refund"><span>🧾</span><span>${t.e.nt ? tr("This item is sold without tax here, so there's no tourist refund to claim.") : esc(t.c.refundNote)}</span></div>` : ""}
       ${t ? `<div class="note"><span>💱</span><span><b>${tr("Paying abroad:")}</b> ${esc(tr(D.payTips))}</span></div>` : ""}
       ${p.note ? `<div class="note"><span>💡</span><span><b>${tr("Good to know:")}</b> ${esc(p.note)}</span></div>` : ""}
-      ${t && !p.importBan && !state.customs && t.netInr > D.customs.allowanceInr ? `<div class="note"><span>🧳</span><span><b>${tr("Carrying it home?")}</b> ${tr("This is above the {allow} duty-free allowance — with customs duty it would cost about {amt}.", { allow: inr(D.customs.allowanceInr), amt: inr(t.netInr + ((t.netInr - D.customs.allowanceInr) * D.customs.dutyRate) / 100) })}</span></div>` : ""}
+      ${t && !p.importBan && !state.customs && dutyOn(p, t.netInr) ? `<div class="note"><span>🧳</span><span><b>${tr("Carrying it home?")}</b> ${p.customs === "tv" ? tr("TVs get no duty-free allowance — with customs duty it would cost about {amt}.", { amt: inr(t.netInr + dutyOn(p, t.netInr)) }) : tr("This is above the {allow} duty-free allowance — with customs duty it would cost about {amt}.", { allow: inr(D.customs.allowanceInr), amt: inr(t.netInr + dutyOn(p, t.netInr)) })}</span></div>` : ""}
 
       ${t && !p.importBan ? `<div class="sheet__cta"><button class="btn btn--primary btn--block" data-act="basket">${I.bag} ${tr("Add to trip basket")} (${t.c.flag} ${esc(t.c.short)})</button></div>` : ""}
     `;
@@ -960,7 +970,12 @@
     const abroad = lines.reduce((s, l) => s + l.x.netInr, 0);
     const india = lines.reduce((s, l) => s + l.inrPrice, 0);
     const allowance = D.customs.allowanceInr * state.travellers;
-    const dutiable = Math.max(0, abroad - allowance);
+    // One new laptop per adult is duty-free (the dearest ones here); TVs get no allowance at all
+    const laptops = lines.filter((l) => l.p.customs === "laptop").map((l) => l.x.netInr).sort((a, b) => b - a);
+    const freeLaptops = laptops.slice(0, state.travellers).reduce((s, n) => s + n, 0);
+    const tvs = lines.filter((l) => l.p.customs === "tv").reduce((s, l) => s + l.x.netInr, 0);
+    const pool = abroad - freeLaptops - tvs;                      // what the allowance is used on
+    const dutiable = Math.max(0, pool - allowance) + tvs;
     const duty = (dutiable * D.customs.dutyRate) / 100;
     const total = abroad + duty;
     const save = india - total;
@@ -988,7 +1003,8 @@
         <div class="row"><span>${tr("Adults travelling (each gets {allow} duty-free)", { allow: inr(D.customs.allowanceInr) })}</span>
           <span class="stepper"><button data-trav="-1" aria-label="${tr("Fewer travellers")}">−</button><b>${state.travellers}</b><button data-trav="1" aria-label="${tr("More travellers")}">+</button></span></div>
         <div class="row"><span>${state.refund ? tr("Bought abroad (after tax & refunds)") : tr("Bought abroad (after tax)")}</span><span>${inr(abroad)}</span></div>
-        <div class="row row--muted"><span>${tr("Duty-free allowance")}</span><span>− ${inr(Math.min(abroad, allowance))}</span></div>
+        ${freeLaptops ? `<div class="row row--muted"><span>${tr("New laptops, duty-free (one per adult)")}</span><span>− ${inr(freeLaptops)}</span></div>` : ""}
+        <div class="row row--muted"><span>${tr("Duty-free allowance")}${tvs ? ` (${tr("not for TVs")})` : ""}</span><span>− ${inr(Math.min(pool, allowance))}</span></div>
         <div class="row"><span>${tr("Customs duty ({n}% on {amt})", { n: D.customs.dutyRate, amt: inr(dutiable) })}</span><span>+ ${inr(duty)}</span></div>
         <div class="row row--total"><span>${tr("Total landed cost")}</span><span>${inr(total)}</span></div>
         <div class="row"><span>${state.bank ? tr("Same items bought in India (with bank offers)") : tr("Same items bought in India")}</span><span>${inr(india)}</span></div>
@@ -998,8 +1014,44 @@
         <span>${save > 0 ? tr("saved by buying abroad") : tr("cheaper to buy everything in India")}</span>
       </div>
       <div class="note"><span>ℹ️</span><span>${tr("Each adult's allowance only covers goods in their own baggage, and one person's allowance can't be pooled. Declare items above the allowance at the red channel. Laptops and phones in use are usually treated as personal effects — rules are simplified here.")}</span></div>
+      ${askHTML(lines)}
       <div class="sheet__cta"><button class="btn btn--ghost btn--block" data-bclear>${tr("Empty basket")}</button></div>`}
     `;
+  }
+
+  // ---------- Ask someone abroad: the basket as a message to send ----------
+  // They live there, so no tourist refund. "Worth paying up to" is the shelf price at which it stops being cheaper than India.
+  let askCc = null, askOpen = false;
+  function askLine(l, n) {
+    const { c, local, gross, rate } = l.x, perLocal = (gross / local) * rate;         // rupees for each 1 on the price tag, tax and card fee in
+    const limit = Math.floor(l.inrPrice / perLocal);
+    const out = [`${n}. ${l.p.brand && !l.p.name.toLowerCase().includes(l.p.brand.toLowerCase()) ? `${l.p.brand} ` : ""}${l.p.name}${l.v.label === "Standard" ? "" : `, ${l.v.label}`}`,
+      `   ${tr("Price there: {amt}", { amt: money(c.cur, local) })}${c.taxIncluded || l.x.e.nt ? "" : ` ${tr("+ sales tax")}`}`];
+    out.push(`   ${limit > local ? tr("Worth it up to: {amt}", { amt: money(c.cur, limit) }) : tr("Just to know: it's cheaper in India right now")}`);
+    if (compatFor(l.p, c.code).some((x) => x.level === "no")) out.push(`   ⚠️ ${tr("Please ask me before buying: this one may not work in India")}`);
+    const url = safeUrl(l.x.e.s, "");
+    if (url) out.push(`   ${url}`);
+    return out.join("\n");
+  }
+  function askMessage(lines) {
+    const picked = lines.filter((l) => l.b.cc === askCc);
+    return [tr("Hi! Could you buy this for me in {where} and bring it to India?", { where: L.lang() === "en" && /^U[SK]$/.test(CMAP[askCc].short) ? `the ${CMAP[askCc].short}` : CMAP[askCc].short }), "",
+      ...picked.map((l, i) => askLine(l, i + 1)), "",
+      tr("Please keep the bill. I'll pay you back."), tr("Prices compared on {link}", { link: "https://pricebridge.co.in" })].join("\n");
+  }
+  function askHTML(lines) {
+    const ccs = [...new Set(lines.map((l) => l.b.cc))];
+    if (!ccs.includes(askCc)) askCc = ccs[0];
+    const msg = askMessage(lines);
+    return `<details class="ask" id="askBox"${askOpen ? " open" : ""}>
+        <summary>💬 ${tr("Ask someone abroad to buy it")}</summary>
+        ${ccs.length > 1 ? `<div class="ask__cc"><label for="askCc">${tr("They live in")}</label><select id="askCc">${ccs.map((cc) => `<option value="${cc}" ${cc === askCc ? "selected" : ""}>${CMAP[cc].flag} ${esc(CMAP[cc].short)}</option>`).join("")}</select></div>` : ""}
+        <label class="ask__label" for="askText">${tr("Your message (you can change it)")}</label>
+        <textarea id="askText" rows="10" maxlength="4000" spellcheck="false">${esc(msg)}</textarea>
+        <div class="ask__btns"><a class="btn btn--primary" id="askSend" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${tr("Send on WhatsApp")}</a>
+          <button class="btn btn--ghost" type="button" data-askcopy>${tr("Copy message")}</button></div>
+        <small>${tr("Limits count local tax and your card fee, but not a tourist refund (people who live there can't claim it) or Indian customs duty.")}</small>
+      </details>`;
   }
   function openBasket() {
     $("#basketBody").innerHTML = basketHTML();
@@ -1254,16 +1306,31 @@
     const bd = $("#basketDialog");
     bd.addEventListener("click", (e) => {
       if (e.target === bd || e.target.closest("[data-close]")) return bd.close();
+      const copy = e.target.closest("[data-askcopy]");
+      if (copy) {                                                // said on the button: a toast would sit behind this sheet
+        const text = $("#askText"), select = () => { text.focus(); text.select(); };
+        if (!navigator.clipboard) return select();
+        navigator.clipboard.writeText(text.value).then(() => {
+          copy.textContent = `✓ ${tr("Message copied")}`;
+          setTimeout(() => { copy.textContent = tr("Copy message"); }, 2500);
+        }, select);
+        return;
+      }
       const rm = e.target.closest("[data-bremove]");
-      const tr = e.target.closest("[data-trav]");
+      const trav = e.target.closest("[data-trav]");
       if (rm) state.basket.splice(+rm.dataset.bremove, 1);
-      else if (tr) state.travellers = Math.min(9, Math.max(1, state.travellers + +tr.dataset.trav));
+      else if (trav) state.travellers = Math.min(9, Math.max(1, state.travellers + +trav.dataset.trav));
       else if (e.target.closest("[data-bclear]")) state.basket = [];
       else return;
       store.set("basket", state.basket); store.set("travellers", state.travellers);
       renderBasketCount(); openBasket();
     });
+    bd.addEventListener("input", (e) => {
+      if (e.target.id === "askText") $("#askSend").href = `https://wa.me/?text=${encodeURIComponent(e.target.value)}`;
+    });
+    bd.addEventListener("toggle", (e) => { if (e.target.id === "askBox") askOpen = e.target.open; }, true);
     bd.addEventListener("change", (e) => {
+      if (e.target.id === "askCc") { askCc = e.target.value; return openBasket(); }
       const s = e.target.closest(".bline__cc");
       if (!s) return;
       state.basket[+s.dataset.bi].cc = s.value;

@@ -520,8 +520,59 @@ class ProductPagesAndSitemap(unittest.TestCase):
         """The bot regenerated the trip guides every run but never committed them (Dec 2026), so they froze."""
         wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
         add = re.search(r"git add ([^\n]+)", wf).group(1).split()
-        for path in ("prices.js", "history.json", "sitemap.xml", "drops.xml", "p/", "trip/", "drops/"):
+        for path in ("prices.js", "history.json", "sitemap.xml", "drops.xml", "p/", "trip/", "drops/", "hi/", "te/"):
             self.assertIn(path, add)
+
+    def test_check_a_price_does_the_same_sums_as_the_rest_of_the_site(self):
+        """calc.js (check.html, customs.html) against landed_inr and duty_inr, for every country."""
+        out = subprocess.run(["node", "-e", """
+            global.window = {};
+            for (const f of ["data.js", "prices.js", "calc.js"]) require(process.argv[1] + "/" + f);
+            const C = window.PB_CALC, r = {};
+            for (const c of C.COUNTRIES) {
+              const region = c.taxIncluded ? "" : c.salesTax === "province" ? "ON" : "CA";
+              r[c.code] = [40, 5000, 4000000].map((local) => C.landed({ cc: c.code, local, region, fee: 4.13, bringHome: false }).inr);
+            }
+            console.log(JSON.stringify({ fx: C.fx, r, duty: ["", "tv", "laptop"].map((k) => [50000, 100000].map((n) => C.duty(n, k))) }));""", ROOT],
+            capture_output=True, text=True, check=True).stdout
+        got = json.loads(out)
+        self.assertEqual(set(got["r"]), set(u.SEARCH_ORDER))
+        for cc, values in got["r"].items():
+            for local, value in zip((40, 5000, 4000000), values):
+                self.assertAlmostEqual(value / u.landed_inr(cc, local, got["fx"]), 1, places=9, msg=f"{cc} {local}")
+        self.assertEqual(got["duty"], [[u.duty_inr(n, k) for n in (50000, 100000)] for k in ("", "tv", "laptop")])
+
+    def test_catalog_marks_tvs_and_laptops_for_customs(self):
+        """Without the mark a new TV or laptop would get the wrong customs duty."""
+        for p in json.loads(read_text(os.path.join(ROOT, "catalog.json")))["products"]:
+            want = {"laptop": "laptop", "tv": "tv"}.get(p["category"])
+            if p["id"] == "google-tv-streamer":                # a streaming box, not a television
+                want = None
+            self.assertEqual(p.get("customs"), want, p["id"])
+
+    def test_language_pages_use_the_app_s_words(self):
+        """Country, category and menu names on /hi/ and /te/ match i18n.js, and both languages have every sentence."""
+        import page_lang
+        out = subprocess.run(["node", "-e", """
+            global.window = {}; global.localStorage = { getItem: () => null, setItem() {} };
+            global.navigator = { language: "en" }; global.document = { documentElement: {}, querySelectorAll: () => [] };
+            require(process.argv[1] + "/data.js"); require(process.argv[1] + "/i18n.js");
+            const D = window.PRICE_DATA, L = window.PB_I18N, nav = JSON.parse(process.argv[2]), r = {};
+            for (const lang of ["hi", "te"]) { L.set(lang); r[lang] = {
+              country: Object.fromEntries(D.countries.filter((c) => !c.goldOnly).map((c) => [c.code, L.tr(c.short)])),
+              group: Object.fromEntries(D.categories.map((c) => [c.id, L.tr(c.label)])), nav: nav.map((n) => L.tr(n)) }; }
+            console.log(JSON.stringify(r));""", ROOT, json.dumps([label for _, label in u.SITE_NAV])],
+            capture_output=True, text=True, check=True).stdout
+        self.assertEqual(set(page_lang.T["hi"]), set(page_lang.T["te"]))
+        for lang, app in json.loads(out).items():
+            t = page_lang.T[lang]
+            self.assertEqual(t["country"], app["country"])
+            self.assertEqual(t["nav"], app["nav"])
+            for group, name in t["group"].items():
+                self.assertEqual(name, app["group"][group])
+            for key, words in t.items():
+                if isinstance(words, str):
+                    self.assertEqual(set(re.findall(r"\{\w+\}", words)), set(re.findall(r"\{\w+\}", page_lang.T["hi"][key])), f"{lang} {key}")
 
     def test_html_pages_load_their_scripts(self):
         for page, script in (("index.html", "app.js"), ("gold.html", "gold.js"), ("silver.html", "silver.js")):

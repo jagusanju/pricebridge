@@ -65,6 +65,8 @@ def validate_catalog(catalog):
             bad.append(f"products[{i}].id {pid!r} is duplicated")
         ids.add(pid)
         walk(p, f"products[{i}]({pid})")
+        if p.get("customs", "tv") not in ("tv", "laptop"):
+            bad.append(f"products[{i}]({pid}).customs must be \"tv\" or \"laptop\"")
     return bad
 
 
@@ -213,6 +215,8 @@ def run():
     html += sorted(glob.glob(os.path.join(ROOT, "p", "*", "*", "index.html")))     # one-country pages
     html += sorted(glob.glob(os.path.join(ROOT, "trip", "**", "index.html"), recursive=True))   # trip guides
     html += sorted(glob.glob(os.path.join(ROOT, "drops", "index.html")))                        # price drops
+    for lang in ("hi", "te"):                                                                   # Hindi and Telugu pages
+        html += sorted(glob.glob(os.path.join(ROOT, lang, "**", "index.html"), recursive=True))
     for path in html:
         check_html(path, bad)
     for path in glob.glob(os.path.join(ROOT, "*.js")) + glob.glob(os.path.join(ROOT, "p", "*.js")):
