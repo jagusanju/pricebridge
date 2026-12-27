@@ -4615,7 +4615,7 @@
       "category": "audio",
       "gst": 18,
       "basis": "store",
-      "note": "Noise-cancelling headphones — a classic airport buy. Prices read live from Bose's own stores, including sale prices.",
+      "note": "Noise-cancelling headphones — a classic airport buy. Prices read live from Bose's own stores, including sale prices. Bose has paused sales on its Australia and New Zealand sites, so those countries are left out.",
       "variants": [
         {
           "label": "Standard",
@@ -4634,18 +4634,6 @@
             "url": "https://www.bose.com/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
             "pattern": "class=\"value\" content=\"([\\d.]+)\"",
             "first": 2
-          },
-          "au": {
-            "type": "regex",
-            "url": "https://www.bose.com.au/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
-            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
-            "first": 1
-          },
-          "nz": {
-            "type": "regex",
-            "url": "https://www.bose.co.nz/p/headphones/bose-quietcomfort-ultra-headphones-2nd-gen/QCUH2-HEADPHONEARN.html",
-            "pattern": "class=\"value\" content=\"([\\d.]+)\"",
-            "first": 1
           },
           "ca": {
             "type": "regex",
