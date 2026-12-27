@@ -126,17 +126,7 @@ test.describe("customs checker", () => {
 });
 
 test.describe("customs duty on the main page", () => {
-  // The catalog's "customs" mark reaches prices.js with the next price run, so these tests add it themselves.
-  const mark = (page) => page.addInitScript(() => {
-    let data;
-    Object.defineProperty(window, "PRICES", { get: () => data, set: (v) => {
-      for (const p of v.products) p.customs = p.id === "lg-oled-c6" ? "tv" : p.id === "macbook-air" ? "laptop" : p.customs;
-      data = v;
-    } });
-  });
-
   test("TVs pay on the full price and one laptop is free", async ({ page }) => {
-    await mark(page);
     await openHome(page);
     await openSettings(page);
     if (!(await page.locator("#customsToggle").isChecked())) await page.locator("label.switch:has(#customsToggle)").click();

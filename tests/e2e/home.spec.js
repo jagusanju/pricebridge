@@ -214,18 +214,24 @@ test.describe("home page", () => {
     await page.click('#regionTabs .rtab[data-region="americas"]');
     await page.click('#countryChips .cchip[data-cc="us"]');
     await showAll(page);                                                          // a new country starts the grid from the top
-    const abroad = () => card(page, "macbook-air").locator(".price__val").nth(1).textContent().then(rupees);
+    const abroad = (id = "macbook-air") => card(page, id).locator(".price__val").nth(1).textContent().then(rupees);
     await page.fill("#forexInput", "0");
     const base = await abroad();
     await page.fill("#forexInput", "5");
-    await expect.poll(abroad).toBeGreaterThan(base);
+    await expect.poll(() => abroad()).toBeGreaterThan(base);
     await page.fill("#forexInput", "0");
-    await expect.poll(abroad).toBe(base);
-    const before = await abroad();
-    const wasOn = await page.locator("#customsToggle").isChecked();
+    await expect.poll(() => abroad()).toBe(base);
+    // Customs: a dear phone pays above the allowance, a TV on its full price, and one new laptop is free
+    if (await page.locator("#customsToggle").isChecked()) await page.locator("label.switch:has(#customsToggle)").click();
+    const ids = ["iphone-18-pro-max", "lg-oled-c6", "macbook-air"];
+    const [phone, tv, laptop] = [await abroad(ids[0]), await abroad(ids[1]), await abroad(ids[2])];
+    expect(phone).toBeGreaterThan(75000);
     await page.locator("label.switch:has(#customsToggle)").click();        // the switch people tap
-    await expect(page.locator("#customsToggle")).toBeChecked({ checked: !wasOn });
-    await expect.poll(abroad).not.toBe(before);
+    await expect(page.locator("#customsToggle")).toBeChecked();
+    await expect.poll(() => abroad(ids[0])).toBeGreaterThan(phone);
+    expect(Math.abs(await abroad(ids[0]) - (phone + (phone - 75000) * 0.385))).toBeLessThan(3);
+    expect(Math.abs(await abroad(ids[1]) - tv * 1.385)).toBeLessThan(3);
+    expect(await abroad(ids[2])).toBe(laptop);
   });
 
   test("detail view opens, switches variant and closes @mobile", async ({ page }) => {
