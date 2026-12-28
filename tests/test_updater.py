@@ -1090,5 +1090,46 @@ class CatalogValidation(unittest.TestCase):
         self.assertTrue(any("duplicated" in x for x in sec.validate_catalog(c)))
 
 
+class SitemapDates(unittest.TestCase):
+    """lastmod moves only when a page really changes; one date for every page, every day, teaches Google to ignore it."""
+    fx = {"INR": 90.0, "USD": 1.0, "AED": 3.67}
+
+    def product(self, usa=799):
+        return {"id": "phone-x", "name": "Phone X", "brand": "Acme", "category": "phone", "gst": 18,
+                "variants": [{"label": "128GB", "p": {"in": {"a": 80000}, "us": {"a": usa}, "ae": {"a": 2999}}}]}
+
+    def write(self, products, day, fx=None):
+        u.write_pages(products, fx or self.fx, f"{day}T10:00:00+00:00", {})
+        with open(os.path.join(self.tmp, "sitemap.xml"), encoding="utf-8") as f:
+            return dict(re.findall(r"<loc>https://pricebridge\.co\.in(/[^<]*)</loc><lastmod>([^<]*)</lastmod>", f.read()))
+
+    def test_dates_move_only_with_real_changes(self):
+        with tempfile.TemporaryDirectory() as self.tmp, mock.patch.object(u, "ROOT", self.tmp):
+            first = self.write([self.product()], "2026-12-01")
+            self.assertEqual(set(first.values()), {"2026-12-01"})
+            # only the exchange rate moved: nothing but the daily gold and silver pages counts as changed
+            second = self.write([self.product()], "2026-12-02", {**self.fx, "INR": 91.0})
+            self.assertEqual({k for k, d in second.items() if d == "2026-12-02"}, {"/p/gold/", "/p/silver/"})
+            # a new US price: the product (every language), its US page and the US guide, but not its Dubai page
+            third = self.write([self.product(usa=749)], "2026-12-03")
+            for path in ("/", "/p/phone-x/", "/hi/p/phone-x/", "/te/p/phone-x/", "/p/phone-x/usa/", "/trip/usa/"):
+                self.assertEqual(third[path], "2026-12-03", path)
+            for path in ("/p/phone-x/dubai/", "/trip/dubai/", "/forex.html", "/privacy.html"):
+                self.assertEqual(third[path], "2026-12-01", path)
+            # an edited page
+            with open(os.path.join(self.tmp, "privacy.html"), "w", encoding="utf-8") as f:
+                f.write("new wording")
+            self.assertEqual(self.write([self.product(usa=749)], "2026-12-04")["/privacy.html"], "2026-12-04")
+
+    def test_product_pages_link_to_the_checkers_and_trip_guides(self):
+        with tempfile.TemporaryDirectory() as self.tmp, mock.patch.object(u, "ROOT", self.tmp):
+            self.write([self.product()], "2026-12-01")
+            for path, trip in (("p/phone-x", ["/trip/dubai/"]), ("p/phone-x/usa", [])):
+                with open(os.path.join(self.tmp, path, "index.html"), encoding="utf-8") as f:
+                    text = f.read().split("Before you buy abroad:")[1]
+                for href in ("/customs.html", "/forex.html", "/check.html", *trip):
+                    self.assertIn(f'href="{href}"', text.split("</p>")[0], path)
+
+
 if __name__ == "__main__":
     unittest.main()

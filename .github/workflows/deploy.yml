@@ -94,7 +94,7 @@ jobs:
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for path in "" gold.html silver.html prices.js data.js app.js p/iphone-17/ p/gold/ sitemap.xml .well-known/security.txt; do
+          for path in "" gold.html silver.html prices.js data.js app.js p/iphone-17/ p/gold/ privacy.html sitemap.xml .well-known/security.txt; do
             for try in 1 2 3 4 5 6; do
               code=$(curl -s -o /dev/null -w '%{http_code}' "${SITE}${path}?deploy=${GITHUB_RUN_ID}")
               [ "$code" = 200 ] && break

@@ -15,6 +15,7 @@ stores in India, the US, the UAE, Singapore, the UK and Thailand, and writes:
 Uses only the Python standard library (3.8+). If a store can't be read, the
 last known price is kept and marked as stale, so one failure never breaks the site.
 """
+import hashlib
 import html as htmlmod
 import json
 import os
@@ -24,7 +25,7 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
-from page_lang import hreflang, lang_links, write_lang_pages
+from page_lang import LANGS, hreflang, lang_links, lang_url, write_lang_pages
 from security_check import validate_catalog
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -96,8 +97,11 @@ def site_top(section="", wide=False):
 <div class="gen-nav"><nav class="section-tabs" aria-label="Sections">{nav}</nav></div>"""
 
 
+# About, Contact, Privacy, How we make money: in the footer of every page.
+ABOUT_LINKS = ('<a href="/about.html">About us</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a> · '
+               '<a href="/disclosure.html">How we make money</a>')
 SITE_BOTTOM = f"""</main>
-<footer class="footer"><div class="container">© <span id="year">2026</span> PriceBridge · Made for smart shoppers · <a href="/">Electronics</a> · <a href="/drops/">Price drops</a> · <a href="/gold.html">Gold rates</a> · <a href="/forex.html">Forex cards</a></div></footer>
+<footer class="footer"><div class="container">© <span id="year">2026</span> PriceBridge · Made for smart shoppers · <a href="/">Electronics</a> · <a href="/drops/">Price drops</a> · <a href="/gold.html">Gold rates</a> · <a href="/forex.html">Forex cards</a><br>{ABOUT_LINKS}</div></footer>
 <script src="/page.js?v={PAGES_V}"></script>
 </body></html>"""
 
@@ -1235,10 +1239,81 @@ def tagline_html(p):
     return f'\n<p class="tagline">{htmlmod.escape(p["tagline"])}</p>' if p.get("tagline") else ""
 
 
+# Hand-written pages in the sitemap. gold.html and silver.html are left out: their canonical address is /p/gold/ and /p/silver/.
+STATIC_PAGES = ("forex.html", "celebrities.html", "check.html", "customs.html", "about.html", "contact.html", "privacy.html", "disclosure.html")
+PAGES_REV = 1       # raise by one when the wording of the generated pages changes, so the sitemap says they changed
+
+
+def page_signatures(products):
+    """{sitemap address: fingerprint of what the page is about}, for write_sitemap. Store prices and product facts count;
+    exchange rates don't, or every page would look new every day. Gold and silver have none: their rates are daily."""
+    def sig(*parts):
+        return hashlib.sha256(json.dumps([PAGES_REV, *parts], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+    def prices(p, ccs=None):
+        return [[v["label"], {cc: [x["a"], bool(x.get("nt"))] for cc, x in v["p"].items() if ccs is None or cc in ccs}] for v in p["variants"]]
+
+    def text(name):
+        try:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                return re.sub(r"\?v=\d+", "", f.read())
+        except FileNotFoundError:       # unit tests write pages to an empty folder
+            return ""
+
+    facts = {p["id"]: [p.get(k) for k in PUBLISHED_FIELDS] for p in products}
+    everything = sig([[facts[p["id"]], prices(p)] for p in products])
+    out = {f"{SITE}/": sig(everything, text("index.html")), f"{SITE}/drops/": everything, f"{SITE}/trip/": everything}
+    out.update({f"{SITE}/{page}": sig(text(page)) for page in STATIC_PAGES})
+    for lang in LANGS:
+        out[SITE + lang_url(lang)] = everything
+    for cc in SEARCH_ORDER:
+        out[f"{SITE}/trip/{country_slug(cc)}/"] = sig([[facts[p["id"]], prices(p, ("in", cc))] for p in products if any(cc in v["p"] for v in p["variants"])])
+    for p in products:
+        whole = sig(facts[p["id"]], prices(p))
+        for url in [f"{SITE}/p/{p['id']}/"] + [SITE + lang_url(lang, p["id"]) for lang in LANGS]:
+            out[url] = whole
+        for cc in ROUTE_COUNTRIES:
+            out[SITE + route_url(p["id"], cc)] = sig(facts[p["id"]], prices(p, ("in", cc)))
+    return out
+
+
+def write_sitemap(urls, signatures, today):
+    """sitemap.xml with honest lastmod dates: a page's date moves only when its fingerprint does (kept in lastmod.json).
+    If every page claimed to change every day, search engines would learn to ignore the dates."""
+    path = os.path.join(ROOT, "lastmod.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            before = json.load(f)
+    except (OSError, ValueError):
+        before = {}
+    state = {}
+    for url in urls:
+        s, old = signatures.get(url), before.get(url)
+        state[url] = old if s and old and old[0] == s else [s, today]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=0)
+        f.write("\n")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+        for url, (_, day) in state.items():
+            f.write(f"  <url><loc>{url}</loc><lastmod>{day}</lastmod></url>\n")
+        f.write("</urlset>\n")
+
+
+def before_you_buy(p, ccs):
+    """Links in the text to the customs, forex and price checkers and the trip guides."""
+    trips = [f'<a href="/trip/{country_slug(cc)}/">{htmlmod.escape(prose_name(cc))}</a>' for cc in ccs]
+    trips = " or ".join([", ".join(trips[:-1]), trips[-1]] if len(trips) > 1 else trips)
+    trips = f" Going to {trips}? See what else is worth buying there." if trips else ""
+    if p.get("importBan"):
+        return f'<p>See <a href="/customs.html">what else you can\'t bring to India</a>.{trips}</p>'
+    return (f'<p>Before you buy abroad: <a href="/customs.html">check the customs duty on everything in your bag</a>, '
+            f'<a href="/forex.html">compare forex cards</a> to pay less in card fees, or <a href="/check.html">work out a price you saw in a shop</a>.{trips}</p>')
+
+
 def write_pages(products, fx, stamp, hist=None):
     e = htmlmod.escape
-    urls = [SITE + "/", SITE + "/p/gold/", SITE + "/silver.html", SITE + "/p/silver/", SITE + "/forex.html", SITE + "/celebrities.html",
-            SITE + "/check.html", SITE + "/customs.html"]
+    urls = [SITE + "/", SITE + "/p/gold/", SITE + "/p/silver/"] + [f"{SITE}/{page}" for page in STATIC_PAGES]
     for p in products:
         v = p["variants"][0]
         rows, best = [], None
@@ -1336,6 +1411,7 @@ def write_pages(products, fx, stamp, hist=None):
 {f'<h2>{e(p["name"])} price in each country, in Indian rupees</h2>' + folded(sections) if sections else ''}
 {wait_html}
 {f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq_html else ''}
+{before_you_buy(p, lead)}
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
 {SITE_BOTTOM}
 """
@@ -1349,11 +1425,7 @@ def write_pages(products, fx, stamp, hist=None):
     urls += write_drop_feeds(products, hist or {}, fx, stamp)
     if fx:
         urls += write_lang_pages(sys.modules[__name__], products, fx, stamp)      # Hindi and Telugu
-    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-        for u in urls:
-            f.write(f"  <url><loc>{u}</loc><lastmod>{stamp[:10]}</lastmod><changefreq>daily</changefreq></url>\n")
-        f.write("</urlset>\n")
+    write_sitemap(urls, page_signatures(products), stamp[:10])
 
 
 # ---------------------------------------------------------------- route and trip pages
@@ -1523,6 +1595,7 @@ def write_route_pages(products, fx, stamp):
 {notes_html}
 <h2>Questions</h2>
 {''.join(f'<h3>{e(q)}</h3>{chr(10)}<p>{e(a)}</p>{chr(10)}' for q, a in faq)}
+{before_you_buy(p, [])}
 <p><a class="btn btn--primary" href="/#p={e(p['id'])}&amp;c={cc}">Change the card, state or tax settings →</a></p>
 <p><small>Prices from official stores, {checked(stamp)}. Worked out like the full comparison with its default settings: local tax, the tourist tax refund where there is one, a {DEFAULT_CARD_FEE}% card fee at the mid-market rate, and India's baggage rules ({money('in', CUSTOMS_ALLOWANCE_INR)} duty-free per adult, about {CUSTOMS_DUTY:g}% duty above it), assuming this is the only thing you bring back.</small></p>"""
             slug = country_slug(cc)
@@ -1608,7 +1681,7 @@ def write_trip_pages(products, fx, stamp):
 <h2>Before you go</h2>
 <ul>
 <li><strong>Tax:</strong> {e(trip_tax_words(cc))}</li>
-<li><strong>Customs back home:</strong> {e(faq[1][1])}</li>
+<li><strong>Customs back home:</strong> {e(faq[1][1])} <a href="/customs.html">Check what's in your bag</a>.</li>
 <li><strong>Paying:</strong> an Indian credit or debit card adds about {DEFAULT_CARD_FEE}% (markup plus GST), which the figures include. A forex card is usually cheaper: <a href="/forex.html">compare forex cards</a>. Always pay in {e(CURRENCY[cc])}, not rupees, at the card machine.</li>
 {'<li><strong>Drones:</strong> India bans importing them, so don&#x27;t buy one abroad.</li>' if drones else ''}
 </ul>

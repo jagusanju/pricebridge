@@ -246,3 +246,26 @@ test.describe("new pages", () => {
     });
   }
 });
+
+test.describe("about, contact, privacy and money pages", () => {
+  for (const name of ["about", "contact", "privacy", "disclosure"]) {
+    test(`${name}.html reads well on a phone and links the others @mobile`, async ({ page }) => {
+      await page.goto(`/${name}.html`);
+      await expect(page.locator("h1")).toHaveCount(1);
+      for (const other of ["about", "contact", "privacy", "disclosure"])
+        await expect(page.locator(`.footer a[href="/${other}.html"]`)).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+      await page.click("#themeToggle");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", /dark|light/);
+    });
+  }
+
+  test("the home page footer leads there in every language, and the last-run date is real", async ({ page }) => {
+    const raw = await (await page.request.get("/index.html")).text();
+    expect(raw).toMatch(/<span id="updated">[^<]+<\/span>/);                       // never blank, even without JavaScript
+    await page.goto("/");
+    await expect(page.locator("#updated")).toHaveText(/\d{4}/);
+    await page.locator('.footer a[href="privacy.html"]').click();
+    await expect(page.locator("h1")).toHaveText("Privacy policy");
+  });
+});

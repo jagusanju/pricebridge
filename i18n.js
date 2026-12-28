@@ -95,6 +95,10 @@
     "). iPhones, iPads, Macs and Galaxy phones are compared on official list price; TVs and Sony products on each store's current selling price. Where a store can't be read automatically, that price is entered by hand and labelled. Bank offers, sales and exchange deals vary. Tourist refund and customs rules are simplified — check official guidance before you travel. Product images © their respective manufacturers.":
       ")। iPhone, iPad, Mac और Galaxy फ़ोन की तुलना आधिकारिक लिस्ट प्राइस पर होती है; टीवी और Sony प्रोडक्ट की हर स्टोर की मौजूदा बिक्री कीमत पर। जहाँ स्टोर अपने-आप नहीं पढ़ा जा सकता, वहाँ कीमत हाथ से डाली जाती है और उस पर लिखा होता है। बैंक ऑफ़र, सेल और एक्सचेंज डील बदलती रहती हैं। टूरिस्ट रिफ़ंड और कस्टम नियम सरल करके दिखाए गए हैं — यात्रा से पहले आधिकारिक जानकारी देख लें। प्रोडक्ट की तस्वीरें © उनके निर्माता।",
     "Made for smart shoppers": "समझदार खरीदारों के लिए",
+    "About us": "हमारे बारे में",
+    "Contact": "संपर्क",
+    "Privacy": "प्राइवेसी",
+    "How we make money": "हमारी कमाई",
     "Gold rates": "सोने के भाव",
     "Silver rates": "चाँदी के भाव",
     "All products": "सभी प्रोडक्ट",
@@ -453,6 +457,10 @@
     "). iPhones, iPads, Macs and Galaxy phones are compared on official list price; TVs and Sony products on each store's current selling price. Where a store can't be read automatically, that price is entered by hand and labelled. Bank offers, sales and exchange deals vary. Tourist refund and customs rules are simplified — check official guidance before you travel. Product images © their respective manufacturers.":
       "). iPhone, iPad, Mac మరియు Galaxy ఫోన్లను అధికారిక లిస్ట్ ధరతో పోలుస్తాము; టీవీలు, Sony ప్రొడక్ట్స్‌ను ప్రతి స్టోర్ ప్రస్తుత అమ్మకం ధరతో. స్టోర్‌ను ఆటోమేటిక్‌గా చదవలేని చోట ధరను చేతితో నమోదు చేసి, అలా గుర్తు పెడతాము. బ్యాంక్ ఆఫర్లు, సేల్స్, ఎక్స్ఛేంజ్ డీల్స్ మారుతుంటాయి. టూరిస్ట్ రిఫండ్, కస్టమ్స్ నియమాలు సరళంగా చూపించాము — ప్రయాణానికి ముందు అధికారిక సమాచారం చూడండి. ప్రొడక్ట్ చిత్రాలు © వాటి తయారీదారులవి.",
     "Made for smart shoppers": "తెలివైన కొనుగోలుదారుల కోసం",
+    "About us": "మా గురించి",
+    "Contact": "సంప్రదించండి",
+    "Privacy": "గోప్యత",
+    "How we make money": "మా ఆదాయం",
     "Gold rates": "బంగారం ధరలు",
     "Silver rates": "వెండి ధరలు",
     "All products": "అన్ని ప్రొడక్ట్స్",

@@ -27,6 +27,7 @@ T = {
         "nav": ["📱 इलेक्ट्रॉनिक्स", "🪙 सोना", "🥈 चाँदी", "⭐ सेलिब्रिटी स्टाइल", "💳 फ़ॉरेक्स कार्ड", "✈️ ट्रिप गाइड", "🧮 कीमत जाँचें", "🛃 कस्टम"],
         "skip": "सामग्री पर जाएँ", "sections": "मेनू", "theme": "डार्क मोड बदलें", "home": "PriceBridge होम",
         "all": "← सभी प्रोडक्ट", "made": "समझदार खरीदारों के लिए",
+        "about": ["हमारे बारे में", "संपर्क", "प्राइवेसी", "हमारी कमाई"],
         "title": "{name} की कीमत: भारत, {where} में कितनी? | PriceBridge",
         "h1": "{name} की कीमत: भारत और विदेश में, रुपयों में",
         "desc_in": "{name} ({label}): भारत में कीमत {price}.",
@@ -74,6 +75,7 @@ T = {
         "nav": ["📱 ఎలక్ట్రానిక్స్", "🪙 బంగారం", "🥈 వెండి", "⭐ సెలబ్రిటీ స్టైల్", "💳 ఫారెక్స్ కార్డులు", "✈️ ట్రిప్ గైడ్‌లు", "🧮 ధర చూడండి", "🛃 కస్టమ్స్"],
         "skip": "కంటెంట్‌కు వెళ్ళండి", "sections": "మెనూ", "theme": "డార్క్ మోడ్ మార్చండి", "home": "PriceBridge హోమ్",
         "all": "← అన్ని ఉత్పత్తులు", "made": "తెలివైన కొనుగోలుదారుల కోసం",
+        "about": ["మా గురించి", "సంప్రదించండి", "గోప్యత", "మా ఆదాయం"],
         "title": "{name} ధర: భారత్, {where} ధరలు రూపాయల్లో | PriceBridge",
         "h1": "{name} ధర: భారత్‌లో, విదేశాల్లో, రూపాయల్లో",
         "desc_in": "{name} ({label}): భారత్‌లో ధర {price}.",
@@ -169,7 +171,7 @@ def shell(u, lang, title, desc, pid, body, lds=(), image=None):
 </head>{top}
 {body}
 </main>
-<footer class="footer"><div class="container">© <span id="year">2026</span> PriceBridge · {e(t['made'])} · {lang_links(lang, pid)}</div></footer>
+<footer class="footer"><div class="container">© <span id="year">2026</span> PriceBridge · {e(t['made'])} · {lang_links(lang, pid)}<br>{' · '.join(f'<a href="/{page}.html">{e(word)}</a>' for page, word in zip(('about', 'contact', 'privacy', 'disclosure'), t['about']))}</div></footer>
 <script src="/page.js?v={u.PAGES_V}"></script>
 </body></html>
 """

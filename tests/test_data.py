@@ -496,6 +496,46 @@ class ProductPagesAndSitemap(unittest.TestCase):
         for extra in ("gold", "silver"):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "p", extra, "index.html")))
 
+    def test_about_contact_privacy_and_money_pages_are_linked_everywhere(self):
+        """Ad networks and shoppers both look for these; every page's footer must lead to them."""
+        import glob
+        pages = ("about.html", "contact.html", "privacy.html", "disclosure.html")
+        sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
+        for page in pages:
+            self.assertIn(page, b.PUBLIC_FILES)
+            self.assertIn(f"{u.SITE}/{page}</loc>", sitemap)
+        every = [f for f in glob.glob(os.path.join(ROOT, "*.html")) if not os.path.basename(f).startswith("google")]
+        for d in b.PUBLIC_DIRS:
+            every += glob.glob(os.path.join(ROOT, d, "**", "index.html"), recursive=True)
+        self.assertGreater(len(every), 500)
+        for f in every:
+            html = read_text(f)
+            if 'class="footer"' not in html and "http-equiv=\"refresh\"" in html:
+                continue
+            footer = html.split('class="footer"')[1]
+            for page in pages:
+                self.assertRegex(footer, rf'href="/?{re.escape(page)}"', f)
+
+    def test_gold_and_silver_have_one_address_for_search_engines(self):
+        sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
+        for m in ("gold", "silver"):
+            for f in (f"{m}.html", f"p/{m}/index.html"):
+                self.assertIn(f'<link rel="canonical" href="{u.SITE}/p/{m}/"', read_text(os.path.join(ROOT, f)), f)
+            self.assertIn(f"{u.SITE}/p/{m}/</loc>", sitemap)
+            self.assertNotIn(f"{u.SITE}/{m}.html</loc>", sitemap)
+
+    def test_privacy_page_matches_what_the_site_does(self):
+        """The privacy page names every service the pages may contact, and says there's no tracking or cookies: keep it true."""
+        privacy = read_text(os.path.join(ROOT, "privacy.html"))
+        csp = re.search(r'Content-Security-Policy" content="([^"]+)"', read_text(os.path.join(ROOT, "index.html"))).group(1)
+        named = {"https://fonts.googleapis.com": "Google Fonts", "https://fonts.gstatic.com": "Google Fonts", "https://open.er-api.com": "open.er-api.com"}
+        for host in set(re.findall(r"https://[\w.-]+", csp)):
+            self.assertIn(host, named, "new outside service: describe it in privacy.html, then add it here")
+            self.assertIn(named[host], privacy)
+        for f in b.PUBLIC_FILES:
+            if f.endswith(".js"):
+                self.assertNotIn("document.cookie", read_text(os.path.join(ROOT, f)), f)
+
     def test_trip_guides_and_country_pages_are_published_and_in_the_sitemap(self):
         sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
         self.assertIn(f"{u.SITE}/trip/</loc>", sitemap)
@@ -529,7 +569,7 @@ class ProductPagesAndSitemap(unittest.TestCase):
         """The bot regenerated the trip guides every run but never committed them (Dec 2026), so they froze."""
         wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
         add = re.search(r"git add ([^\n]+)", wf).group(1).split()
-        for path in ("prices.js", "history.json", "sitemap.xml", "drops.xml", "p/", "trip/", "drops/", "hi/", "te/"):
+        for path in ("prices.js", "history.json", "sitemap.xml", "lastmod.json", "drops.xml", "p/", "trip/", "drops/", "hi/", "te/"):
             self.assertIn(path, add)
 
     def test_check_a_price_does_the_same_sums_as_the_rest_of_the_site(self):
