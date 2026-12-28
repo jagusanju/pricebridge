@@ -581,7 +581,8 @@ def shopify(spec):
     matches = [v for v in data["variants"] if want in (v.get("title") or "").lower()]
     if not matches:
         raise RuntimeError(f"no variant matching {want!r}")
-    v = matches[0]
+    # "Disc Edition", not "Bundle Disc Edition", whichever the shop lists first
+    v = next((m for m in matches if (m.get("title") or "").lower() == want), matches[0])
     price = float(v["price"])
     cap = float(v["compare_at_price"]) if v.get("compare_at_price") else 0
     return {"price": price, "list": cap if cap > price else None,

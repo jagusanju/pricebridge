@@ -1863,7 +1863,13 @@
       ]
     },
     {
-      "id": "fujifilm-x100vi", "photos": ["https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__NANAME_left_Silver.png?v=1773036772", "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__leftSide_Silver.png?v=1773036772", "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__bottom_Silver.png?v=1773036772", "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__NANAME_left_Black.png?v=1773036772"], 
+      "id": "fujifilm-x100vi",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__NANAME_left_Silver.png?v=1773036772",
+        "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__leftSide_Silver.png?v=1773036772",
+        "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__bottom_Silver.png?v=1773036772",
+        "https://cdn.shopify.com/s/files/1/0951/4647/5815/files/X100__NANAME_left_Black.png?v=1773036772"
+      ],
       "name": "Fujifilm X100VI",
       "brand": "Fujifilm",
       "category": "camera",
@@ -1898,7 +1904,11 @@
       ]
     },
     {
-      "id": "gopro-hero13-black", "photos": ["https://cdn.shopify.com/s/files/1/0955/9818/2689/files/GoProHERO13Black02.webp?v=1773986898", "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/GoProHERO13Black03.webp?v=1773986898"], 
+      "id": "gopro-hero13-black",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/GoProHERO13Black02.webp?v=1773986898",
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/GoProHERO13Black03.webp?v=1773986898"
+      ],
       "name": "GoPro HERO13 Black",
       "brand": "GoPro",
       "category": "camera",
@@ -1983,7 +1993,11 @@
       ]
     },
     {
-      "id": "dji-osmo-pocket-3", "photos": ["https://cdn.shopify.com/s/files/1/0955/9818/2689/files/DJIOsmoPocket302.webp?v=1772623408", "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/DJIOsmoPocket303.webp?v=1772623407"], 
+      "id": "dji-osmo-pocket-3",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/DJIOsmoPocket302.webp?v=1772623408",
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/DJIOsmoPocket303.webp?v=1772623407"
+      ],
       "name": "DJI Osmo Pocket 3",
       "brand": "DJI",
       "category": "camera",
@@ -2025,7 +2039,10 @@
       ]
     },
     {
-      "id": "dji-osmo-action-6", "photos": ["https://cdn.shopify.com/s/files/1/0955/9818/2689/files/DJIOsmoAction6AdventureCombo07.webp?v=1772702200"], 
+      "id": "dji-osmo-action-6",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/DJIOsmoAction6AdventureCombo07.webp?v=1772702200"
+      ],
       "name": "DJI Osmo Action 6",
       "brand": "DJI",
       "category": "camera",
@@ -2067,7 +2084,10 @@
       ]
     },
     {
-      "id": "dji-osmo-nano", "photos": ["https://cdn.shopify.com/s/files/1/0955/9818/2689/files/DJIOsmoNano64gb02.webp?v=1772690933"], 
+      "id": "dji-osmo-nano",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/DJIOsmoNano64gb02.webp?v=1772690933"
+      ],
       "name": "DJI Osmo Nano",
       "brand": "DJI",
       "category": "camera",
@@ -2125,7 +2145,11 @@
       ]
     },
     {
-      "id": "insta360-x5", "photos": ["https://cdn.shopify.com/s/files/1/0729/1096/2913/files/03_1.png?v=1745401762", "https://cdn.shopify.com/s/files/1/0729/1096/2913/files/02_7b66dded-4c92-4a19-ba4a-92db45d4c135.png?v=1745401762"], 
+      "id": "insta360-x5",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0729/1096/2913/files/03_1.png?v=1745401762",
+        "https://cdn.shopify.com/s/files/1/0729/1096/2913/files/02_7b66dded-4c92-4a19-ba4a-92db45d4c135.png?v=1745401762"
+      ],
       "name": "Insta360 X5",
       "brand": "Insta360",
       "category": "camera",
@@ -2215,7 +2239,10 @@
       ]
     },
     {
-      "id": "insta360-x6", "photos": ["https://cdn.shopify.com/s/files/1/0729/1096/2913/files/X6_-_White_-_5_1.jpg?v=1786525678"], 
+      "id": "insta360-x6",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0729/1096/2913/files/X6_-_White_-_5_1.jpg?v=1786525678"
+      ],
       "name": "Insta360 X6",
       "brand": "Insta360",
       "category": "camera",
@@ -2334,7 +2361,13 @@
       ]
     },
     {
-      "id": "dji-mini-5-pro", "photos": ["https://cdn.shopify.com/s/files/1/0772/3371/7402/files/mini-5-pro-1.png?v=1788936445", "https://cdn.shopify.com/s/files/1/0772/3371/7402/files/mini-5-pro-2.png?v=1788936445", "https://cdn.shopify.com/s/files/1/0772/3371/7402/files/mini-5-pro-4.png?v=1788936445", "https://cdn.shopify.com/s/files/1/0772/3371/7402/files/1.png?v=1788936444"], 
+      "id": "dji-mini-5-pro",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0772/3371/7402/files/mini-5-pro-1.png?v=1788936445",
+        "https://cdn.shopify.com/s/files/1/0772/3371/7402/files/mini-5-pro-2.png?v=1788936445",
+        "https://cdn.shopify.com/s/files/1/0772/3371/7402/files/mini-5-pro-4.png?v=1788936445",
+        "https://cdn.shopify.com/s/files/1/0772/3371/7402/files/1.png?v=1788936444"
+      ],
       "name": "DJI Mini 5 Pro Fly More Combo (RC 2)",
       "brand": "DJI",
       "category": "drone",
@@ -2411,7 +2444,13 @@
       ]
     },
     {
-      "id": "dji-mic-mini", "photos": ["https://cdn.shopify.com/s/files/1/0716/2475/3226/files/release-v05-27763151306829-dji-mic-mini-v3-017-2592fe96f405f1918c4f963047b8686e.jpg?v=1785262132", "https://cdn.shopify.com/s/files/1/0716/2475/3226/files/release-v05-27763151339597-dji-mic-mini-v3-018-7ddd6cc0146f31b0414d17d5619a4c14.jpg?v=1785262133", "https://cdn.shopify.com/s/files/1/0716/2475/3226/files/release-v05-27763151372365-dji-mic-mini-v3-019-ccc0a6562b8b450c245c4277e0375fd9.jpg?v=1785262133", "https://cdn.shopify.com/s/files/1/0716/2475/3226/files/release-v05-27763151405133-dji-mic-mini-v3-020-c19dbd21c90dc5e1d7472de25d98a75e.jpg?v=1785262133"], 
+      "id": "dji-mic-mini",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0716/2475/3226/files/release-v05-27763151306829-dji-mic-mini-v3-017-2592fe96f405f1918c4f963047b8686e.jpg?v=1785262132",
+        "https://cdn.shopify.com/s/files/1/0716/2475/3226/files/release-v05-27763151339597-dji-mic-mini-v3-018-7ddd6cc0146f31b0414d17d5619a4c14.jpg?v=1785262133",
+        "https://cdn.shopify.com/s/files/1/0716/2475/3226/files/release-v05-27763151372365-dji-mic-mini-v3-019-ccc0a6562b8b450c245c4277e0375fd9.jpg?v=1785262133",
+        "https://cdn.shopify.com/s/files/1/0716/2475/3226/files/release-v05-27763151405133-dji-mic-mini-v3-020-c19dbd21c90dc5e1d7472de25d98a75e.jpg?v=1785262133"
+      ],
       "name": "DJI Mic Mini (2 TX + 1 RX + case)",
       "brand": "DJI",
       "category": "mic",
@@ -2458,7 +2497,14 @@
       ]
     },
     {
-      "id": "hollyland-lark-m2s", "photos": ["https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo2.webp?v=1773897775", "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo5.webp?v=1773897811", "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo3.webp?v=1773897811", "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo6.webp?v=1773897811", "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo4.webp?v=1773897811"], 
+      "id": "hollyland-lark-m2s",
+      "photos": [
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo2.webp?v=1773897775",
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo5.webp?v=1773897811",
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo3.webp?v=1773897811",
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo6.webp?v=1773897811",
+        "https://cdn.shopify.com/s/files/1/0955/9818/2689/files/HollylandLarkM2SUltimateCombo4.webp?v=1773897811"
+      ],
       "name": "Hollyland Lark M2S Ultimate Combo",
       "brand": "Hollyland",
       "category": "mic",
@@ -3852,14 +3898,22 @@
       }
     },
     {
-      "id": "motorola-signature-27", "photos": ["https://motorolain.vteximg.com.br/arquivos/ids/163005/motorola-signature-27-pdp-ecom-render-01-color2-.png", "https://motorolain.vteximg.com.br/arquivos/ids/163006/motorola-signature-27-pdp-ecom-render-02-color2-.png", "https://motorolain.vteximg.com.br/arquivos/ids/163007/motorola-signature-27-pdp-ecom-render-03-color2-.png", "https://motorolain.vteximg.com.br/arquivos/ids/163008/motorola-signature-27-pdp-ecom-render-05-color2-.png", "https://motorolain.vteximg.com.br/arquivos/ids/163009/motorola-signature-27-pdp-ecom-render-04-color2-.png"], 
+      "id": "motorola-signature-27",
+      "photos": [
+        "https://motorolain.vteximg.com.br/arquivos/ids/163005/motorola-signature-27-pdp-ecom-render-01-color2-.png",
+        "https://motorolain.vteximg.com.br/arquivos/ids/163006/motorola-signature-27-pdp-ecom-render-02-color2-.png",
+        "https://motorolain.vteximg.com.br/arquivos/ids/163007/motorola-signature-27-pdp-ecom-render-03-color2-.png",
+        "https://motorolain.vteximg.com.br/arquivos/ids/163008/motorola-signature-27-pdp-ecom-render-05-color2-.png",
+        "https://motorolain.vteximg.com.br/arquivos/ids/163009/motorola-signature-27-pdp-ecom-render-04-color2-.png"
+      ],
       "name": "Motorola Signature 27",
       "brand": "Motorola",
       "category": "phone",
       "gst": 18,
       "basis": "store",
       "note": "Motorola's 2026 flagship (Snapdragon 8 Elite Extreme Gen 6, 200 MP periscope zoom), on sale in India since December 2026. Compared at 512GB, read live from Motorola's own stores: the India model has 16GB RAM, the US, UK and European models 12GB. India price is Motorola India's selling price, not the higher MRP printed on the page.",
-      "image": "https://motorolain.vteximg.com.br/arquivos/ids/163004/motorola-signature-27-pdp-ecom-render-06-color2-.png", "pinImage": true,
+      "image": "https://motorolain.vteximg.com.br/arquivos/ids/163004/motorola-signature-27-pdp-ecom-render-06-color2-.png",
+      "pinImage": true,
       "variants": [
         {
           "label": "512GB",
@@ -4919,14 +4973,160 @@
       ]
     },
     {
-      "id": "ps5-pro", "photos": ["https://gmedia.playstation.com/is/image/SIEPDC/PlayStation5-ProConsole-05-16x9-01-28feb26$en?$native--t$", "https://gmedia.playstation.com/is/image/SIEPDC/PlayStation5-ProConsole-04-16x9-01-28feb26$en?$native--t$"], 
+      "id": "ps5",
+      "photos": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/PS5Console-CFI2100-06-16x9-01-09apr26$en?$800px--t$",
+        "https://gmedia.playstation.com/is/image/SIEPDC/PS5Console-CFI2100-04-16x9-01-28feb26$en?$800px--t$"
+      ],
+      "name": "PlayStation 5 (PS5)",
+      "brand": "Sony",
+      "category": "gaming",
+      "gst": 18,
+      "basis": "store",
+      "note": "The slim PS5, compared on Sony's official prices. India's price is from Croma, a retailer PlayStation India lists. Dubai isn't shown because we couldn't confirm an official price there.",
+      "image": "https://gmedia.playstation.com/is/image/SIEPDC/PS5Console-CFI2100-06-1x1-01-09apr26$en?$800px--t$",
+      "variants": [
+        {
+          "label": "1TB (disc)",
+          "in": {
+            "manual": 69990,
+            "page": "https://www.croma.com/sony-playstation-5-1tb-ssd-disc-edition-e-chassis-arv-gaming-console-with-pre-loaded-astro-s-playroom-white-/p/325325"
+          },
+          "us": {
+            "manual": 649.0,
+            "page": "https://direct.playstation.com/en-us/buy-consoles/playstation5-console-1-tb"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/en-gb/buy-consoles/playstation5-console-1-tb"
+          },
+          "sg": {
+            "type": "shopify",
+            "url": "https://store.sony.com.sg/products/playstation5-console-slim",
+            "variant": "disc edition"
+          },
+          "th": {
+            "manual": 20990,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          },
+          "my": {
+            "manual": 2799,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          },
+          "jp": {
+            "manual": 97980,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/de-de/buy-consoles/playstation5-console-1-tb"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/it-it/buy-consoles/playstation5-console-1-tb"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/es-es/buy-consoles/playstation5-console-1-tb"
+          },
+          "au": {
+            "type": "shopify",
+            "url": "https://www.jbhifi.com.au/products/ps5-playstation-5-slim-console"
+          },
+          "vn": {
+            "manual": 16900000,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          }
+        },
+        {
+          "label": "825GB (digital)",
+          "in": {
+            "manual": 64990,
+            "page": "https://www.croma.com/sony-playstation-5-825gb-ssd-digital-edition-slim-gaming-console-white-/p/326340"
+          },
+          "us": {
+            "manual": 599.0,
+            "page": "https://direct.playstation.com/en-us/buy-consoles/playstation5-digital-edition-console-825-gb"
+          },
+          "uk": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/en-gb/buy-consoles/playstation5-digital-edition-console-825-gb"
+          },
+          "sg": {
+            "type": "shopify",
+            "url": "https://store.sony.com.sg/products/playstation5-console-slim",
+            "variant": "digital edition"
+          },
+          "th": {
+            "manual": 18790,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          },
+          "my": {
+            "manual": 2499,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          },
+          "jp": {
+            "manual": 89980,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          },
+          "fr": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb"
+          },
+          "de": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/de-de/buy-consoles/playstation5-digital-edition-console-825-gb"
+          },
+          "it": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/it-it/buy-consoles/playstation5-digital-edition-console-825-gb"
+          },
+          "es": {
+            "type": "jsonld",
+            "url": "https://direct.playstation.com/es-es/buy-consoles/playstation5-digital-edition-console-825-gb"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Consoles aren't region-locked for games: Indian PlayStation accounts and PS5 discs from any country work."
+        },
+        {
+          "cc": "*",
+          "level": "ok",
+          "text": "Built-in power supply works on 100–240 V; it uses a standard figure-8 (C7) cable, easy to buy in India."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Sony's console warranty covers the country you bought it in, so repairs under warranty won't be done in India."
+        },
+        {
+          "cc": "jp",
+          "level": "warn",
+          "text": "Sony Japan also sells a cheaper Digital Edition that works only in Japanese and needs a Japanese PlayStation account. The price here is for the standard model."
+        }
+      ]
+    },
+    {
+      "id": "ps5-pro",
+      "photos": [
+        "https://gmedia.playstation.com/is/image/SIEPDC/PlayStation5-ProConsole-05-16x9-01-28feb26$en?$native--t$",
+        "https://gmedia.playstation.com/is/image/SIEPDC/PlayStation5-ProConsole-04-16x9-01-28feb26$en?$native--t$"
+      ],
       "name": "PlayStation 5 Pro",
       "brand": "Sony",
       "category": "gaming",
       "gst": 18,
       "basis": "store",
       "notInIndia": true,
-      "note": "Sony hasn't launched the PS5 Pro in India. Prices from PlayStation Direct and Sony's own stores abroad.",
+      "note": "Sony hasn't launched the PS5 Pro in India. Prices are from PlayStation Direct, Sony's own stores and Sony's official price list.",
       "inRef": {
         "a": 80000,
         "text": "Grey imports in India sell for about ₹80,000–85,000 (mid-2026), usually without an India warranty."
@@ -4962,6 +5162,18 @@
           "es": {
             "type": "jsonld",
             "url": "https://direct.playstation.com/es-es/buy-consoles/playstation5-pro-console"
+          },
+          "jp": {
+            "manual": 137980,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          },
+          "th": {
+            "manual": 30990,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
+          },
+          "my": {
+            "manual": 3999,
+            "page": "https://blog.playstation.com/2026/03/27/20260327-ps/"
           }
         }
       ],

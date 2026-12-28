@@ -136,6 +136,19 @@ class PricesData(unittest.TestCase):
             for chip in chips:   # every chip on sale is in the name that becomes the page title
                 self.assertIn(chip, p["name"], pid)
 
+    def test_the_standard_ps5_is_covered(self):
+        """Search Console (Dec 2026): "ps5 price in singapore in indian rupees" and "ps5 cheapest price in which country"
+        landed on the PS5 Pro's page, because the standard console wasn't listed."""
+        by_id = {p["id"]: p for p in self.catalog["products"]}
+        for v in by_id["ps5"]["variants"]:                       # disc and digital, never one's price on the other
+            kind = re.search(r"disc|digital", v["label"]).group(0)
+            self.assertLessEqual({"in", "us", "uk", "sg", "th", "my", "jp"}, set(v), v["label"])
+            self.assertEqual(v["sg"]["variant"], f"{kind} edition")
+            for cc in ("us", "uk", "fr", "de", "it", "es"):
+                self.assertEqual("digital" in (v[cc].get("url") or v[cc]["page"]), kind == "digital", cc)
+            self.assertIn(kind, v["in"]["page"])
+        self.assertEqual([v["label"].split()[1] for v in by_id["ps5"]["variants"]], ["(disc)", "(digital)"])
+
     def test_dyson_products_warn_about_120_volt_countries(self):
         """Dyson sells 120 V models in the US and Canada, so any price there needs a voltage note."""
         dysons = [p for p in self.catalog["products"] if p["brand"] == "Dyson"]

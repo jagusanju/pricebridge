@@ -146,6 +146,15 @@ class StoreParsers(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "no matching product data"):     # another SKU's page
                 u.jsonld_offer({"url": "https://s.example.com/w", "sku": "SM-L340"})
 
+    def test_shopify_prefers_the_exact_variant_over_a_bundle(self):
+        """Sony Singapore sells the PS5 and a dearer bundle with a game on one page."""
+        page = {"product": {"image": {"src": "https://x/y.jpg"}, "variants": [
+            {"title": "Bundle Disc Edition", "price": "939.00"}, {"title": "Disc Edition", "price": "849.00"},
+            {"title": "Bundle Digital Edition", "price": "854.00"}, {"title": "Digital Edition", "price": "764.00"}]}}
+        with mock.patch.object(u, "fetch", return_value=json.dumps(page)):
+            for name, price in (("disc edition", 849), ("digital edition", 764)):
+                self.assertEqual(u.shopify({"url": "https://shop.example.com/products/ps5", "variant": name})["price"], price)
+
     def test_shopify_variant(self):
         data = {"product": {"image": {"src": "https://cdn.example.com/x.jpg"}, "variants": [
             {"title": "Standard", "price": "299.00", "compare_at_price": None},
