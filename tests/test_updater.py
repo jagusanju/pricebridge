@@ -3,6 +3,7 @@ the currency guard, generated pages and catalog validation. No network access.
 
     python3 -m unittest discover -s tests -p 'test_*.py'
 """
+import html as htmlmod
 import json
 from datetime import datetime
 import re
@@ -877,7 +878,8 @@ class GeneratedPages(unittest.TestCase):
                                                        "th": {"a": 34900}, "uk": {"a": 899}}}]}
         path, html = self.page(phone)
         title = re.search(r"<title>(.*?)</title>", html).group(1)
-        self.assertEqual(title, "Test Phone price in Dubai, USA &amp; Thailand in Indian rupees vs India | PriceBridge")
+        x = {cc: u.money("in", u.route_facts(phone, cc, self.fx())["x"]) for cc in ("ae", "us")}
+        self.assertEqual(title, f"Test Phone price in Indian rupees: Dubai {x['ae']}, USA {x['us']}, India ₹1,00,000")
         desc = re.search(r'name="description" content="([^"]*)"', html).group(1)
         self.assertTrue(desc.startswith("Test Phone 256GB: ₹1,00,000 in India. Dubai AED 3,799 ≈ ₹"), desc)
         for country in ("Dubai", "USA", "Thailand", "UK"):
@@ -893,6 +895,39 @@ class GeneratedPages(unittest.TestCase):
         bad = []
         sec.check_html(path, bad)
         self.assertEqual(bad, [], bad)
+
+    def test_product_page_and_country_page_give_the_same_answer(self):
+        """Dec 2026: eight product pages said "Yes, cheaper in Dubai" while their own Dubai page said customs duty made it dearer."""
+        def item(pid, india, uae, **more):
+            return {"id": pid, "name": pid.title(), "brand": "B", **more, "variants": [{"label": "Std", "p": {"in": {"a": india}, "ae": {"a": uae}}}]}
+        items = [item("duty-flips-it", 99900, 3799), item("still-cheaper", 149900, 4699), item("under-allowance", 27900, 949),
+                 item("dearer", 40000, 2699), item("laptop", 99900, 3799, customs="laptop"), item("telly", 99900, 3799, customs="tv"),
+                 item("drone", 99900, 1000, importBan=True)]
+        read = self.routes(items)
+        yes = set()
+        for p in items:
+            f = u.route_facts(p, "ae", self.fx())
+            verdict = htmlmod.escape(u.route_verdict(p, f)[1])
+            page = read(f"p/{p['id']}/index.html")
+            answer = page.split(f"<h3>Is the {p['name']} cheaper in Dubai than in India?</h3>")[1].split("</p>")[0]
+            self.assertIn(verdict, answer, p["id"])
+            self.assertIn(verdict, read(f"p/{p['id']}/dubai/index.html"), p["id"])
+            if "<p>Yes" in answer:
+                yes.add(p["id"])
+            if f["duty"] and f["x"] < f["in"]:                                  # the per-country line says what duty does to it
+                self.assertIn(f"Customs duty of about {u.money('in', f['duty'])} then makes it {u.money('in', abs(f['save']))} "
+                              f"{'less' if f['save'] > 0 else 'more'} than in India.", page, p["id"])
+        self.assertEqual(yes, {"still-cheaper", "under-allowance", "laptop"})
+
+    def test_title_of_a_product_not_sold_in_india_names_the_cheapest_country(self):
+        p = {"id": "test-console", "name": "Test Console", "brand": "B", "notInIndia": True,
+             "variants": [{"label": "Std", "p": {"us": {"a": 899}, "uk": {"a": 300}}}]}
+        _, html = self.page(p)
+        x = {cc: u.money("in", u.route_facts(p, cc, self.fx())["x"]) for cc in ("us", "uk")}
+        self.assertIn(f"<title>Test Console price in Indian rupees: cheapest in UK {x['uk']}, USA {x['us']}</title>", html)
+        with mock.patch.object(u, "ROOT", self.tmp):
+            self.assertIn(f"<title>Test Console price in USA in Indian rupees: {x['us']} (not sold in India)</title>",
+                          read_text(os.path.join(self.tmp, "p", "test-console", "usa", "index.html")))
 
     def test_country_dearer_than_india_is_not_called_the_cheapest(self):
         """Dyson Airwrap (Dec 2026): Dubai was the cheapest abroad but ₹10,089 more than India, and the page said
@@ -940,8 +975,8 @@ class GeneratedPages(unittest.TestCase):
                  "variants": [{"label": "Std", "p": {"in": {"a": 27900}, "ae": {"a": 949}}}]}
         read = self.routes([phone, cheap])
         html = read("p/test-phone/dubai/index.html")
-        self.assertIn("<title>Test Phone price in Dubai vs India: is it cheaper? | PriceBridge</title>", html)
         f = u.route_facts(phone, "ae", self.fx())
+        self.assertIn(f"<title>Test Phone price in Dubai in Indian rupees: {u.money('in', f['x'])} vs ₹99,900 in India</title>", html)
         self.assertGreater(f["in"], f["x"])                                          # cheaper in the shop...
         self.assertAlmostEqual(f["duty"], (f["x"] - 75000) * 0.385)
         self.assertLess(f["save"], 0)                                                # ...but not after duty

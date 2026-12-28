@@ -1174,7 +1174,7 @@ def compare_words(x, ref):
     return f"{money('in', abs(d))} ({pct:.1f}%) {'less' if d > 0 else 'more'}"
 
 
-def product_faq(p, v, rows, best, in_price):
+def product_faq(p, v, rows, best, in_price, fx):
     """Plain-text questions and answers for a product page (also sent as FAQPage JSON-LD)."""
     name, label = p["name"], v["label"]
     by_cc = {cc: (a, x) for cc, a, x in rows if cc != "in" and x}
@@ -1185,12 +1185,12 @@ def product_faq(p, v, rows, best, in_price):
             a += f" The cheapest place to buy it is {prose_name(best[0])}, at {money(best[0], best[1])} (about {money('in', best[2])})."
         faq.append((f"Is the {name} sold in India?", a))
     elif "ae" in by_cc and in_price:
-        a_ae, x_ae = by_cc["ae"]
-        cheaper = x_ae < in_price
-        faq.append((f"Is the {name} cheaper in Dubai than in India?",
-                    f"{'Yes' if cheaper else 'No'}. The {name} ({label}) costs {money('ae', a_ae)} in Dubai: about {money('in', x_ae)} "
-                    f"{tax_words('ae', a_ae)} and a {DEFAULT_CARD_FEE}% card fee, which is {compare_words(x_ae, in_price)} than "
-                    f"{money('in', in_price)} in India."))
+        # The same verdict as the product's own Dubai page: customs duty decides it, not the price tag
+        f = route_facts(p, "ae", fx)
+        a = (f"{route_verdict(p, f)[1]} The {name} ({label}) costs {money('ae', f['a'])} in Dubai: about {money('in', f['x'])} "
+             f"{tax_words('ae', f['a'], f['nt'])} and a {DEFAULT_CARD_FEE}% card fee")
+        a += f", then about {money('in', f['duty'])} customs duty" if f["duty"] else ""
+        faq.append((f"Is the {name} cheaper in Dubai than in India?", a + f". In India it costs {money('in', in_price)}."))
     if by_cc:
         top = sorted(by_cc.items(), key=lambda kv: kv[1][1])[:3]
         parts = [f"{prose_name(cc)} (about {money('in', x)})" for cc, (_, x) in top]
@@ -1198,6 +1198,10 @@ def product_faq(p, v, rows, best, in_price):
         a = f"Counting local tax, tourist refunds and a card fee, the cheapest {'are' if len(parts) > 1 else 'is'} {listed}."
         if in_price and not p.get("notInIndia"):
             a += f" In India it costs {money('in', in_price)}."
+            f = route_facts(p, top[0][0], fx)
+            if f["duty"]:
+                a += (f" Customs duty takes the {name} from {prose_name(f['cc'])} to about {money('in', f['total'])}, "
+                      f"{compare_words(f['total'], in_price)} than in India.")
         faq.append((f"Which country is the cheapest to buy the {name}?", a))
     if p.get("importBan"):
         faq.append((f"Can I bring the {name} from abroad to India?",
@@ -1241,7 +1245,7 @@ def tagline_html(p):
 
 # Hand-written pages in the sitemap. gold.html and silver.html are left out: their canonical address is /p/gold/ and /p/silver/.
 STATIC_PAGES = ("forex.html", "celebrities.html", "check.html", "customs.html", "about.html", "contact.html", "privacy.html", "disclosure.html")
-PAGES_REV = 1       # raise by one when the wording of the generated pages changes, so the sitemap says they changed
+PAGES_REV = 2       # raise by one when the wording of the generated pages changes, so the sitemap says they changed
 
 
 def page_signatures(products):
@@ -1328,16 +1332,23 @@ def write_pages(products, fx, stamp, hist=None):
         in_price = v["p"].get("in", {}).get("a")
         by_cc = {cc: (a, x) for cc, a, x in rows if cc != "in" and x}
         lead = [cc for cc in SEARCH_ORDER if cc in by_cc][:3]
-        names = [search_name(cc) for cc in lead]
-        where = ", ".join(names[:-1]) + " & " + names[-1] if len(names) > 1 else (names[0] if names else "abroad")
         quick = ", ".join(f"{search_name(cc)} {money(cc, by_cc[cc][0])} ≈ {money('in', by_cc[cc][1])}" for cc in lead)
-        cheapest = f"Cheapest abroad: {prose_name(best[0])} ≈ {money('in', best[2])}." if best else ""
+        cheapest = ""
+        if best:
+            f = route_facts(p, best[0], fx)
+            cheapest = (f"Cheapest abroad: {prose_name(best[0])} ≈ {money('in', best[2])}"
+                        + (f", or {money('in', f['total'])} with customs duty." if f["duty"] else "."))
         if p.get("notInIndia"):
-            title = f"{p['name']} price in {where} in Indian rupees (not sold in India) | PriceBridge"
+            # "ps5 pro cheapest in which country": name the cheapest first
+            order = ([best[0]] + [cc for cc in lead if cc != best[0]])[:2] if best else []
+            title = (f"{p['name']} price in Indian rupees: cheapest in " + ", ".join(f"{search_name(cc)} {money('in', by_cc[cc][1])}" for cc in order)
+                     if order else f"{p['name']} price abroad in Indian rupees")
             desc = (f"{p['name']} isn't sold officially in India. " + (f"{quick} (with tax, tourist refund and card fee). " if quick else "")
                     + cheapest + " With Indian customs duty explained.")
         elif best:
-            title = f"{p['name']} price in {where} in Indian rupees vs India | PriceBridge"
+            # The figures themselves: people saw these pages at positions 7-10 and rarely clicked (Search Console, Dec 2026)
+            title = (f"{p['name']} price in Indian rupees: " + ", ".join(f"{search_name(cc)} {money('in', by_cc[cc][1])}" for cc in lead[:2])
+                     + f", India {money('in', in_price)}")
             desc = (f"{p['name']} {v['label']}: {money('in', in_price)} in India. "
                     + (f"{quick} (with tax, tourist refund and card fee). " if quick else "") + cheapest)
         else:
@@ -1355,11 +1366,15 @@ def write_pages(products, fx, stamp, hist=None):
             line = (f"In {prose_name(cc)} the {p['name']} ({v['label']}) costs {money(cc, a)}. "
                     f"{upper_first(tax_words(cc, a, v['p'][cc].get('nt')))} and a {DEFAULT_CARD_FEE}% card fee, you pay about {money('in', x)}")
             line += f", {compare_words(x, ref)} than in India." if ref else "."
+            f = route_facts(p, cc, fx)
+            if ref and x < ref and f["duty"]:
+                line += (f" Customs duty of about {money('in', f['duty'])} then makes it {money('in', abs(f['save']))} "
+                         f"{'less' if f['save'] > 0 else 'more'} than in India.")
             if best and cc == best[0]:
                 line += (" That's the lowest price abroad." if ref and x > ref
                          else " That's the cheapest of all the countries compared.")
             sections.append(f"<h3>{e(p['name'])} price in {e(search_name(cc))} in Indian rupees</h3>\n<p>{e(line)}</p>")
-        faq = product_faq(p, v, rows, best, in_price)
+        faq = product_faq(p, v, rows, best, in_price, fx)
         faq_html = "".join(f"<h3>{e(q)}</h3>\n<p>{e(a)}</p>\n" for q, a in faq)
         wait_html = ""
         if v.get("w"):                    # its own section; also in the FAQ markup (same words as on the page)
@@ -1403,7 +1418,7 @@ def write_pages(products, fx, stamp, hist=None):
 <h1>{e(p['name'])} price: India vs abroad, in Indian rupees</h1>{tagline_html(p)}
 {f'<img src="{e(p["image"])}" alt="{e(p["name"])}" width="800" height="420">' if p.get('image') else ''}
 <p>{e(desc)}</p>
-<table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>You pay, in rupees</th></tr>{table}</table>
+<table><tr><th>Country</th><th>Store price ({e(v['label'])})</th><th>In rupees, before customs duty</th></tr>{table}</table>
 {more_button(extra)}
 <p><a class="btn btn--primary" href="/#p={e(p['id'])}">See full breakdown with taxes &amp; customs →</a></p>
 {'<p>Compare with one country:</p>' + folded([f'<a href="/p/{e(p["id"])}/{country_slug(c)}/">{e(search_name(c))}</a>' for c in ROUTE_COUNTRIES if c in by_cc], sep=' ', wrap='<p class="pills">{}</p>') if any(c in by_cc for c in ROUTE_COUNTRIES) else ''}
@@ -1545,7 +1560,8 @@ def write_route_pages(products, fx, stamp):
                 continue
             name, where, label = p["name"], search_name(cc), f["label"]
             cls, verdict = route_verdict(p, f)
-            title = f"{name} price in {where} vs India: is it cheaper? | PriceBridge"
+            title = (f"{name} price in {where} in Indian rupees: {money('in', f['x'])}"
+                     + (f" vs {money('in', f['in'])} in India" if f["in"] else " (not sold in India)"))
             desc = (f"{name} {label}: {money(cc, f['a'])} in {where} ≈ {money('in', f['x'])}"
                     + (f" vs {money('in', f['in'])} in India. " if f["in"] else ". ") + verdict)
             rows = [(f"Store price in {where}", money(cc, f["a"])),
