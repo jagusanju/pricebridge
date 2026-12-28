@@ -103,6 +103,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Garmin Forerunner 970 | garmin-india.com (entered by hand — bot checkpoint) | garmin.com | UK, Canada, France, Germany, Italy, Spain, Korea, Vietnam: garmin.com |
 | Garmin fēnix 9 (47 mm) | garmin-india.com (entered by hand — bot checkpoint) | garmin.com | UK, Thailand, Australia, New Zealand, Canada, France, Germany, Italy, Spain, Vietnam, Korea: garmin.com |
 | Dyson Airwrap Co-anda2x | dyson.in (entered by hand) | dyson.com (entered by hand) | UK: dyson.co.uk (entered by hand) — Dyson blocks automated price checks |
+| Dyson V8 Cyclone | dyson.in (entered by hand) | dyson.com (entered by hand) | Singapore, Australia, Canada: Dyson's own stores (entered by hand; regular prices, not sales) |
 | DJI Mini 5 Pro, Neo 2 (drones) | hobitech.in (+5% GST added), jetayugadgets.com — Indian DJI dealers | — (DJI US no longer sells drones) | Thailand: djistore-thailand.com |
 | DJI Mic Mini | jetayugadgets.com (Indian DJI dealer) | us.store.dji.com | Thailand: djistore-thailand.com |
 | Hollyland Lark M2S | videolinks.com | store.hollyland.com | — |

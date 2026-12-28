@@ -5545,6 +5545,73 @@
       ]
     },
     {
+      "id": "dyson-v8-cyclone",
+      "name": "Dyson V8 Cyclone",
+      "brand": "Dyson",
+      "category": "home",
+      "gst": 18,
+      "basis": "store",
+      "note": "Cordless vacuum with a swappable battery, on sale in India since December 2026. The cleaner head differs by country: India's set has the soft Slim Fluffy head for hard floors, the US set has the Motorbar head. Dyson blocks automated price checks, so prices are read by hand from Dyson's own stores (regular prices, not sales). Dyson often discounts it abroad, so check the store page before you buy.",
+      "image": "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/india/2025/Main%20Image.png?wid=800&fmt=png-alpha",
+      "compat": [
+        {
+          "cc": "us",
+          "level": "warn",
+          "text": "Sold for the US's 120 V supply. Check the label on the charger: it must say 100–240 V to be safe on India's 230 V. You'll also need a plug adapter."
+        },
+        {
+          "cc": "ca",
+          "level": "warn",
+          "text": "Sold for Canada's 120 V supply. Check the label on the charger: it must say 100–240 V to be safe on India's 230 V. You'll also need a plug adapter."
+        },
+        {
+          "cc": "sg",
+          "level": "ok",
+          "text": "Singapore uses 230 V like India; the charger has a UK-style three-pin plug, so use a plug adapter."
+        },
+        {
+          "cc": "au",
+          "level": "ok",
+          "text": "Australia uses 230 V like India; the charger has an Australian plug, so use a plug adapter."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Dyson's warranty is country-specific — Dyson India may not repair a unit bought abroad."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "It has a removable lithium battery: ask your airline how to pack it, and keep any spare battery in cabin baggage."
+        }
+      ],
+      "variants": [
+        {
+          "label": "Cordless vacuum",
+          "in": {
+            "manual": 36900,
+            "page": "https://www.dyson.in/v8-cyclone"
+          },
+          "us": {
+            "manual": 399.99,
+            "page": "https://www.dyson.com/vacuum-cleaners/cordless/v8-cyclone/motorbar"
+          },
+          "sg": {
+            "manual": 559,
+            "page": "https://www.dyson.com.sg/products/vacuum-cleaners/cordless"
+          },
+          "au": {
+            "manual": 649,
+            "page": "https://www.dyson.com.au/products/vacuum-cleaners/stick-vacuums"
+          },
+          "ca": {
+            "manual": 549.99,
+            "page": "https://www.dysoncanada.ca/en/vacuum-cleaners/cordless/v8-cyclone/motorbar"
+          }
+        }
+      ]
+    },
+    {
       "id": "galaxy-tab-s11",
       "name": "Galaxy Tab S11 (5G)",
       "brand": "Samsung",

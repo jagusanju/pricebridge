@@ -136,6 +136,15 @@ class PricesData(unittest.TestCase):
             for chip in chips:   # every chip on sale is in the name that becomes the page title
                 self.assertIn(chip, p["name"], pid)
 
+    def test_dyson_products_warn_about_120_volt_countries(self):
+        """Dyson sells 120 V models in the US and Canada, so any price there needs a voltage note."""
+        dysons = [p for p in self.catalog["products"] if p["brand"] == "Dyson"]
+        self.assertIn("dyson-v8-cyclone", [p["id"] for p in dysons])
+        for p in dysons:
+            for cc in {"us", "ca"} & {k for v in p["variants"] for k in v}:
+                notes = [c for c in p["compat"] if c["cc"] == cc and "120 V" in c["text"]]
+                self.assertTrue(notes and notes[0]["level"] != "ok", f"{p['id']} [{cc}] has no 120 V note")
+
     def test_every_catalog_category_is_on_the_site(self):
         cats = {k for c in self.D["categories"] for k in c.get("cats", [])}
         for p in self.catalog["products"]:
