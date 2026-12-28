@@ -265,8 +265,9 @@ SAMSUNG_IMG = re.compile(r'"image"\s*:\s*\[?\s*"((?:https:)?//images\.samsung\.c
 
 
 def _samsung_us_by_sku(page, us_model):
-    """{storage label: (msrp, current)} for US SKUs starting with us_model, read from each item's consumerUrl."""
-    out = {}
+    """{storage label: (msrp, current)} for US SKUs starting with us_model, read from each item's consumerUrl.
+    Unlocked phones (SKU ending XAA) win over carrier ones, whose offers differ; then the lowest list price."""
+    out, best = {}, {}
     for m in re.finditer(r'"msrpPrice":([\d.]+),"currentPrice":([\d.]+)', page):
         urls = re.findall(r'"consumerUrl":"([^"]+)"', page[max(0, m.start() - 5000):m.start()])
         if not urls or f"sku-{us_model.lower()}" not in urls[-1]:
@@ -274,8 +275,9 @@ def _samsung_us_by_sku(page, us_model):
         sm = re.search(r'-(\d+)(gb|tb)-', urls[-1])
         lab = f"{sm.group(1)}{sm.group(2).upper()}" if sm else "_"
         pr = (float(m.group(1)), float(m.group(2)))
-        if lab not in out or pr[0] < out[lab][0]:
-            out[lab] = pr
+        rank = (not re.search(r"xaa/?$", urls[-1], re.I), pr[0])
+        if lab not in out or rank < best[lab]:
+            out[lab], best[lab] = pr, rank
     return out
 
 

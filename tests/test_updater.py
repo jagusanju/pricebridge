@@ -261,6 +261,35 @@ class StoreParsers(unittest.TestCase):
         ultra = next(p for p in (cat["products"] if isinstance(cat, dict) else cat) if p["id"] == "galaxy-s26-ultra")
         self.assertEqual(ultra["source"].get("usModel"), "SM-S948U")
 
+    def test_samsung_us_foldables_use_the_unlocked_price(self):
+        """The Fold8 and Flip8 US pages started mixing carrier offers in ("expected 3 US variants, found 6",
+        28 Dec 2026). A carrier SKU listed first at the same list price must not hide the unlocked price."""
+        def item(slug, size, seller, sku, msrp, cur):
+            return (f'{{"consumerUrl":"/us/smartphones/{slug}/buy/{slug}-{size}-{seller}-sku-{sku}",'
+                    f'"msrpPrice":{msrp},"currentPrice":{cur}}}')
+        cat = {p["id"]: p for p in json.loads(read_text(os.path.join(ROOT, "catalog.json")))["products"]}
+        cases = {
+            "galaxy-z-fold8": ([("256gb", "at-t", "sm-f971ulvaatt", 1899.99, 1899.99),
+                                ("256gb", "unlocked", "sm-f971ulvaxaa", 1899.99, 1599.99),
+                                ("512gb", "unlocked", "sm-f971ulvexaa", 2099.99, 2099.99),
+                                ("512gb", "t-mobile", "sm-f971uzkexau", 2099.99, 1799.99),
+                                ("1tb", "at-t", "sm-f971uzkfatt", 2499.99, 2499.99),
+                                ("1tb", "unlocked", "sm-f971ulvfxaa", 2499.99, 2199.99)],
+                               {"256GB": {"a": 1899.99, "sale": 1599.99}, "512GB": {"a": 2099.99},
+                                "1TB": {"a": 2499.99, "sale": 2199.99}}),
+            "galaxy-z-flip8": ([("256gb", "verizon", "sm-f776uliavzw", 1199.99, 1199.99),
+                                ("256gb", "unlocked", "sm-f776uliaxaa", 1199.99, 999.99),
+                                ("512gb", "verizon", "sm-f776ulievzw", 1399.99, 1399.99),
+                                ("512gb", "unlocked", "sm-f776uliexaa", 1399.99, 1199.99)],
+                               {"256GB": {"a": 1199.99, "sale": 999.99}, "512GB": {"a": 1399.99, "sale": 1199.99}}),
+        }
+        for pid, (items, want) in cases.items():
+            with self.subTest(pid):
+                url = f"https://www.samsung.com/us/smartphones/{pid}/buy/"
+                page = "".join(item(pid, *i) for i in items)
+                with mock.patch.object(u, "fetch", fake_fetch({url: page})):
+                    self.assertEqual(u.samsung(cat[pid]["source"], cat[pid], "us")[0], want)
+
     def test_fetch_refuses_plain_http(self):
         with self.assertRaises(RuntimeError):
             u.fetch("http://insecure.example.com/")

@@ -521,7 +521,8 @@
       "source": {
         "type": "samsung",
         "slug": "galaxy-z-fold8",
-        "model": "SM-F9"
+        "model": "SM-F9",
+        "usModel": "SM-F971U"
       },
       "variants": [
         "256GB",
@@ -595,7 +596,8 @@
       "source": {
         "type": "samsung",
         "slug": "galaxy-z-flip8",
-        "model": "SM-F7"
+        "model": "SM-F7",
+        "usModel": "SM-F776U"
       },
       "variants": [
         "256GB",
