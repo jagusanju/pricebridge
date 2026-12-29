@@ -421,6 +421,23 @@ test.describe("affiliate links", () => {
     return { grid, ranks: await page.locator(".rank").allInnerTexts() };
   };
 
+  test("every India store gets the same button, unless its last check failed @mobile", async ({ page }) => {
+    await withPriceData(page, (data) => { product(data, "ps-vr2").variants[0].p.in.stale = true; });
+    for (const [id, site] of [["iphone-17", "apple.com"], ["dji-osmo-pocket-3", "videolinks.com"]]) {     // could be paid / never paid
+      await page.goto(`/#p=${id}`);
+      await page.reload();
+      const box = page.locator(".breakdown", { hasText: "Buying in India" });
+      await expect(box.locator("[data-store]")).toHaveText(`See it on ${site} ↗`);
+      await expect(box.locator("[data-store]")).toHaveAttribute("href", new RegExp(`^https://(www\\.)?${site.replace(".", "\\.")}/`));
+      const [btn, wide] = [await box.locator("[data-store]").boundingBox(), page.viewportSize().width];
+      expect(btn.x + btn.width).toBeLessThanOrEqual(wide);
+    }
+    await page.goto("/#p=ps-vr2");
+    await page.reload();
+    await expect(page.locator(".breakdown", { hasText: "Buying in India" })).toBeVisible();
+    await expect(page.locator("[data-store]")).toHaveCount(0);
+  });
+
   test("switched on: labelled, explained, and nothing else on the page changes @mobile", async ({ page, context }) => {
     test.setTimeout(60000);
     const other = await context.newPage();
@@ -442,6 +459,7 @@ test.describe("affiliate links", () => {
     const links = page.locator("a[href^='https://go.example.com/']");
     expect(await links.count()).toBeGreaterThan(0);
     await expect(page.locator("[data-affiliate]")).toHaveCount(await links.count());   // every one is labelled
+    await expect(page.locator("[data-store]")).toHaveAttribute("href", /^https:\/\/go\.example\.com\//);
     await expect(links.first()).toHaveAttribute("rel", "noopener sponsored nofollow");
     expect(await links.first().getAttribute("href")).toMatch(/^https:\/\/go\.example\.com\/\?id=1&url=https%3A%2F%2Fwww\.apple\.com%2Fin%2F/);
     await expect(page.getByText("we may earn a commission")).toBeVisible();

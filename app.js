@@ -584,6 +584,16 @@
       : `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(text)} ↗</a>`;
   }
 
+  const paidNote = () => `<div class="row row--muted"><span>${tr("If you buy after using an affiliate link, we may earn a commission. It doesn't change the prices or which country we call cheapest.")} <a href="disclosure.html">${tr("How we make money")}</a></span><span></span></div>`;
+  // The same button for every India store, paid link or not. Left out when the last check couldn't read the store (it may be closed).
+  const hasStoreBtn = (e) => !!e && !e.stale && !!safeUrl(e.s, "") && !!host(e.s);
+  function storeButton(e) {
+    if (!hasStoreBtn(e)) return "";
+    const paid = affiliateUrl(e.s);
+    return `<div class="row"><span>${tr("Check stock")}${paid ? ` <small data-affiliate>${tr("(affiliate link)")}</small>` : ""}</span>
+        <a class="btn" data-store href="${esc(safeUrl(paid || e.s))}" target="_blank" rel="noopener${paid ? " sponsored nofollow" : ""}">${tr("See it on {site}", { site: esc(host(e.s)) })} ↗</a></div>${paid ? paidNote() : ""}`;
+  }
+
   // ---------- Detail sheet ----------
   let detail = null; // {id, cc}
   function srcRow(label, e) {
@@ -677,6 +687,7 @@
         ${r.cb ? `<div class="row row--total"><span>${tr("With bank offer")}</span><span>${inr(r.inr)}</span></div>` : ""}
         ${r.v.p.in.sale ? `<div class="row"><span>💳 ${tr("On sale right now (official store)")}</span><span class="is-good">${inr(r.v.p.in.sale)}</span></div>` : ""}
         ${r.v.p.in.l ? `<div class="row row--muted"><span>${tr("MRP")}</span><span>${inr(r.v.p.in.l)}</span></div>` : ""}
+        ${storeButton(r.v.p.in)}
       </div>
 
       ${compat.length ? `<div class="breakdown">
@@ -696,7 +707,7 @@
 
       <div class="breakdown">
         <div class="breakdown__title">🔗 ${tr("Price sources")} ${badgeHTML([r.v.p.in, t && t.e])}</div>
-        ${[r.v.p.in, t && t.e].some((e) => e && e.s && affiliateUrl(e.s)) ? `<div class="row row--muted"><span>${tr("If you buy after using an affiliate link, we may earn a commission. It doesn't change the prices or which country we call cheapest.")} <a href="disclosure.html">${tr("How we make money")}</a></span><span></span></div>` : ""}
+        ${!hasStoreBtn(r.v.p.in) && affiliateUrl(r.v.p.in.s) ? paidNote() : ""}
         ${srcRow(tr("India price"), r.v.p.in)}
         ${t ? srcRow(tr("{where} price", { where: t.c.short }), t.e) : ""}
         ${p.basis === "store" ? `<div class="row row--muted"><span>${tr("Compared on the current selling price at each official store")}</span><span></span></div>` : ""}
