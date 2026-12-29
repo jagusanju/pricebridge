@@ -3370,6 +3370,63 @@
       }
     },
     {
+     "id": "gentle-monster-gemini-glasses",
+     "name": "Gentle Monster Intelligent Eyewear (Gemini glasses)",
+     "brand": "Gentle Monster",
+     "category": "wearable",
+     "gst": 18,
+     "basis": "store",
+     "notInIndia": true,
+     "image": "https://gm-prd-resource.gentlemonster.com/catalog/product/S11005572/fc34548e-4990-4894-881e-de4632684896/11005572_D_45.jpg",
+     "note": "AI glasses with Google Gemini, made by Samsung and designed by Gentle Monster: camera, speakers and microphones, but no display. On sale since 10 December 2026, only in the US and South Korea. Regular prices with standard lenses, entered by hand from Gentle Monster's own stores.",
+     "variants": [
+      {
+       "label": "GGS001 (black, clear lenses)",
+       "us": {
+        "manual": 449,
+        "page": "https://www.gentlemonster.com/us/en/item/S11005572/ggs00101"
+       },
+       "kr": {
+        "manual": 650000,
+        "page": "https://www.gentlemonster.com/kr/ko/item/S11005572/ggs00101"
+       }
+      },
+      {
+       "label": "GGS005 (black, black lenses)",
+       "us": {
+        "manual": 469,
+        "page": "https://www.gentlemonster.com/us/en/item/S11005602/ggs00501"
+       },
+       "kr": {
+        "manual": 680000,
+        "page": "https://www.gentlemonster.com/kr/ko/item/S11005602/ggs00501"
+       }
+      }
+     ],
+     "compat": [
+      {
+       "cc": "*",
+       "level": "no",
+       "text": "Setup needs your own 18+ Google Account set to the US or South Korea. With an Indian account, setup can't be completed."
+      },
+      {
+       "cc": "*",
+       "level": "warn",
+       "text": "Samsung Galaxy users also need a Samsung Account set to the US or South Korea."
+      },
+      {
+       "cc": "*",
+       "level": "warn",
+       "text": "Works with recent Galaxy S, Z Fold and Z Flip phones, Pixel 7 or later, and iPhone 13 or later with 6 GB of memory. Check the software version Gentle Monster lists first."
+      },
+      {
+       "cc": "*",
+       "level": "warn",
+       "text": "Gentle Monster warns of possible connection problems during firmware updates outside the country of purchase."
+      }
+     ]
+    },
+    {
       "id": "apple-vision-pro",
       "name": "Apple Vision Pro",
       "brand": "Apple",

@@ -89,6 +89,7 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | Nintendo Switch 2 (Not sold in India tab) | — (grey-import price shown for reference) | nintendo.com | Canada: nintendo.com/en-ca; UK, Singapore, Japan (multi-language model), France/Germany/Italy/Spain (€499.99 EU RRP): official prices entered by hand |
 | Apple Vision Pro (Not sold in India tab) | — | apple.com | apple.com/ae, /sg, /uk, /au, /ca, /jp |
 | Ray-Ban Meta Gen 2 | entered by hand (Meta/Ray-Ban block automated access) | entered by hand | — |
+| Gentle Monster Intelligent Eyewear (Not sold in India tab) | — | gentlemonster.com/us (by hand; the store blocks automated access) | Korea: gentlemonster.com/kr (by hand) |
 | Ray-Ban Aviator Classic, Original Wayfarer | india.ray-ban.com (JSON-LD) | list price on ray-ban.com, entered by hand (Ray-Ban's other stores block automated access) | — |
 | Pixel 11, 11 Pro, 10, 10 Pro, 10 Pro Fold, Watch 4, Buds Pro 2 | store.google.com/in | store.google.com/us | UK, Australia, Canada, Japan, France, Germany, Italy, Spain (Fold: France, Germany only): store.google.com |
 | Motorola Signature 27 (512GB) | motorola.in (Motorola India's store data) | motorola.com/us | UK, France, Germany, Italy, Spain: motorola.com |
