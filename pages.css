@@ -25,6 +25,7 @@
 .gen tr.total td { font-weight: 700; }
 .gen .scroll { overflow-x: auto; }
 .gen .scroll table { min-width: 560px; }
+.gen .scroll--fit table { min-width: 0; }   /* cheapest-country guides: the first columns fit a phone */
 @media (max-width: 520px) { .gen th, .gen td { padding: 10px 9px; font-size: 14px; } }
 
 .gen .verdict { display: block; font-size: 17px; font-weight: 500; line-height: 1.55; padding: 16px 18px; border-radius: 16px; color: var(--text); background: var(--bg-elev); border: 1px solid var(--border); border-left: 5px solid var(--text-3); }

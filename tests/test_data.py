@@ -563,6 +563,22 @@ class ProductPagesAndSitemap(unittest.TestCase):
         for nav in ("index.html", "gold.html", "silver.html", "celebrities.html", "forex.html"):
             self.assertIn('href="trip/"', read_text(os.path.join(ROOT, nav)), nav)
 
+    def test_cheapest_country_guides_are_published_and_linked(self):
+        """Search Console (Dec 2026): "ps5 cheapest price in which country" had no page that answered it."""
+        sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
+        self.assertIn("cheapest", b.PUBLIC_DIRS)
+        self.assertIn('href="cheapest/"', read_text(os.path.join(ROOT, "index.html")))
+        self.assertIn(f"{u.SITE}/cheapest/</loc>", sitemap)
+        ids = {p["id"] for p in json.load(open(os.path.join(ROOT, "catalog.json"), encoding="utf-8"))["products"]}
+        hub = read_text(os.path.join(ROOT, "cheapest", "index.html"))
+        for g in u.GUIDES:
+            self.assertLessEqual(set(g["ids"]), ids, g["slug"])              # no typos, no retired products
+            self.assertIn(f"{u.SITE}{u.guide_url(g)}</loc>", sitemap)
+            self.assertIn(f'href="{u.guide_url(g)}"', hub)
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "cheapest", g["slug"], "index.html")), g["slug"])
+            for pid in g["ids"]:
+                self.assertIn(f'href="{u.guide_url(g)}"', read_text(os.path.join(ROOT, "p", pid, "index.html")), pid)
+
     def test_price_drop_feeds_are_published_and_followable(self):
         import xml.etree.ElementTree as ET
         sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
@@ -582,7 +598,7 @@ class ProductPagesAndSitemap(unittest.TestCase):
         """The bot regenerated the trip guides every run but never committed them (Dec 2026), so they froze."""
         wf = read_text(os.path.join(ROOT, ".github", "workflows", "update-prices.yml"))
         add = re.search(r"git add ([^\n]+)", wf).group(1).split()
-        for path in ("prices.js", "history.json", "sitemap.xml", "lastmod.json", "drops.xml", "p/", "trip/", "drops/", "hi/", "te/"):
+        for path in ("prices.js", "history.json", "sitemap.xml", "lastmod.json", "drops.xml", "p/", "trip/", "cheapest/", "drops/", "hi/", "te/"):
             self.assertIn(path, add)
 
     def test_check_a_price_does_the_same_sums_as_the_rest_of_the_site(self):

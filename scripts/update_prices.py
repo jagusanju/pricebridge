@@ -25,6 +25,7 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
+from page_guides import GUIDES, guide_link, guide_products, guide_url, write_guides
 from page_lang import LANGS, hreflang, lang_links, lang_url, write_lang_pages
 from security_check import validate_catalog
 
@@ -61,7 +62,7 @@ PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-sr
 
 # The generated pages wear the same header, menu, fonts and styles as the rest of the site.
 # styles.css / theme.css / theme.js versions follow index.html; bump PAGES_V when pages.css or page.js change.
-PAGES_V = 5
+PAGES_V = 6
 
 
 def site_asset(name):
@@ -101,7 +102,7 @@ def site_top(section="", wide=False):
 ABOUT_LINKS = ('<a href="/about.html">About us</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a> · '
                '<a href="/disclosure.html">How we make money</a>')
 SITE_BOTTOM = f"""</main>
-<footer class="footer"><div class="container">© <span id="year">2026</span> PriceBridge · Made for smart shoppers · <a href="/">Electronics</a> · <a href="/drops/">Price drops</a> · <a href="/gold.html">Gold rates</a> · <a href="/forex.html">Forex cards</a><br>{ABOUT_LINKS}</div></footer>
+<footer class="footer"><div class="container">© <span id="year">2026</span> PriceBridge · Made for smart shoppers · <a href="/">Electronics</a> · <a href="/drops/">Price drops</a> · <a href="/cheapest/">Cheapest countries</a> · <a href="/gold.html">Gold rates</a> · <a href="/forex.html">Forex cards</a><br>{ABOUT_LINKS}</div></footer>
 <script src="/page.js?v={PAGES_V}"></script>
 </body></html>"""
 
@@ -1273,6 +1274,9 @@ def page_signatures(products):
         out[SITE + lang_url(lang)] = everything
     for cc in SEARCH_ORDER:
         out[f"{SITE}/trip/{country_slug(cc)}/"] = sig([[facts[p["id"]], prices(p, ("in", cc))] for p in products if any(cc in v["p"] for v in p["variants"])])
+    out[f"{SITE}/cheapest/"] = everything
+    for g in GUIDES:
+        out[SITE + guide_url(g)] = sig([[facts[p["id"]], prices(p)] for p in guide_products(g, products)])
     for p in products:
         whole = sig(facts[p["id"]], prices(p))
         for url in [f"{SITE}/p/{p['id']}/"] + [SITE + lang_url(lang, p["id"]) for lang in LANGS]:
@@ -1428,6 +1432,7 @@ def write_pages(products, fx, stamp, hist=None):
 {wait_html}
 {f'<h2>Questions about buying the {e(p["name"])} abroad</h2>' + chr(10) + faq_html if faq_html else ''}
 {before_you_buy(p, lead)}
+{guide_link(p['id'])}
 <p><small>Prices from official stores, checked {stamp[:16].replace('T', ' ')} UTC. "You pay" is worked out the same way as the full comparison with its default settings: local tax (US sales tax for California, Canadian tax for Ontario), the tourist tax refund where there is one, and a {DEFAULT_CARD_FEE}% card fee at the mid-market rate; Indian customs duty not included. ★ = cheapest.</small></p>
 {SITE_BOTTOM}
 """
@@ -1441,6 +1446,7 @@ def write_pages(products, fx, stamp, hist=None):
     urls += write_drop_feeds(products, hist or {}, fx, stamp)
     if fx:
         urls += write_lang_pages(sys.modules[__name__], products, fx, stamp)      # Hindi and Telugu
+        urls += write_guides(sys.modules[__name__], products, fx, stamp)          # cheapest-country guides
     write_sitemap(urls, page_signatures(products), stamp[:10])
 
 

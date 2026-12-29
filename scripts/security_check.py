@@ -214,6 +214,7 @@ def run():
     html += sorted(glob.glob(os.path.join(ROOT, "p", "*", "index.html")))
     html += sorted(glob.glob(os.path.join(ROOT, "p", "*", "*", "index.html")))     # one-country pages
     html += sorted(glob.glob(os.path.join(ROOT, "trip", "**", "index.html"), recursive=True))   # trip guides
+    html += sorted(glob.glob(os.path.join(ROOT, "cheapest", "**", "index.html"), recursive=True))   # cheapest-country guides
     html += sorted(glob.glob(os.path.join(ROOT, "drops", "index.html")))                        # price drops
     for lang in ("hi", "te"):                                                                   # Hindi and Telugu pages
         html += sorted(glob.glob(os.path.join(ROOT, lang, "**", "index.html"), recursive=True))

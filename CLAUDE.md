@@ -52,4 +52,4 @@ When writing code:
 
 - Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never force-push.
 - The price bot pushes often: `git pull --rebase` before pushing. On conflicts in generated files
-  (`p/`, `prices.js`, `history.json`, `sitemap.xml`), take theirs and re-run the security check.
+  (`p/`, `cheapest/`, `prices.js`, `history.json`, `sitemap.xml`), take theirs and re-run the security check.

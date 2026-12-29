@@ -5181,7 +5181,7 @@
         {
           "cc": "*",
           "level": "ok",
-          "text": "Consoles aren't region-locked — Indian PSN accounts and disc games work."
+          "text": "Consoles aren't region-locked for games: Indian PlayStation accounts and PS5 discs from any country work."
         },
         {
           "cc": "*",
@@ -5191,7 +5191,7 @@
         {
           "cc": "*",
           "level": "warn",
-          "text": "No Sony India warranty — repairs must be done in the country of purchase."
+          "text": "Sony's console warranty covers the country you bought it in, so repairs under warranty won't be done in India."
         }
       ]
     },

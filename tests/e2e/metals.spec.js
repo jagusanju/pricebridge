@@ -147,6 +147,34 @@ test.describe("trip guides and one-country pages", () => {
     expect(wide).toBe(false);                                                  // nothing spills sideways on a phone
   });
 
+  test("the footer leads to a cheapest-country guide with every size and country @mobile", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("footer a[href='cheapest/']").click();
+    await page.locator("main a[href='/cheapest/iphone/']").click();
+    await expect(page.locator("h1")).toHaveText("Which country is cheapest to buy an iPhone?");
+    await expect(page.locator(".verdict")).toContainText("₹");
+    const [sizes, countries] = [page.locator(".scroll table").nth(0), page.locator(".scroll table").nth(1)];
+    for (const [table, label] of [[sizes, /more sizes/], [countries, /more countries/]]) {
+      const before = await table.locator("tr:visible").count();
+      await page.locator("button.more", { hasText: label }).click();           // the button after a side-scrolling table
+      expect(await table.locator("tr:visible").count()).toBeGreaterThan(before);
+    }
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(wide).toBe(false);
+  });
+
+  test("every cheapest-country guide shows what you pay on a phone without scrolling sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    for (const slug of ["ps5", "iphone", "samsung-galaxy-z-fold", "dyson"]) {
+      await page.goto(`/cheapest/${slug}/`);
+      const cut = await page.evaluate(() => [...document.querySelectorAll(".scroll")].map((box) => {
+        const th = [...box.querySelectorAll("th")].find((t) => t.textContent === "You pay");
+        return Math.max(0, Math.round(th.getBoundingClientRect().right - box.getBoundingClientRect().right));
+      }));
+      expect(cut, slug).toEqual([0, 0]);
+    }
+  });
+
   test("a product page links to its one-country pages", async ({ page }) => {
     await page.goto("/p/iphone-17/");
     await page.locator("a[href='/p/iphone-17/usa/']").click();

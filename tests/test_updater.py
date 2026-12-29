@@ -1037,6 +1037,61 @@ class GeneratedPages(unittest.TestCase):
             sec.check_html(os.path.join(self.tmp, rel), bad)
             self.assertEqual(bad, [], bad)
 
+    def test_cheapest_country_guide_answers_for_every_model_after_duty(self):
+        def item(pid, name, prices, **kw):
+            return dict({"id": pid, "name": name, "brand": "B", "compat": [{"cc": "*", "text": "Works everywhere."}],
+                         "variants": [{"label": lb, "p": {cc: {"a": a} for cc, a in p.items()}} for lb, p in prices]}, **kw)
+        products = [
+            item("iphone-17", "iPhone 17", [("256GB", {"in": 99900, "jp": 600, "ae": 3799}), ("512GB", {"in": 124900, "ae": 3000})]),
+            item("iphone-17e", "iPhone 17e", [("256GB", {"in": 79900, "ae": 1500})]),
+            item("galaxy-z-fold8", "Fold", [("256GB", {"in": 204999, "ae": 6000})]),
+            item("dyson-v8-cyclone", "Dyson V8", [("Std", {"in": 20000, "ae": 1500})]),
+            item("ps5-pro", "PS5 Pro", [("2TB", {"ae": 3000})], notInIndia=True)]
+        read = self.routes(products)
+        fx = self.fx()
+        html = read("cheapest/iphone/index.html")
+        best = u.route_facts(products[0], "jp", fx)
+        self.assertIn(f"<title>iPhone cheapest in which country? iPhone 17: Japan {u.money('in', best['total'])} vs ₹99,900 in India</title>", html)
+        verdict = re.search(r'<p class="verdict yes">(.*?)</p>', html).group(1)
+        self.assertIn("Japan (1 of 2 models) and Dubai (1 of 2 models)", verdict)
+        self.assertIn(f"The iPhone 17 256GB costs about {u.money('in', best['total'])} in Japan", verdict)     # not an unclear "there"
+        self.assertIn('<tr hidden><td><a href="/p/iphone-17/">iPhone 17</a><br><small>512GB</small>', html)        # other sizes behind the button
+        self.assertIn("Show 1 more size<", html)
+        dubai = u.route_facts(products[0], "ae", fx)
+        self.assertGreater(dubai["duty"], 0)
+        self.assertIn(f"<td class=\"n\">{u.money('in', dubai['total'])}</td><td class=\"n\">AED 3,799</td><td class=\"n\">{u.money('in', dubai['duty'])}</td>", html)
+        self.assertIn(htmlmod.escape(u.route_verdict(products[0], dubai)[1]), html)                             # same answer as the Dubai page
+        self.assertNotIn(">iPhone</a>", html)                                                                   # doesn't list itself
+
+        dyson = read("cheapest/dyson/index.html")                                                               # dearer abroad: it says so
+        self.assertIn('<p class="verdict no">India.', dyson)
+        self.assertIn("<title>Is Dyson cheaper abroad than in India?", dyson)
+        self.assertNotIn("Is it worth flying", dyson)
+        pro = read("cheapest/ps5/index.html")                                                                   # nothing in India to compare with
+        self.assertIn("Not sold in India", pro)
+        self.assertNotIn("less than in India", pro)
+        self.assertIn('<p class="verdict ">Dubai is the cheapest country to buy a PS5.</p>', pro)
+
+        self.assertIn('href="/cheapest/iphone/"', read("p/iphone-17e/index.html"))
+        self.assertIn("India. The Dyson V8 costs about", read("cheapest/index.html"))
+        sitemap = read("sitemap.xml")
+        for rel in ("cheapest", "cheapest/iphone", "cheapest/dyson", "cheapest/ps5", "cheapest/samsung-galaxy-z-fold"):
+            self.assertIn(f"{u.SITE}/{rel}/</loc>", sitemap)
+            bad = []
+            sec.check_html(os.path.join(self.tmp, rel, "index.html"), bad)
+            self.assertEqual(bad, [], bad)
+
+    def test_guides_follow_the_products(self):
+        phone = {"id": "iphone-17", "name": 'iPhone <img src=x> "17"', "brand": "B", "compat": [{"cc": "*", "text": "<b>bold</b>"}],
+                 "variants": [{"label": "<i>Std</i>", "p": {"in": {"a": 99900}, "ae": {"a": 400}}}]}
+        read = self.routes([phone])
+        html = read("cheapest/iphone/index.html")
+        for raw in ("<img src=x", "<b>bold</b>", "<i>Std</i>"):
+            self.assertNotIn(raw, html)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "cheapest", "dyson")))      # no Dyson, no Dyson guide
+        self.routes([dict(phone, id="other-phone")])
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "cheapest", "iphone", "index.html")))
+
     def test_route_and_trip_pages_escape_names(self):
         nasty = 'Evil </script><img src=x> "Cam" & Co'
         p = {"id": "evil-cam", "name": nasty, "brand": "B<b>", "compat": [{"cc": "*", "text": "<b>bold</b>"}],
