@@ -1,15 +1,15 @@
 {
 "https://pricebridge.co.in/": [
-"503da1ad4d1a1b62",
-"2026-12-28"
+"c1486b545aa15044",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/gold/": [
 null,
-"2026-12-28"
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/silver/": [
 null,
-"2026-12-28"
+"2026-12-29"
 ],
 "https://pricebridge.co.in/forex.html": [
 "f506a26f68596a81",
@@ -316,8 +316,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/galaxy-watch-9/": [
-"c524c1deb9d09f37",
-"2026-12-28"
+"f3b66216f5c3f21e",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/oura-ring-4/": [
 "c9154a7ca2605eec",
@@ -351,9 +351,13 @@ null,
 "c4d5a4c5ac7121c0",
 "2026-12-28"
 ],
+"https://pricebridge.co.in/p/ps5/": [
+"de323e14c9bd3211",
+"2026-12-29"
+],
 "https://pricebridge.co.in/p/ps5-pro/": [
-"54b1a91c9265b488",
-"2026-12-28"
+"f58634d866dcfd15",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/fitbit-charge-6/": [
 "794833b9ac344458",
@@ -1884,8 +1888,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/galaxy-watch-9/usa/": [
-"eee220fb9de91fe7",
-"2026-12-28"
+"7526dee652dc256d",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/galaxy-watch-9/thailand/": [
 "e231133339fb1b12",
@@ -2011,17 +2015,53 @@ null,
 "4a0ce6399d112320",
 "2026-12-28"
 ],
+"https://pricebridge.co.in/p/ps5/usa/": [
+"a21ecbef6dc36010",
+"2026-12-29"
+],
+"https://pricebridge.co.in/p/ps5/thailand/": [
+"c754e0da6b940ba7",
+"2026-12-29"
+],
+"https://pricebridge.co.in/p/ps5/singapore/": [
+"c4427f26d962019f",
+"2026-12-29"
+],
+"https://pricebridge.co.in/p/ps5/uk/": [
+"9b5470d505c03919",
+"2026-12-29"
+],
+"https://pricebridge.co.in/p/ps5/japan/": [
+"f3605f20cf4788a0",
+"2026-12-29"
+],
+"https://pricebridge.co.in/p/ps5/malaysia/": [
+"26b72dbba043a4b1",
+"2026-12-29"
+],
 "https://pricebridge.co.in/p/ps5-pro/usa/": [
-"42080005a420e8e2",
-"2026-12-28"
+"5b9f32b70bc0a3ae",
+"2026-12-29"
+],
+"https://pricebridge.co.in/p/ps5-pro/thailand/": [
+"a2b801dd86d9cffc",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/ps5-pro/singapore/": [
-"5f7b965daa5f0f72",
-"2026-12-28"
+"a30ded2402b7c611",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/ps5-pro/uk/": [
-"a6860d7783af7215",
-"2026-12-28"
+"dbe96be3750e1aa6",
+"2026-12-29"
+],
+"https://pricebridge.co.in/p/ps5-pro/japan/": [
+"9c453c5828497568",
+"2026-12-29"
+],
+"https://pricebridge.co.in/p/ps5-pro/malaysia/": [
+"c076709ef9af5f97",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/fitbit-charge-6/usa/": [
 "eeee9521ed91c5c7",
@@ -2408,44 +2448,44 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/trip/": [
-"254d3fc395a20d17",
-"2026-12-28"
+"286f3b5984386843",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/dubai/": [
 "c188e6001541afaa",
 "2026-12-28"
 ],
 "https://pricebridge.co.in/trip/usa/": [
-"cd2bbb578a3c104f",
-"2026-12-28"
+"1b982c4c5f3f64a2",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/thailand/": [
-"403fb434fa2e4aaf",
-"2026-12-28"
+"0a17808db7e0163f",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/singapore/": [
-"35ffee7dd7a39634",
-"2026-12-28"
+"4cf29883e909eba9",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/uk/": [
-"3f3a7f42fc4614a2",
-"2026-12-28"
+"1f8cbb38ee3dd099",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/japan/": [
-"628cf1f526490681",
-"2026-12-28"
+"58310ce7143ba84d",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/malaysia/": [
-"71247bf6bb90d605",
-"2026-12-28"
+"1d5def5feff9dd3b",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/hong-kong/": [
 "bc44c7eeadc9e0b3",
 "2026-12-28"
 ],
 "https://pricebridge.co.in/trip/australia/": [
-"2affef1d98bfff25",
-"2026-12-28"
+"32ef88162d55c782",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/canada/": [
 "577aa83e05e3e043",
@@ -2456,8 +2496,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/trip/vietnam/": [
-"91a0a081b744c120",
-"2026-12-28"
+"a0ddbcb553c744b0",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/south-korea/": [
 "9295424df634b84f",
@@ -2468,28 +2508,28 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/trip/france/": [
-"571a79cc0d791ee7",
-"2026-12-28"
+"57f0b05ef31f85ec",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/germany/": [
-"49698465f8fb3ef3",
-"2026-12-28"
+"6f558e0741e2c772",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/italy/": [
-"62a4eb9a7e0d2f8f",
-"2026-12-28"
+"1ac20aadc2226eb8",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/spain/": [
-"58df799f4cde1309",
-"2026-12-28"
+"6dd212306a2e977e",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/drops/": [
-"254d3fc395a20d17",
-"2026-12-28"
+"286f3b5984386843",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/": [
-"254d3fc395a20d17",
-"2026-12-28"
+"286f3b5984386843",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/iphone-18-pro-max/": [
 "3c2eca1af0e40e71",
@@ -2764,8 +2804,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/hi/p/galaxy-watch-9/": [
-"c524c1deb9d09f37",
-"2026-12-28"
+"f3b66216f5c3f21e",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/oura-ring-4/": [
 "c9154a7ca2605eec",
@@ -2799,9 +2839,13 @@ null,
 "c4d5a4c5ac7121c0",
 "2026-12-28"
 ],
+"https://pricebridge.co.in/hi/p/ps5/": [
+"de323e14c9bd3211",
+"2026-12-29"
+],
 "https://pricebridge.co.in/hi/p/ps5-pro/": [
-"54b1a91c9265b488",
-"2026-12-28"
+"f58634d866dcfd15",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/fitbit-charge-6/": [
 "794833b9ac344458",
@@ -2932,8 +2976,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/te/": [
-"254d3fc395a20d17",
-"2026-12-28"
+"286f3b5984386843",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/iphone-18-pro-max/": [
 "3c2eca1af0e40e71",
@@ -3208,8 +3252,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/te/p/galaxy-watch-9/": [
-"c524c1deb9d09f37",
-"2026-12-28"
+"f3b66216f5c3f21e",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/oura-ring-4/": [
 "c9154a7ca2605eec",
@@ -3243,9 +3287,13 @@ null,
 "c4d5a4c5ac7121c0",
 "2026-12-28"
 ],
+"https://pricebridge.co.in/te/p/ps5/": [
+"de323e14c9bd3211",
+"2026-12-29"
+],
 "https://pricebridge.co.in/te/p/ps5-pro/": [
-"54b1a91c9265b488",
-"2026-12-28"
+"f58634d866dcfd15",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/fitbit-charge-6/": [
 "794833b9ac344458",
