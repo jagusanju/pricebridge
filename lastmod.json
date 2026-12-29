@@ -1,6 +1,6 @@
 {
 "https://pricebridge.co.in/": [
-"a870af4b1e84114d",
+"f16ac3eb4ebebf76",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/p/gold/": [
@@ -304,8 +304,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/pixel-11-pro/": [
-"baccf541ef07ddfc",
-"2026-12-28"
+"df7e5b314e335101",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/motorola-signature-27/": [
 "71d761ab8a31eee7",
@@ -336,8 +336,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/pixel-buds-pro-2/": [
-"9b540c40bcc755af",
-"2026-12-28"
+"dc39730a5143ce8c",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/bose-qc-ultra-2/": [
 "e7a3122aa619dd03",
@@ -360,12 +360,12 @@ null,
 "2026-12-29"
 ],
 "https://pricebridge.co.in/p/fitbit-charge-6/": [
-"794833b9ac344458",
-"2026-12-28"
+"904e80d5508c75cf",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/fitbit-versa-4/": [
-"2d78cb0501842ef5",
-"2026-12-28"
+"92f4883a4340cc6c",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/google-tv-streamer/": [
 "9890508b04a0901d",
@@ -376,8 +376,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/garmin-forerunner-970/": [
-"12e33154f8632d2d",
-"2026-12-28"
+"67608e38f7f08a23",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/garmin-fenix-9/": [
 "97a747d8d0220e6c",
@@ -1860,8 +1860,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/pixel-11-pro/japan/": [
-"a801a99489e0f530",
-"2026-12-28"
+"a10f9c54a2c8e943",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/motorola-signature-27/usa/": [
 "8972a3dad0520f7a",
@@ -1972,8 +1972,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/pixel-buds-pro-2/japan/": [
-"c32fda29cf429bb3",
-"2026-12-28"
+"b33a61d1b3241fb2",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/bose-qc-ultra-2/usa/": [
 "0a04f81221c69720",
@@ -2072,8 +2072,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/fitbit-charge-6/japan/": [
-"0ce6edefa309a861",
-"2026-12-28"
+"ea421763ecfa9a62",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/fitbit-versa-4/usa/": [
 "a2a49ecfd50cb06a",
@@ -2084,8 +2084,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/fitbit-versa-4/japan/": [
-"3b03f933714f5a6e",
-"2026-12-28"
+"0861e5f5ac2a0b53",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/google-tv-streamer/usa/": [
 "14fc23c95d4036fe",
@@ -2112,8 +2112,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/p/garmin-forerunner-970/usa/": [
-"40b4a788ddf7e271",
-"2026-12-28"
+"f0cdba088a087712",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/p/garmin-forerunner-970/uk/": [
 "1b3d6cd2bbc190e8",
@@ -2448,7 +2448,7 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/trip/": [
-"21303cc459abcc79",
+"cc98e94e62b6c19c",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/trip/dubai/": [
@@ -2456,7 +2456,7 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/trip/usa/": [
-"565cf533bc66c69a",
+"58553d94cac22a6b",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/trip/thailand/": [
@@ -2472,7 +2472,7 @@ null,
 "2026-12-29"
 ],
 "https://pricebridge.co.in/trip/japan/": [
-"aa28ea214e926b1f",
+"31cf59489ac7ef94",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/trip/malaysia/": [
@@ -2484,12 +2484,12 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/trip/australia/": [
-"32ef88162d55c782",
+"62ca89e14ab62bb4",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/trip/canada/": [
-"577aa83e05e3e043",
-"2026-12-28"
+"e776467ddbb2b2bb",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/trip/new-zealand/": [
 "19cb573bde6769be",
@@ -2524,11 +2524,11 @@ null,
 "2026-12-29"
 ],
 "https://pricebridge.co.in/drops/": [
-"21303cc459abcc79",
+"cc98e94e62b6c19c",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/hi/": [
-"21303cc459abcc79",
+"cc98e94e62b6c19c",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/iphone-18-pro-max/": [
@@ -2792,8 +2792,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/hi/p/pixel-11-pro/": [
-"baccf541ef07ddfc",
-"2026-12-28"
+"df7e5b314e335101",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/motorola-signature-27/": [
 "71d761ab8a31eee7",
@@ -2824,8 +2824,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/hi/p/pixel-buds-pro-2/": [
-"9b540c40bcc755af",
-"2026-12-28"
+"dc39730a5143ce8c",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/bose-qc-ultra-2/": [
 "e7a3122aa619dd03",
@@ -2848,12 +2848,12 @@ null,
 "2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/fitbit-charge-6/": [
-"794833b9ac344458",
-"2026-12-28"
+"904e80d5508c75cf",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/fitbit-versa-4/": [
-"2d78cb0501842ef5",
-"2026-12-28"
+"92f4883a4340cc6c",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/google-tv-streamer/": [
 "9890508b04a0901d",
@@ -2864,8 +2864,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/hi/p/garmin-forerunner-970/": [
-"12e33154f8632d2d",
-"2026-12-28"
+"67608e38f7f08a23",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/hi/p/garmin-fenix-9/": [
 "97a747d8d0220e6c",
@@ -2976,7 +2976,7 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/te/": [
-"21303cc459abcc79",
+"cc98e94e62b6c19c",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/iphone-18-pro-max/": [
@@ -3240,8 +3240,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/te/p/pixel-11-pro/": [
-"baccf541ef07ddfc",
-"2026-12-28"
+"df7e5b314e335101",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/motorola-signature-27/": [
 "71d761ab8a31eee7",
@@ -3272,8 +3272,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/te/p/pixel-buds-pro-2/": [
-"9b540c40bcc755af",
-"2026-12-28"
+"dc39730a5143ce8c",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/bose-qc-ultra-2/": [
 "e7a3122aa619dd03",
@@ -3296,12 +3296,12 @@ null,
 "2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/fitbit-charge-6/": [
-"794833b9ac344458",
-"2026-12-28"
+"904e80d5508c75cf",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/fitbit-versa-4/": [
-"2d78cb0501842ef5",
-"2026-12-28"
+"92f4883a4340cc6c",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/google-tv-streamer/": [
 "9890508b04a0901d",
@@ -3312,8 +3312,8 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/te/p/garmin-forerunner-970/": [
-"12e33154f8632d2d",
-"2026-12-28"
+"67608e38f7f08a23",
+"2026-12-29"
 ],
 "https://pricebridge.co.in/te/p/garmin-fenix-9/": [
 "97a747d8d0220e6c",
@@ -3424,7 +3424,7 @@ null,
 "2026-12-28"
 ],
 "https://pricebridge.co.in/cheapest/": [
-"21303cc459abcc79",
+"cc98e94e62b6c19c",
 "2026-12-29"
 ],
 "https://pricebridge.co.in/cheapest/ps5/": [
