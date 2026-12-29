@@ -403,3 +403,48 @@ test.describe("country lists show 4, then Show more", () => {
     await expect(tips).toHaveCount(9);
   });
 });
+
+test.describe("affiliate links", () => {
+  // Serve affiliate.js with a made-up link format, the way it looks once an account is connected.
+  const switchOn = (page) => page.route(/\/affiliate\.js(\?.*)?$/, async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()).replace(/^    link: ".*",$/m, '    link: "https://go.example.com/?id=1&url={url}",');
+    expect(body).toContain("go.example.com");
+    await route.fulfill({ response: res, body });
+  });
+  const seen = async (page) => {                        // every card, every country in the breakdown, and the message to a friend
+    await openHome(page, "/", { all: true });
+    const grid = await page.locator("#grid").innerText();
+    await page.goto(`/#p=${ID}&v=256GB`);
+    await page.reload();
+    await expect(page.locator(".breakdown__title", { hasText: "Price sources" })).toBeVisible();
+    return { grid, ranks: await page.locator(".rank").allInnerTexts() };
+  };
+
+  test("switched on: labelled, explained, and nothing else on the page changes @mobile", async ({ page, context }) => {
+    test.setTimeout(60000);
+    const other = await context.newPage();
+    await other.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => r.abort());
+    await other.route(/\/affiliate\.js(\?.*)?$/, async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/^    link: ".*",$/m, '    link: "",') });
+    });
+    const plain = await seen(other);
+    await expect(other.locator("[data-affiliate]")).toHaveCount(0);
+    await other.close();
+
+    await withPriceData(page, addOffer());
+    await switchOn(page);
+    const paid = await seen(page);
+    expect(paid.ranks).toEqual(plain.ranks);                                    // same countries, order and sums
+    expect(paid.grid.replace(/\s+/g, " ")).toBe(plain.grid.replace(/\s+/g, " "));
+
+    const links = page.locator("a[href^='https://go.example.com/']");
+    expect(await links.count()).toBeGreaterThan(0);
+    await expect(page.locator("[data-affiliate]")).toHaveCount(await links.count());   // every one is labelled
+    await expect(links.first()).toHaveAttribute("rel", "noopener sponsored nofollow");
+    expect(await links.first().getAttribute("href")).toMatch(/^https:\/\/go\.example\.com\/\?id=1&url=https%3A%2F%2Fwww\.apple\.com%2Fin%2F/);
+    await expect(page.getByText("we may earn a commission")).toBeVisible();
+    await expect(page.locator("a[href='disclosure.html']", { hasText: "How we make money" }).first()).toBeVisible();
+  });
+});

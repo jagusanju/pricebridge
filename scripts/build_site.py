@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_FILES = [
     "index.html", "gold.html", "silver.html", "forex.html", "celebrities.html", "check.html", "customs.html",
     "about.html", "contact.html", "privacy.html", "disclosure.html",
-    "app.js", "data.js", "prices.js", "gold.js", "silver.js", "theme.js", "i18n.js", "forex.js", "calc.js", "check.js", "customs.js", "celebrities.js", "frame.js", "sharecard.js", "viewer.js",
+    "app.js", "data.js", "prices.js", "gold.js", "silver.js", "theme.js", "i18n.js", "forex.js", "calc.js", "check.js", "customs.js", "celebrities.js", "frame.js", "sharecard.js", "viewer.js", "affiliate.js",
     "styles.css", "theme.css", "pages.css", "page.js",
     "history.json", "og-image.png", "robots.txt", "sitemap.xml", "drops.xml", "CNAME",
 ]

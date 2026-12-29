@@ -549,6 +549,33 @@ class ProductPagesAndSitemap(unittest.TestCase):
             if f.endswith(".js"):
                 self.assertNotIn("document.cookie", read_text(os.path.join(ROOT, f)), f)
 
+    def test_affiliate_links_are_disclosed_exactly_when_they_are_on(self):
+        """affiliate.js and the pages people are told about it must change together, in both directions."""
+        out = subprocess.run(["node", "-e", """
+            global.window = {}; require(process.argv[1] + "/affiliate.js"); const A = window.PB_AFFILIATE;
+            const live = A.link, wrap = (l, u) => { A.link = l; return A.wrap(u); };
+            const fmt = "https://go.example.com/?id=1&url={url}", shop = "https://www.apple.com/in/shop/buy-iphone/iphone-17?a=1&b=2";
+            console.log(JSON.stringify({ live, stores: A.stores, on: wrap(fmt, shop), off: wrap("", shop),
+              unsafe: [wrap("http://go.example.com/?url={url}", shop), wrap("javascript:alert({url})", shop), wrap("https://go.example.com/", shop)],
+              plain: ["https://www.apple.com/us/x", "https://www.apple.com.evil.com/in/x", "http://www.apple.com/in/x", "https://shopatsc.com/x", "nonsense"].map((u) => wrap(fmt, u)) }));""", ROOT],
+            capture_output=True, text=True, check=True).stdout
+        got = json.loads(out)
+        self.assertEqual(got["on"], "https://go.example.com/?id=1&url=https%3A%2F%2Fwww.apple.com%2Fin%2Fshop%2Fbuy-iphone%2Fiphone-17%3Fa%3D1%26b%3D2")
+        self.assertEqual(got["off"], "")
+        self.assertEqual(set(got["unsafe"] + got["plain"]), {""})
+        prices = read_text(os.path.join(ROOT, "prices.js"))
+        for s in got["stores"]:                                            # stores we really link to
+            self.assertIn(f"https://{s['host']}{s['path']}", prices, s["name"])
+        money, privacy = (read_text(os.path.join(ROOT, f)) for f in ("disclosure.html", "privacy.html"))
+        if got["live"]:
+            self.assertRegex(got["live"], r"^https://[^{}]+\{url\}[^{}]*$")
+            self.assertNotRegex(got["live"], r"(?i)api_?key|token|secret")   # the address is public
+            self.assertNotIn("no affiliate links", money)
+            self.assertIn("Cuelinks", money)
+            self.assertIn("Cuelinks", privacy)
+        else:
+            self.assertIn("no affiliate links", money)
+
     def test_trip_guides_and_country_pages_are_published_and_in_the_sitemap(self):
         sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
         self.assertIn(f"{u.SITE}/trip/</loc>", sitemap)

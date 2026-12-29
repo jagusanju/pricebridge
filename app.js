@@ -575,13 +575,22 @@
     el.innerHTML = rows.map(([c, name]) => `<div class="spark__row"><div class="spark__label">${esc(name)}</div>${sparkSVG(h[`${p.id}|${v.label}|${c}`], cinfo(c).cur)}</div>`).join("");
   }
 
+  /** Link to a store page, labelled when it's an affiliate link (affiliate.js; none are while its "link" is empty). */
+  const affiliateUrl = (url) => { const a = window.PB_AFFILIATE ? window.PB_AFFILIATE.wrap(url) : ""; return a ? safeUrl(a, "") : ""; };
+  function storeLink(url, text) {
+    const paid = affiliateUrl(url);
+    return paid
+      ? `<a href="${esc(safeUrl(paid))}" target="_blank" rel="noopener sponsored nofollow">${esc(text)} ↗</a> <small data-affiliate>${tr("(affiliate link)")}</small>`
+      : `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(text)} ↗</a>`;
+  }
+
   // ---------- Detail sheet ----------
   let detail = null; // {id, cc}
   function srcRow(label, e) {
     if (!e || !e.s) return "";
     const h = host(e.s) + (/\/(in|ae|sg|uk|th(-en)?)(\/|$)/.exec(new URL(e.s).pathname)?.[0]?.replace(/\/$/, "") || "");
     const when = e.m ? ` · ${tr("entered by hand")}` : e.c ? ` · ${ago(e.c)}${e.stale ? ` ${tr("(last known)")}` : ""}` : "";
-    return `<div class="row"><span>${esc(label)}</span><span><a href="${esc(safeUrl(e.s))}" target="_blank" rel="noopener">${esc(h)} ↗</a>${esc(when)}</span></div>`;
+    return `<div class="row"><span>${esc(label)}</span><span>${storeLink(e.s, h)}${esc(when)}</span></div>`;
   }
 
   function detailHTML(p, cc) {
@@ -682,11 +691,12 @@
 
       ${(p.offers && p.offers.length) ? `<div class="breakdown">
         <div class="breakdown__title">🏷️ ${tr("Offers in India")}</div>
-        ${p.offers.map((o) => `<div class="row"><span>${esc(o.text)}</span><span>${o.url ? `<a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">${esc(host(o.url))} ↗</a>` : ""}</span></div>`).join("")}
+        ${p.offers.map((o) => `<div class="row"><span>${esc(o.text)}</span><span>${o.url ? storeLink(o.url, host(o.url)) : ""}</span></div>`).join("")}
       </div>` : ""}
 
       <div class="breakdown">
         <div class="breakdown__title">🔗 ${tr("Price sources")} ${badgeHTML([r.v.p.in, t && t.e])}</div>
+        ${[r.v.p.in, t && t.e].some((e) => e && e.s && affiliateUrl(e.s)) ? `<div class="row row--muted"><span>${tr("If you buy after using an affiliate link, we may earn a commission. It doesn't change the prices or which country we call cheapest.")} <a href="disclosure.html">${tr("How we make money")}</a></span><span></span></div>` : ""}
         ${srcRow(tr("India price"), r.v.p.in)}
         ${t ? srcRow(tr("{where} price", { where: t.c.short }), t.e) : ""}
         ${p.basis === "store" ? `<div class="row row--muted"><span>${tr("Compared on the current selling price at each official store")}</span><span></span></div>` : ""}
@@ -696,7 +706,7 @@
         ${(t && t.e.m) || r.v.p.in.m ? `<div class="row row--muted"><span>${tr("Prices marked “entered by hand” aren't checked automatically — confirm with the store before buying.")}</span><span></span></div>` : ""}
       </div>
 
-      ${cashbackOk(p, r.inList) ? `<div class="note"><span>💳</span><span><b>${tr("Bank offer:")}</b> ${tr("{amt} instant cashback on the official store with {banks} cards (orders of {min}+; limits per card apply). Read {when} from {link} — offers change often, so check before you buy.", { amt: inr(p.cb.a), banks: esc(p.cb.banks.join(", ")), min: inr(p.cb.min || 0), when: ago(p.cb.c), link: `<a href="${esc(safeUrl(p.cb.s))}" target="_blank" rel="noopener">${esc(host(p.cb.s))} ↗</a>` })}</span></div>` : ""}
+      ${cashbackOk(p, r.inList) ? `<div class="note"><span>💳</span><span><b>${tr("Bank offer:")}</b> ${tr("{amt} instant cashback on the official store with {banks} cards (orders of {min}+; limits per card apply). Read {when} from {link} — offers change often, so check before you buy.", { amt: inr(p.cb.a), banks: esc(p.cb.banks.join(", ")), min: inr(p.cb.min || 0), when: ago(p.cb.c), link: storeLink(p.cb.s, host(p.cb.s)) })}</span></div>` : ""}
       ${t ? `<div class="note note--refund"><span>🧾</span><span>${t.e.nt ? tr("This item is sold without tax here, so there's no tourist refund to claim.") : esc(t.c.refundNote)}</span></div>` : ""}
       ${t ? `<div class="note"><span>💱</span><span><b>${tr("Paying abroad:")}</b> ${esc(tr(D.payTips))}</span></div>` : ""}
       ${p.note ? `<div class="note"><span>💡</span><span><b>${tr("Good to know:")}</b> ${esc(p.note)}</span></div>` : ""}
