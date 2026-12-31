@@ -408,8 +408,9 @@ test.describe("affiliate links", () => {
   // Serve affiliate.js with a made-up link format, the way it looks once an account is connected.
   const switchOn = (page) => page.route(/\/affiliate\.js(\?.*)?$/, async (route) => {
     const res = await route.fetch();
-    const body = (await res.text()).replace(/^    link: ".*",$/m, '    link: "https://go.example.com/?id=1&url={url}",');
+    let body = (await res.text()).replace(/^    link: ".*",$/m, '    link: "https://go.example.com/?id=1&url={url}",');
     expect(body).toContain("go.example.com");
+    body = body.replace("stores: [", 'stores: [{ name: "Apple", host: "www.apple.com", path: "/in/" },');   // a store with sizes and a bank offer
     await route.fulfill({ response: res, body });
   });
   const seen = async (page) => {                        // every card, every country in the breakdown, and the message to a friend
@@ -436,6 +437,25 @@ test.describe("affiliate links", () => {
     await page.reload();
     await expect(page.locator(".breakdown", { hasText: "Buying in India" })).toBeVisible();
     await expect(page.locator("[data-store]")).toHaveCount(0);
+  });
+
+  test("as published: only Dyson and Ultrahuman links are paid, and each says so @mobile", async ({ page }) => {
+    const paid = page.locator("a[href*='linksredirect.com']");
+    for (const [id, shop] of [["dyson-v8-cyclone", "https://www.dyson.in/"], ["ultrahuman-ring", "https://www.ultrahuman.com/in/"]]) {
+      await page.goto(`/#p=${id}`);
+      await page.reload();
+      await expect(page.locator("[data-store]")).toBeVisible();
+      const href = await page.locator("[data-store]").getAttribute("href");
+      expect(href.startsWith("https://linksredirect.com/?cid=346724&source=linkkit&url=" + encodeURIComponent(shop))).toBe(true);
+      await expect(page.locator("[data-store]")).toHaveAttribute("rel", "noopener sponsored nofollow");
+      await expect(page.locator("[data-affiliate]")).toHaveCount(await paid.count());
+      await expect(page.getByText("we may earn a commission")).toBeVisible();
+    }
+    await page.goto(`/#p=${ID}`);
+    await page.reload();
+    await expect(page.locator("[data-store]")).toHaveAttribute("href", /^https:\/\/www\.apple\.com\/in\//);
+    await expect(paid).toHaveCount(0);
+    await expect(page.locator("[data-affiliate]")).toHaveCount(0);
   });
 
   test("switched on: labelled, explained, and nothing else on the page changes @mobile", async ({ page, context }) => {

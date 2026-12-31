@@ -554,25 +554,29 @@ class ProductPagesAndSitemap(unittest.TestCase):
         out = subprocess.run(["node", "-e", """
             global.window = {}; require(process.argv[1] + "/affiliate.js"); const A = window.PB_AFFILIATE;
             const live = A.link, wrap = (l, u) => { A.link = l; return A.wrap(u); };
-            const fmt = "https://go.example.com/?id=1&url={url}", shop = "https://www.apple.com/in/shop/buy-iphone/iphone-17?a=1&b=2";
-            console.log(JSON.stringify({ live, stores: A.stores, on: wrap(fmt, shop), off: wrap("", shop),
+            const fmt = "https://go.example.com/?id=1&url={url}", shop = "https://www.dyson.in/hair-care/hair-dryers?a=1&b=2";
+            console.log(JSON.stringify({ live, stores: A.stores, real: A.wrap("https://www.dyson.in/v8-cyclone"), on: wrap(fmt, shop), off: wrap("", shop),
               unsafe: [wrap("http://go.example.com/?url={url}", shop), wrap("javascript:alert({url})", shop), wrap("https://go.example.com/", shop)],
-              plain: ["https://www.apple.com/us/x", "https://www.apple.com.evil.com/in/x", "http://www.apple.com/in/x", "https://shopatsc.com/x", "nonsense"].map((u) => wrap(fmt, u)) }));""", ROOT],
+              plain: ["https://www.ultrahuman.com/us/x", "https://www.dyson.in.evil.com/x", "http://www.dyson.in/x", "https://www.dyson.co.uk/x", "https://www.apple.com/in/x", "https://shopatsc.com/x", "nonsense"].map((u) => wrap(fmt, u)) }));""", ROOT],
             capture_output=True, text=True, check=True).stdout
         got = json.loads(out)
-        self.assertEqual(got["on"], "https://go.example.com/?id=1&url=https%3A%2F%2Fwww.apple.com%2Fin%2Fshop%2Fbuy-iphone%2Fiphone-17%3Fa%3D1%26b%3D2")
+        self.assertEqual(got["on"], "https://go.example.com/?id=1&url=https%3A%2F%2Fwww.dyson.in%2Fhair-care%2Fhair-dryers%3Fa%3D1%26b%3D2")
         self.assertEqual(got["off"], "")
         self.assertEqual(set(got["unsafe"] + got["plain"]), {""})
         prices = read_text(os.path.join(ROOT, "prices.js"))
         for s in got["stores"]:                                            # stores we really link to
             self.assertIn(f"https://{s['host']}{s['path']}", prices, s["name"])
-        money, privacy = (read_text(os.path.join(ROOT, f)) for f in ("disclosure.html", "privacy.html"))
+        money, privacy, about = (read_text(os.path.join(ROOT, f)) for f in ("disclosure.html", "privacy.html", "about.html"))
         if got["live"]:
             self.assertRegex(got["live"], r"^https://[^{}]+\{url\}[^{}]*$")
             self.assertNotRegex(got["live"], r"(?i)api_?key|token|secret")   # the address is public
             self.assertNotIn("no affiliate links", money)
             self.assertIn("Cuelinks", money)
             self.assertIn("Cuelinks", privacy)
+            self.assertIn("affiliate links", about)
+            self.assertEqual(got["real"], "https://linksredirect.com/?cid=346724&source=linkkit&url=https%3A%2F%2Fwww.dyson.in%2Fv8-cyclone")
+            named = re.search(r"<h2>Who pays us</h2>.*?<ul>(.*?)</ul>", money, re.S).group(1)
+            self.assertEqual(re.findall(r"<li>(\w+)", named), [s["name"] for s in got["stores"]])   # exactly the stores that pay
         else:
             self.assertIn("no affiliate links", money)
 

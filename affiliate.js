@@ -1,19 +1,16 @@
 /* Affiliate links: plain links only, no script from the affiliate network (see CLAUDE.md, security rules).
    Only the address of a store link changes. Prices, sums, rankings, shared messages and prices.js never use this file.
 
-   TO SWITCH ON: paste the account's link format into "link", with {url} where the store address goes, for example
-   "https://<their address>/?<account id>&url={url}". This address is public, so it must never contain an API key.
-   In the same commit, update disclosure.html and privacy.html (tests/test_data.py fails otherwise). Empty = off. */
+   On since 31 December 2026. TO SWITCH OFF: set "link" to "". In the same commit, update disclosure.html, privacy.html and
+   about.html (tests/test_data.py fails otherwise). The address is public, so it must never contain an API key. */
 (function () {
   "use strict";
   var A = {
     network: "Cuelinks",
-    link: "",
-    // Stores in our India prices that have a programme there (checked 28 December 2026)
+    link: "https://linksredirect.com/?cid=346724&source=linkkit&url={url}",
+    // Only stores whose programme is running there and allows text links (checked 31 December 2026).
+    // Apple, Samsung and Croma were paused: add them back only when their campaign is active again.
     stores: [
-      { name: "Apple", host: "www.apple.com", path: "/in/" },
-      { name: "Samsung", host: "www.samsung.com", path: "/in/" },
-      { name: "Croma", host: "www.croma.com", path: "/" },
       { name: "Dyson", host: "www.dyson.in", path: "/" },
       { name: "Ultrahuman", host: "www.ultrahuman.com", path: "/in/" }
     ]
