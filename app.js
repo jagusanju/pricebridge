@@ -1313,7 +1313,10 @@
       else if (act === "basket") addToBasket(p, variantIndex(p), detail.cc);
       else if (act === "compare") { toggleCompare(p.id); openDetail(p.id, detail.cc); }
     });
-    dd.addEventListener("close", () => { detail = null; rankOpen = false; clearHash(); });
+    dd.addEventListener("close", () => {
+      if (dd.open) return;   // the event arrives late: another product is already open, so keep it
+      detail = null; rankOpen = false; clearHash();
+    });
 
     // Compare
     const cd = $("#compareDialog");

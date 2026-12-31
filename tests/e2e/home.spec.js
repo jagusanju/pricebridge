@@ -266,6 +266,21 @@ test.describe("home page", () => {
     await expect(page.locator("#detailDialog")).toBeVisible();
   });
 
+  test("opening a product right after closing another keeps its buttons working", async ({ page }) => {
+    await openHome(page, "/", { all: true });
+    await card(page, "iphone-17").locator('[data-action="detail"]').click();
+    await expect(page.locator("#detailDialog")).toBeVisible();
+    // Close and reopen in one go: the browser sends the first dialog's "close" event only afterwards
+    await page.evaluate(() => new Promise((done) => {
+      document.querySelector("#detailDialog").addEventListener("close", () => setTimeout(done), { once: true });
+      document.querySelector("#detailBody [data-close]").click();
+      document.querySelector('#grid .card[data-id="iphone-air"] [data-action="detail"]').click();
+    }));
+    await expect(page).toHaveURL(/#p=iphone-air/);
+    await page.locator('#detailBody [data-act="basket"]').click();
+    await expect(page.locator("#basketCount")).toHaveText("1");
+  });
+
   test("share button offers a link to the product page", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await openHome(page, "/", { all: true });
