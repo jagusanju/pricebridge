@@ -1532,47 +1532,6 @@
       ]
     },
     {
-      "id": "samsung-qn90f",
-      "name": "Samsung Neo QLED QN90F (2025)",
-      "brand": "Samsung",
-      "category": "tv",
-      "customs": "tv",
-      "gst": 18,
-      "basis": "store",
-      "note": "Samsung India does not publish TV prices in a machine-readable form, so the India price is entered by hand. Large TVs are hard to carry as baggage and US warranty is not valid in India. TVs above 32\" are in the 18% GST slab.",
-      "variants": [
-        {
-          "label": "65\"",
-          "us": {
-            "type": "jsonld",
-            "url": "https://www.samsung.com/us/tvs/neo-qled/65-class-neo-qled-4k-tv-qn90f-sku-qn65qn90fafxza/",
-            "sku": "QN65QN90FAFXZA"
-          },
-          "in": {
-            "manual": 170490,
-            "page": "https://www.samsung.com/in/tvs/qled-tv/qn90f-65-inch-neo-qled-4k-mini-led-smart-tv-qa65qn90faulxl/"
-          }
-        }
-      ],
-      "compat": [
-        {
-          "cc": "us",
-          "level": "warn",
-          "text": "Many US TVs are rated 110–120 V — check the label; you may need a step-down transformer for India's 230 V."
-        },
-        {
-          "cc": "us",
-          "level": "warn",
-          "text": "US broadcast tuner (ATSC) doesn't receive Indian channels — streaming apps and set-top boxes work."
-        },
-        {
-          "cc": "us",
-          "level": "warn",
-          "text": "No India warranty, and carrying a large TV as baggage is expensive."
-        }
-      ]
-    },
-    {
       "id": "sony-bravia-8-ii",
       "name": "Sony BRAVIA 8 II",
       "brand": "Sony",
@@ -2096,21 +2055,6 @@
       "note": "Tiny wearable camera. DJI doesn't sell directly in India — the India price is from VideoLinks, an Indian camera retailer.",
       "variants": [
         {
-          "label": "64GB",
-          "us": {
-            "type": "shopify",
-            "url": "https://us.store.dji.com/products/osmo-nano",
-            "variant": "64GB"
-          },
-          "in": {
-            "type": "shopify",
-            "url": "https://videolinks.com/products/dji-osmo-nano",
-            "variant": "64GB",
-            "manual": 29490,
-            "page": "https://videolinks.com/products/dji-osmo-nano"
-          }
-        },
-        {
           "label": "128GB",
           "us": {
             "type": "shopify",
@@ -2120,9 +2064,7 @@
           "in": {
             "type": "shopify",
             "url": "https://videolinks.com/products/dji-osmo-nano",
-            "variant": "128GB",
-            "manual": 33990,
-            "page": "https://videolinks.com/products/dji-osmo-nano"
+            "variant": "128GB"
           }
         }
       ],
@@ -3370,61 +3312,61 @@
       }
     },
     {
-     "id": "gentle-monster-gemini-glasses",
-     "name": "Gentle Monster Intelligent Eyewear (Gemini glasses)",
-     "brand": "Gentle Monster",
-     "category": "wearable",
-     "gst": 18,
-     "basis": "store",
-     "notInIndia": true,
-     "image": "https://gm-prd-resource.gentlemonster.com/catalog/product/S11005572/fc34548e-4990-4894-881e-de4632684896/11005572_D_45.jpg",
-     "note": "AI glasses with Google Gemini, made by Samsung and designed by Gentle Monster: camera, speakers and microphones, but no display. On sale since 10 December 2026, only in the US and South Korea. Regular prices with standard lenses, entered by hand from Gentle Monster's own stores.",
-     "variants": [
-      {
-       "label": "GGS001 (black, clear lenses)",
-       "us": {
-        "manual": 449,
-        "page": "https://www.gentlemonster.com/us/en/item/S11005572/ggs00101"
-       },
-       "kr": {
-        "manual": 650000,
-        "page": "https://www.gentlemonster.com/kr/ko/item/S11005572/ggs00101"
-       }
-      },
-      {
-       "label": "GGS005 (black, black lenses)",
-       "us": {
-        "manual": 469,
-        "page": "https://www.gentlemonster.com/us/en/item/S11005602/ggs00501"
-       },
-       "kr": {
-        "manual": 680000,
-        "page": "https://www.gentlemonster.com/kr/ko/item/S11005602/ggs00501"
-       }
-      }
-     ],
-     "compat": [
-      {
-       "cc": "*",
-       "level": "no",
-       "text": "Setup needs your own 18+ Google Account set to the US or South Korea. With an Indian account, setup can't be completed."
-      },
-      {
-       "cc": "*",
-       "level": "warn",
-       "text": "Samsung Galaxy users also need a Samsung Account set to the US or South Korea."
-      },
-      {
-       "cc": "*",
-       "level": "warn",
-       "text": "Works with recent Galaxy S, Z Fold and Z Flip phones, Pixel 7 or later, and iPhone 13 or later with 6 GB of memory. Check the software version Gentle Monster lists first."
-      },
-      {
-       "cc": "*",
-       "level": "warn",
-       "text": "Gentle Monster warns of possible connection problems during firmware updates outside the country of purchase."
-      }
-     ]
+      "id": "gentle-monster-gemini-glasses",
+      "name": "Gentle Monster Intelligent Eyewear (Gemini glasses)",
+      "brand": "Gentle Monster",
+      "category": "wearable",
+      "gst": 18,
+      "basis": "store",
+      "notInIndia": true,
+      "image": "https://gm-prd-resource.gentlemonster.com/catalog/product/S11005572/fc34548e-4990-4894-881e-de4632684896/11005572_D_45.jpg",
+      "note": "AI glasses with Google Gemini, made by Samsung and designed by Gentle Monster: camera, speakers and microphones, but no display. On sale since 10 December 2026, only in the US and South Korea. Regular prices with standard lenses, entered by hand from Gentle Monster's own stores.",
+      "variants": [
+        {
+          "label": "GGS001 (black, clear lenses)",
+          "us": {
+            "manual": 449,
+            "page": "https://www.gentlemonster.com/us/en/item/S11005572/ggs00101"
+          },
+          "kr": {
+            "manual": 650000,
+            "page": "https://www.gentlemonster.com/kr/ko/item/S11005572/ggs00101"
+          }
+        },
+        {
+          "label": "GGS005 (black, black lenses)",
+          "us": {
+            "manual": 469,
+            "page": "https://www.gentlemonster.com/us/en/item/S11005602/ggs00501"
+          },
+          "kr": {
+            "manual": 680000,
+            "page": "https://www.gentlemonster.com/kr/ko/item/S11005602/ggs00501"
+          }
+        }
+      ],
+      "compat": [
+        {
+          "cc": "*",
+          "level": "no",
+          "text": "Setup needs your own 18+ Google Account set to the US or South Korea. With an Indian account, setup can't be completed."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Samsung Galaxy users also need a Samsung Account set to the US or South Korea."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Works with recent Galaxy S, Z Fold and Z Flip phones, Pixel 7 or later, and iPhone 13 or later with 6 GB of memory. Check the software version Gentle Monster lists first."
+        },
+        {
+          "cc": "*",
+          "level": "warn",
+          "text": "Gentle Monster warns of possible connection problems during firmware updates outside the country of purchase."
+        }
+      ]
     },
     {
       "id": "apple-vision-pro",

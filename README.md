@@ -84,7 +84,6 @@ catalog.json  ──►  scripts/update_prices.py  ──►  prices.js, history
 | iPhone, iPad, Mac, Watch, AirPods, Pencil Pro, Apple TV, HomePod mini | apple.com/in | apple.com | apple.com/ae, /sg, /uk, /th-en, /au, /nz, /ca, /jp |
 | Galaxy S26, S26+, S26 Ultra, Z Fold8, Z Flip8, Buds4 Pro | samsung.com/in | samsung.com/us | samsung.com/ae, /sg, /uk, /th, /au, /nz, /ca, /jp (S26/S26+ not in Australia) |
 | LG OLED C6 | lg.com/in | lg.com/us | — |
-| Samsung QN90F TV | entered by hand | samsung.com/us | — |
 | Sony BRAVIA 8 II, WH-1000XM6 | shopatsc.com (Sony India); MRP from sony.co.in, entered by hand, while it is closed | entered by hand (Sony US blocks automated access) | — |
 | Nintendo Switch 2 (Not sold in India tab) | — (grey-import price shown for reference) | nintendo.com | Canada: nintendo.com/en-ca; UK, Singapore, Japan (multi-language model), France/Germany/Italy/Spain (€499.99 EU RRP): official prices entered by hand |
 | Apple Vision Pro (Not sold in India tab) | — | apple.com | apple.com/ae, /sg, /uk, /au, /ca, /jp |

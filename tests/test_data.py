@@ -590,6 +590,15 @@ class ProductPagesAndSitemap(unittest.TestCase):
         for nav in ("index.html", "gold.html", "silver.html", "celebrities.html", "forex.html"):
             self.assertIn('href="trip/"', read_text(os.path.join(ROOT, nav)), nav)
 
+    def test_a_product_taken_off_the_list_leaves_nothing_behind(self):
+        """Pages of a product we no longer compare would keep showing its last prices for ever (Samsung QN90F TV, Dec 2026)."""
+        ids = {p["id"] for p in json.load(open(os.path.join(ROOT, "catalog.json"), encoding="utf-8"))["products"]} | {"gold", "silver"}
+        for folder in ("p", "hi/p", "te/p"):
+            pages = {d for d in os.listdir(os.path.join(ROOT, folder)) if os.path.isdir(os.path.join(ROOT, folder, d))}
+            self.assertEqual(pages - ids, set(), folder)
+        listed = set(re.findall(re.escape(u.SITE) + r"/(?:hi/|te/)?p/([a-z0-9-]+)/", read_text(os.path.join(ROOT, "sitemap.xml"))))
+        self.assertEqual(listed - ids, set())
+
     def test_cheapest_country_guides_are_published_and_linked(self):
         """Search Console (Dec 2026): "ps5 cheapest price in which country" had no page that answered it."""
         sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
