@@ -186,7 +186,7 @@ test.describe("celebrity look photos", () => {
   });
 
   test("named watches show the brand's own photo, from the brand's own image host", async ({ page }) => {
-    await page.route(/^https:\/\/(media\.rolex\.com|dynamicmedia\.audemarspiguet\.com|patek-res\.cloudinary\.com|media\.richardmille\.com|www-breitling\.eu\.saleor\.cloud|balenciaga\.dam\.kering\.com|bottega-veneta\.dam\.kering\.com)\//,
+    await page.route(/^https:\/\/(media\.rolex\.com|dynamicmedia\.audemarspiguet\.com|patek-res\.cloudinary\.com|media\.richardmille\.com|www-breitling\.eu\.saleor\.cloud|balenciaga\.dam\.kering\.com|bottega-veneta\.dam\.kering\.com|img\.alange-soehne\.com)\//,
       (route) => route.fulfill({ status: 200, contentType: "image/png", body: PNG, headers: { "Access-Control-Allow-Origin": "*" } }));
     await page.goto("/celebrities.html");
     const looks = await page.evaluate(() => window.PB_LOOKS.filter((l) => l.img).map((l) => ({ who: l.who, item: l.item, img: l.img })));
@@ -198,7 +198,7 @@ test.describe("celebrity look photos", () => {
       expect(u.protocol, `${l.who}: ${l.item}`).toBe("https:");
       expect(OFFICIAL, `${l.who}: ${l.item} (${u.hostname}) is not a brand's own image host`).toContain(u.hostname);
     }
-    for (const item of ["Day-Date 40", "RM 67-02 Alexis Pinturault", "5968R-001", "67630BA", "Navitimer B01", "Triple S", "Getaway Briefcase"]) {
+    for (const item of ["Day-Date 40", "RM 67-02 Alexis Pinturault", "5968R-001", "67630BA", "Navitimer B01", "Triple S", "Getaway Briefcase", "Lange 1, white gold", "Day-Date 36"]) {
       const card = page.locator("#looks .card", { hasText: item }).first();
       await card.scrollIntoViewIfNeeded();                                  // photos load lazily
       await expect(card.locator(".media img")).toHaveCount(1);
