@@ -449,6 +449,7 @@ test.describe("affiliate links", () => {
       expect(href.startsWith("https://linksredirect.com/?cid=346724&source=linkkit&url=" + encodeURIComponent(shop))).toBe(true);
       await expect(page.locator("[data-store]")).toHaveAttribute("rel", "noopener sponsored nofollow");
       await expect(page.locator("[data-affiliate]")).toHaveCount(await paid.count());
+      if (id === "ultrahuman-ring") await expect(page.locator("a[href*='linksredirect.com']:not([href*='%2Fin%2F'])")).not.toHaveCount(0);   // abroad too
       await expect(page.getByText("we may earn a commission")).toBeVisible();
     }
     await page.goto(`/#p=${ID}`);
@@ -456,6 +457,18 @@ test.describe("affiliate links", () => {
     await expect(page.locator("[data-store]")).toHaveAttribute("href", /^https:\/\/www\.apple\.com\/in\//);
     await expect(paid).toHaveCount(0);
     await expect(page.locator("[data-affiliate]")).toHaveCount(0);
+  });
+
+  test("trip guides: travel links are labelled and fit the screen @mobile", async ({ page }) => {
+    await page.goto("/trip/dubai/");
+    const box = page.locator(".travelbox"), links = box.locator("a[target='_blank']");
+    await expect(links).toHaveCount(2);
+    await expect(box.locator("[data-affiliate]")).toHaveCount(2);
+    await expect(links.first()).toHaveAttribute("href", /^https:\/\/linksredirect\.com\/\?cid=346724&source=linkkit&url=https%3A%2F%2Fwww\.airalo\.com%2Funited-arab-emirates-esim$/);
+    await expect(box.locator("a[href='/disclosure.html']")).toBeVisible();
+    const b = await box.boundingBox();
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize().width);
   });
 
   test("switched on: labelled, explained, and nothing else on the page changes @mobile", async ({ page, context }) => {

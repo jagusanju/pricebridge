@@ -62,7 +62,7 @@ PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-sr
 
 # The generated pages wear the same header, menu, fonts and styles as the rest of the site.
 # styles.css / theme.css / theme.js versions follow index.html; bump PAGES_V when pages.css or page.js change.
-PAGES_V = 6
+PAGES_V = 7
 
 
 def site_asset(name):
@@ -1273,7 +1273,7 @@ def page_signatures(products):
     for lang in LANGS:
         out[SITE + lang_url(lang)] = everything
     for cc in SEARCH_ORDER:
-        out[f"{SITE}/trip/{country_slug(cc)}/"] = sig([[facts[p["id"]], prices(p, ("in", cc))] for p in products if any(cc in v["p"] for v in p["variants"])])
+        out[f"{SITE}/trip/{country_slug(cc)}/"] = sig([[facts[p["id"]], prices(p, ("in", cc))] for p in products if any(cc in v["p"] for v in p["variants"])], travel_box(cc))
     out[f"{SITE}/cheapest/"] = everything
     for g in GUIDES:
         out[SITE + guide_url(g)] = sig([[facts[p["id"]], prices(p)] for p in guide_products(g, products)])
@@ -1653,6 +1653,58 @@ def trip_tax_words(cc):
     return s + "; the figures here already take the refund off."
 
 
+# Travel services linked from the trip guides, each with its page per country (or "" for any other country).
+# Both programmes run at the affiliate network in affiliate.js and allow text links (checked 1 January 2027).
+# Change these together with disclosure.html (tests/test_data.py compares them).
+TRAVEL_PARTNERS = {
+    "Airalo": {"ae": "https://www.airalo.com/united-arab-emirates-esim", "us": "https://www.airalo.com/united-states-esim",
+               "uk": "https://www.airalo.com/united-kingdom-esim", "th": "https://www.airalo.com/thailand-esim",
+               "sg": "https://www.airalo.com/singapore-esim", "jp": "https://www.airalo.com/japan-esim",
+               "my": "https://www.airalo.com/malaysia-esim", "hk": "https://www.airalo.com/hong-kong-esim",
+               "au": "https://www.airalo.com/australia-esim", "ca": "https://www.airalo.com/canada-esim",
+               "nz": "https://www.airalo.com/new-zealand-esim", "vn": "https://www.airalo.com/vietnam-esim",
+               "kr": "https://www.airalo.com/south-korea-esim", "sa": "https://www.airalo.com/saudi-arabia-esim",
+               "fr": "https://www.airalo.com/france-esim", "de": "https://www.airalo.com/germany-esim",
+               "it": "https://www.airalo.com/italy-esim", "es": "https://www.airalo.com/spain-esim"},
+    "Klook": {"ae": "https://www.klook.com/en-IN/destination/c78-dubai/", "us": "https://www.klook.com/en-IN/destination/co1028-united-states/",
+              "th": "https://www.klook.com/en-IN/destination/co1004-thailand/", "sg": "https://www.klook.com/en-IN/destination/co1015-singapore/",
+              "uk": "https://www.klook.com/en-IN/destination/co1032-united-kingdom/", "jp": "https://www.klook.com/en-IN/destination/co1012-japan/",
+              "my": "https://www.klook.com/en-IN/destination/co1019-malaysia/", "hk": "https://www.klook.com/en-IN/destination/c2-hong-kong/",
+              "vn": "https://www.klook.com/en-IN/destination/co1013-vietnam/", "kr": "https://www.klook.com/en-IN/destination/co1010-south-korea/",
+              "fr": "https://www.klook.com/en-IN/destination/co1033-france/", "it": "https://www.klook.com/en-IN/destination/co1027-italy/",
+              "": "https://www.klook.com/en-IN/"},
+}
+
+
+def affiliate_url(url):
+    """The affiliate address for url, in the format affiliate.js uses; "" while that is switched off."""
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "affiliate.js"), encoding="utf-8") as f:
+        m = re.search(r'^ +link: "(https://[^"{}]+\{url\}[^"{}]*)",$', f.read(), re.M)
+    return m.group(1).replace("{url}", urllib.parse.quote(url, safe="")) if m else ""
+
+
+def travel_box(cc):
+    """"Book before you fly" on a trip guide: labelled affiliate links. Nothing while affiliate links are off."""
+    e, where = htmlmod.escape, prose_name(cc)
+    place = "the UAE" if cc == "ae" else where           # an eSIM covers the country, not the city
+
+    def link(partner, text):
+        pages = TRAVEL_PARTNERS[partner]
+        return (f'<a href="{e(affiliate_url(pages.get(cc) or pages[""]))}" target="_blank" rel="noopener sponsored nofollow">{e(text)} ↗</a> '
+                "<small data-affiliate>(affiliate link)</small>")
+
+    if not affiliate_url("https://www.airalo.com/"):
+        return ""
+    return f"""<section class="travelbox">
+<h2>Book before you fly</h2>
+<ul>
+<li><strong>Mobile data:</strong> you can buy a travel eSIM and set it up at home. Check that your phone takes eSIMs, and compare the price with your Indian operator's roaming pack. {link("Airalo", f"Airalo eSIMs for {place}")}</li>
+<li><strong>Tickets and tours:</strong> popular attractions can sell out, so book early, and compare with the price on the attraction's own site. {link("Klook", f"Things to do in {where} on Klook" if cc in TRAVEL_PARTNERS["Klook"] else "Search Klook")}</li>
+</ul>
+<p><small>If you book after using an affiliate link, we may earn a commission. It doesn't change the prices or advice on this page. <a href="/disclosure.html">How we make money</a></small></p>
+</section>"""
+
+
 def write_trip_pages(products, fx, stamp):
     """/trip/<country>/: what's worth buying there, after customs duty, plus the rules that decide it."""
     e = htmlmod.escape
@@ -1708,6 +1760,7 @@ def write_trip_pages(products, fx, stamp):
 <li><strong>Paying:</strong> an Indian credit or debit card adds about {DEFAULT_CARD_FEE}% (markup plus GST), which the figures include. A forex card is usually cheaper: <a href="/forex.html">compare forex cards</a>. Always pay in {e(CURRENCY[cc])}, not rupees, at the card machine.</li>
 {'<li><strong>Drones:</strong> India bans importing them, so don&#x27;t buy one abroad.</li>' if drones else ''}
 </ul>
+{travel_box(cc)}
 <h2>Questions</h2>
 {''.join(f'<h3>{e(q)}</h3>{chr(10)}<p>{e(a)}</p>{chr(10)}' for q, a in faq)}
 <h2>Other trip guides</h2>

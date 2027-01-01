@@ -55,6 +55,12 @@ details.more[open] > summary > :first-child, details.more:not([open]) > summary 
 .feedline a { flex: 1 1 260px; min-width: 0; display: flex; align-items: center; min-height: 42px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); font-size: 14px; overflow-wrap: anywhere; text-decoration: none; }
 .alertbox .alertbox__more { margin: 16px 0 0; font-size: 14px; }
 
+/* Trip guides: labelled affiliate links to travel services */
+.travelbox { margin: 32px 0; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); box-shadow: var(--shadow); }
+.gen .travelbox h2 { margin: 0 0 6px; }
+.travelbox ul { margin: 0; padding-left: 20px; }
+.travelbox > p { margin: 14px 0 0; }
+
 /* Price-drops list: one card per product, one row per size and country */
 .gen .grid { align-items: start; }
 .dropcard { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); box-shadow: var(--shadow); min-width: 0; }

@@ -14,6 +14,7 @@ import subprocess
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -557,7 +558,7 @@ class ProductPagesAndSitemap(unittest.TestCase):
             const fmt = "https://go.example.com/?id=1&url={url}", shop = "https://www.dyson.in/hair-care/hair-dryers?a=1&b=2";
             console.log(JSON.stringify({ live, stores: A.stores, real: A.wrap("https://www.dyson.in/v8-cyclone"), on: wrap(fmt, shop), off: wrap("", shop),
               unsafe: [wrap("http://go.example.com/?url={url}", shop), wrap("javascript:alert({url})", shop), wrap("https://go.example.com/", shop)],
-              plain: ["https://www.ultrahuman.com/us/x", "https://www.dyson.in.evil.com/x", "http://www.dyson.in/x", "https://www.dyson.co.uk/x", "https://www.apple.com/in/x", "https://shopatsc.com/x", "nonsense"].map((u) => wrap(fmt, u)) }));""", ROOT],
+              plain: ["https://ultrahuman.com.evil.com/in/x", "https://www.dyson.in.evil.com/x", "http://www.dyson.in/x", "https://www.dyson.co.uk/x", "https://www.apple.com/in/x", "https://shopatsc.com/x", "nonsense"].map((u) => wrap(fmt, u)) }));""", ROOT],
             capture_output=True, text=True, check=True).stdout
         got = json.loads(out)
         self.assertEqual(got["on"], "https://go.example.com/?id=1&url=https%3A%2F%2Fwww.dyson.in%2Fhair-care%2Fhair-dryers%3Fa%3D1%26b%3D2")
@@ -577,8 +578,25 @@ class ProductPagesAndSitemap(unittest.TestCase):
             self.assertEqual(got["real"], "https://linksredirect.com/?cid=346724&source=linkkit&url=https%3A%2F%2Fwww.dyson.in%2Fv8-cyclone")
             named = re.search(r"<h2>Who pays us</h2>.*?<ul>(.*?)</ul>", money, re.S).group(1)
             self.assertEqual(re.findall(r"<li>(\w+)", named), [s["name"] for s in got["stores"]])   # exactly the stores that pay
+            travel = re.search(r"trip guides</a> also.*?<ul>(.*?)</ul>", money, re.S).group(1)
+            self.assertEqual(re.findall(r"<li>(\w+)", travel), list(u.TRAVEL_PARTNERS))
         else:
             self.assertIn("no affiliate links", money)
+
+    def test_trip_guides_label_their_affiliate_links(self):
+        """Every trip guide: two travel links to that country's pages, labelled, explained, and gone when links are off."""
+        for cc in u.SEARCH_ORDER:
+            page = read_text(os.path.join(ROOT, "trip", u.country_slug(cc), "index.html"))
+            paid = re.findall(r"<a [^>]*linksredirect[^>]*>.*?</a>(.{0,60})", page)
+            self.assertEqual(len(paid), len(u.TRAVEL_PARTNERS), cc)
+            self.assertTrue(all("(affiliate link)" in after for after in paid), cc)
+            self.assertEqual(page.count('rel="noopener sponsored nofollow"'), len(paid), cc)
+            self.assertIn("we may earn a commission", page)
+            self.assertIn(u.TRAVEL_PARTNERS["Airalo"][cc].split("/")[-1], page)          # an eSIM for this country
+        for pages in u.TRAVEL_PARTNERS.values():
+            self.assertTrue(all(re.fullmatch(r"https://www\.[a-z0-9./A-Z-]+", url) for url in pages.values()))
+        with mock.patch.object(u, "affiliate_url", return_value=""):
+            self.assertEqual(u.travel_box("ae"), "")
 
     def test_trip_guides_and_country_pages_are_published_and_in_the_sitemap(self):
         sitemap = read_text(os.path.join(ROOT, "sitemap.xml"))
