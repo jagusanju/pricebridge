@@ -62,7 +62,7 @@ PAGE_SECURITY = ('<meta http-equiv="Content-Security-Policy" content="default-sr
 
 # The generated pages wear the same header, menu, fonts and styles as the rest of the site.
 # styles.css / theme.css / theme.js versions follow index.html; bump PAGES_V when pages.css or page.js change.
-PAGES_V = 7
+PAGES_V = 8
 
 
 def site_asset(name):

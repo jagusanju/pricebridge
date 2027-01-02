@@ -269,3 +269,28 @@ test.describe("about, contact, privacy and money pages", () => {
     await expect(page.locator("h1")).toHaveText("Privacy policy");
   });
 });
+
+test("the section menu is the same size and in the same place on article pages as on the main pages", async ({ page }) => {
+  // Trip guides, product pages and About have a narrower text column, which used to push the menu onto two lines.
+  const menu = async (url) => {
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    return page.locator(".section-tabs").evaluate((n) => {
+      const r = n.getBoundingClientRect();
+      const rows = new Set([...n.children].map((a) => Math.round(a.getBoundingClientRect().top))).size;
+      return { rows, left: Math.round(r.left), width: Math.round(r.width), overflow: document.documentElement.scrollWidth - innerWidth };
+    });
+  };
+  for (const width of [1500, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const main = await menu("/gold.html");
+    expect(main.rows).toBe(1);
+    for (const url of ["/trip/", "/trip/dubai/", "/p/macbook-air/", "/about.html"]) {
+      const m = await menu(url);
+      expect(m.rows, url).toBe(1);
+      expect(Math.abs(m.left - main.left), url).toBeLessThanOrEqual(1);
+      expect(m.width, url).toBe(main.width);
+      expect(m.overflow, url).toBeLessThanOrEqual(0);
+    }
+  }
+});

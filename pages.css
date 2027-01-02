@@ -2,6 +2,8 @@
 .gen { max-width: 920px; padding-top: 20px; }
 .gen--wide { max-width: 1240px; }
 .gen-nav { text-align: center; margin-bottom: 22px; }
+/* The article column is narrower than the main pages; give the menu their width so it stays on one line. */
+@media (min-width: 920px) { .gen-nav { margin-inline: calc((100% - min(100vw - 56px, 1184px)) / 2); } }
 .gen .crumbs { margin: 0 0 14px; font-size: 14px; color: var(--text-3); }
 .gen h1 { font-family: var(--font-display); font-size: clamp(28px, 5vw, 44px); line-height: 1.1; letter-spacing: -.035em; font-weight: 800; margin: 0 0 16px; }
 .gen .tagline { margin: -8px 0 16px; color: var(--text-2); }
